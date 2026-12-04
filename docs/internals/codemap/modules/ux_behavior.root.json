@@ -312,7 +312,7 @@
       "signature": "(self, inst: Any, fld: Field) -> Any"
      },
      "ref_set": {
-      "doc": "Store for this visitor; False with no visitor (caller writes app-wide).",
+      "doc": "Store for this visitor; False with no visitor source (caller writes app-wide).",
       "kind": "function",
       "signature": "(self, inst: Any, fld: Field, value: Any) -> bool"
      },

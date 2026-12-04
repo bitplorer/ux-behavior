@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from test_attach_sync_fallback import _channel_that_rejects_async
-from ux_behavior import Behavior, Component, PrefState, RefState, action
+from ux_behavior import AuthorityError, Behavior, Component, PrefState, RefState, action
 from ux_behavior.wire.channel_planes import try_install_channel_planes
 
 
@@ -117,3 +117,6 @@ def test_install_makes_refstate_per_channel_visitor(monkeypatch):
     assert inst.note == "alice-secret"
     as_subject(None)  # no visitor: app-wide value, untouched by alice
     assert inst.note == ""
+    with pytest.raises(AuthorityError):
+        inst.note = "no-subject write"  # would be read by every visitor
+    assert "note" not in vars(inst)

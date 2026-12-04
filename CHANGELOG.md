@@ -10,9 +10,13 @@
   memory and starts from a deep copy of the instance value (`__init__` seed
   or default); it stays a real attribute (in-place mutation, locks and
   callables work) and is never written to a store. Visitors sit in a bounded
-  LRU; an evicted visitor starts from the seed again. With no visitor (plain
-  host, startup, timers, background tasks, page GET paints) RefState is
-  app-wide, as before.
+  LRU; an evicted visitor starts from the seed again, so never keep security
+  counters (OTP attempts and the like) in RefState. Without Channel
+  attached, RefState is app-wide, as before. Once attached, a read with no
+  subject (page GET paint, timer) gets the app-wide seed, and a write with
+  no subject raises `AuthorityError`. `app.control()` Caps carry no subject:
+  mint Caps with `sub=` for actions that write RefState, and use
+  `shared=True` for timers that mean one app-wide value.
   Use `RefState(..., shared=True)` for one app-wide value always;
   `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
   state: MorphState session values go to the channel session store (sqlite

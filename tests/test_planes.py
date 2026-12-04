@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import sys
 import threading
 
+import pytest
+
 from ux_behavior import (
+    AuthorityError,
     Behavior,
     Component,
     DictBackend,
@@ -15,6 +19,7 @@ from ux_behavior import (
     UiState,
     action,
 )
+from ux_behavior.planes import SubjectBags
 
 
 class Panel(Component):
@@ -147,6 +152,44 @@ def test_ref_without_visitor_is_app_wide():
     with app.preview():
         inst.tick = 2  # ref writes are not plane writes
     assert inst.tick == 2
+
+
+def test_ref_write_without_subject_after_attach_raises():
+    app = Behavior.boot()
+    inst = app.add(Panel)
+    inst.tick = 5  # before attach: seeds the starting value
+    who = {"subject": None}
+    app._visitor = lambda: who["subject"]  # what attach installs
+    with pytest.raises(AuthorityError, match="per visitor"):
+        inst.tick = 9  # e.g. an app.control() Cap without sub=
+    assert vars(inst)["tick"] == 5
+    who["subject"] = "a"
+    assert inst.tick == 5  # starts from the seed, not from a no-subject write
+
+
+def test_subject_bags_survive_threads():
+    old_interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)  # force thread switches inside bag()
+    bags = SubjectBags(cap=2)
+    errors = []
+
+    def hammer(n):
+        try:
+            for i in range(20000):
+                bags.bag(str((i + n) % 5))
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=hammer, args=(n,)) for n in range(8)]
+    try:
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        sys.setswitchinterval(old_interval)
+    assert errors == []
+    assert len(bags) == 2
 
 
 def test_ref_subjects_are_bounded_lru():

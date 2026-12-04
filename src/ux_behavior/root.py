@@ -102,7 +102,7 @@ class Behavior:
         self._continuation_scope = _ContinuationScope()
         self._preview = False
         # Visitor subject source; the wire door installs Channel's verified Cap subject.
-        self._visitor: Callable[[], str | None] = lambda: None
+        self._visitor: Callable[[], str | None] | None = None
         self._refs = SubjectBags()
         self._cores_available: dict[str, bool] = {
             "ux_dom": False,
@@ -165,7 +165,7 @@ class Behavior:
 
     def ref_get(self, inst: Any, fld: Field) -> Any:
         """This visitor's RefState value; MISSING with no visitor (app-wide)."""
-        subject = self._visitor()
+        subject = self._visitor() if self._visitor is not None else None
         if not subject:
             return MISSING
         bag = self._refs.bag(subject)
@@ -176,10 +176,20 @@ class Behavior:
         return bag[key]
 
     def ref_set(self, inst: Any, fld: Field, value: Any) -> bool:
-        """Store for this visitor; False with no visitor (caller writes app-wide)."""
+        """Store for this visitor; False with no visitor source (caller writes app-wide).
+
+        Once a visitor source is installed (attach), a write with no subject
+        raises: the app-wide value would be read by every visitor.
+        """
+        if self._visitor is None:
+            return False
         subject = self._visitor()
         if not subject:
-            return False
+            raise AuthorityError(
+                f"RefState {fld.name!r} is per visitor and this call has no verified "
+                "Cap subject. Mint its Cap with sub=, or use RefState(shared=True) "
+                "for one app-wide value."
+            )
         self._refs.bag(subject)[plane_storage_key("session", inst, fld)] = value
         return True
 

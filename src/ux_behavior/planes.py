@@ -8,6 +8,7 @@ Fail-closed: if Channel state is missing or not per visitor, attach raises.
 
 from __future__ import annotations
 
+import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -26,19 +27,21 @@ class SubjectBags:
     def __init__(self, cap: int = 4096) -> None:
         self.cap = cap
         self._bags: OrderedDict[str, dict[str, Any]] = OrderedDict()
+        self._lock = threading.Lock()  # sync handlers run in worker threads
 
     def __len__(self) -> int:
         return len(self._bags)
 
     def bag(self, subject: str) -> dict[str, Any]:
-        bag = self._bags.get(subject)
-        if bag is None:
-            bag = self._bags[subject] = {}
-            if len(self._bags) > self.cap:
-                self._bags.popitem(last=False)
-        else:
-            self._bags.move_to_end(subject)
-        return bag
+        with self._lock:
+            bag = self._bags.get(subject)
+            if bag is None:
+                bag = self._bags[subject] = {}
+                if len(self._bags) > self.cap:
+                    self._bags.popitem(last=False)
+            else:
+                self._bags.move_to_end(subject)
+            return bag
 
 
 class PlaneBackend(Protocol):

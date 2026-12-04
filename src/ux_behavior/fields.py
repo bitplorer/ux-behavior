@@ -127,8 +127,9 @@ def RefState(
     shared: bool = False,
 ) -> Field:
     """Silent in-process field. Once bound, each visitor (verified Cap
-    subject) gets its own value, starting from a copy of the instance value;
-    with no visitor (plain host, startup, timer) the value is app-wide.
+    subject) gets its own value, starting from a copy of the instance value.
+    Without Channel the value is app-wide; once attached, a write with no
+    subject raises. Eviction resets a visitor: no security counters here.
 
     ``shared=True``: one process-local value for every visitor. Never for
     secrets or per-user input.

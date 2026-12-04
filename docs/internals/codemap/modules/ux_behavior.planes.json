@@ -37,6 +37,7 @@
      "__future__",
      "collections",
      "dataclasses",
+     "threading",
      "typing"
     ]
    },

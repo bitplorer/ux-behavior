@@ -39,9 +39,18 @@ callables work. With a visitor (Channel attached and an action whose
 verified Cap has a subject) each visitor gets its own value,
 starting from a deep copy of the instance value (`__init__` seed or default).
 With no visitor (a plain host, startup, timers, background tasks, a page
-GET paint) the value is app-wide. Visitors are kept in a bounded LRU per process; an evicted
-visitor starts from the seed again. `RefState(..., shared=True)` is always
+GET paint) the value is app-wide, but only until attach: once Channel is attached, a RefState
+write with no subject raises `AuthorityError` (it would be read by every
+visitor), like a session MorphState write. `app.control()` Caps carry no
+subject, so an attached host must mint its Caps with `sub=` (for example
+`ch.control(..., sub=visitor_id)`) for actions that write RefState. Writes
+before attach seed the starting value. A timer or background task that
+means one app-wide value uses `RefState(..., shared=True)`, which is always
 app-wide: never for secrets or per-user input.
+
+Visitors are kept in a bounded LRU per process; an evicted visitor starts
+from the seed again. So never keep security counters (OTP attempts, rate
+limits, lockouts) in RefState: eviction resets them. Use a Host DB.
 
 MorphState session values are stored in the channel session store (sqlite
 or Redis), so never keep raw secrets in state; use the action argument.
