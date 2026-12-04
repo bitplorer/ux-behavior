@@ -59,6 +59,7 @@
    "tests/test_planes.py",
    "tests/test_posted_keys_dropped.py",
    "tests/test_refresh.py",
+   "tests/test_refstate_wire.py",
    "tests/test_state_api.py",
    "tests/test_submit_positional.py",
    "tests/test_trust_scope.py",

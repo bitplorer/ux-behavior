@@ -123,6 +123,7 @@ keywords = ["deploy", "router", "serve", "reloader", "hmr"]
 distribution = "ux-channel"
 imports = "ux_channel"
 names = [
+  "ux_channel:ActionError",
   "ux_channel:CapService",
   "ux_channel:Channel",
   "ux_channel:ChannelConfig",

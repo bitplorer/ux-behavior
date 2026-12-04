@@ -54,6 +54,7 @@
     "ux_behavior.wire.drivers"
    ],
    "module_level": [
+    "ux_behavior.errors",
     "ux_behavior.root"
    ],
    "type_checking": []
@@ -97,6 +98,12 @@
     "kind": "function",
     "public": false,
     "signature": "() -> str"
+   },
+   "_raise_client_safe": {
+    "doc": "A refused action reaches the client as a 401 with no field names.",
+    "kind": "function",
+    "public": false,
+    "signature": "(exc: Exception) -> None"
    },
    "_refuse_attach_secret": {
     "doc": "",

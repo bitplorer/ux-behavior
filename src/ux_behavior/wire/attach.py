@@ -10,6 +10,7 @@ import threading
 from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
+from ux_behavior.errors import AuthorityError
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
 
 DEFAULT_REGION_UID = "app.root"
@@ -23,6 +24,17 @@ DEBUG_TRUTHY = frozenset({"1", "true", "yes", "on"})
 _process_dev_secret: str | None = None
 _process_dev_secret_lock = threading.Lock()
 log = logging.getLogger("ux_behavior")
+
+
+def _raise_client_safe(exc: Exception) -> None:
+    """A refused action reaches the client as a 401 with no field names.
+
+    The full text stays in diagnostics and logs (DISPATCH_FAILED).
+    """
+    if isinstance(exc, AuthorityError):
+        from ux_channel import ActionError
+
+        raise ActionError("unauthorized", "this action needs a verified visitor") from exc
 
 
 def probe() -> dict[str, bool]:
@@ -296,6 +308,7 @@ def attach(
                     action=name,
                     error=type(exc).__name__,
                 )
+            _raise_client_safe(exc)
             raise
 
     try:
@@ -333,6 +346,7 @@ def attach(
                         action=name,
                         error=type(err).__name__,
                     )
+                _raise_client_safe(err)
                 raise
             return None
 

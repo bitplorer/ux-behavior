@@ -36,6 +36,7 @@
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
    "tests/test_planes.py",
+   "tests/test_refstate_wire.py",
    "tests/test_state_api.py"
   ],
   "doc": "Component field state — MorphState | RefState.",

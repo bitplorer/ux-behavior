@@ -16,7 +16,10 @@
   subject (page GET paint, timer) gets the app-wide seed, and a write with
   no subject raises `AuthorityError`. `app.control()` Caps carry no subject:
   mint Caps with `sub=` for actions that write RefState, and use
-  `shared=True` for timers that mean one app-wide value.
+  `shared=True` for timers that mean one app-wide value. Over the wire an
+  `AuthorityError` from an action becomes `ActionError("unauthorized")`
+  (HTTP 401) with a generic message; the full text stays in the
+  `DISPATCH_FAILED` diagnostic.
   Use `RefState(..., shared=True)` for one app-wide value always;
   `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
   state: MorphState session values go to the channel session store (sqlite

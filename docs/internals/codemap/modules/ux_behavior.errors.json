@@ -35,7 +35,8 @@
     "ux_behavior",
     "ux_behavior.client_risk",
     "ux_behavior.root",
-    "ux_behavior.validate"
+    "ux_behavior.validate",
+    "ux_behavior.wire.attach"
    ],
    "type_checking": []
   },

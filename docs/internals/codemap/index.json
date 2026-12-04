@@ -2,9 +2,9 @@
  "assets": {},
  "coupling": {
   "ux-channel": {
-   "distinct_names": 7,
+   "distinct_names": 8,
    "hard_coupling": [],
-   "import_sites": 7,
+   "import_sites": 8,
    "importing_modules": [
     "ux_behavior.wire.attach",
     "ux_behavior.wire.channel_planes",
@@ -40,6 +40,7 @@
      "ux_channel.host.context:current_verified",
      "ux_channel.host:ssr_state",
      "ux_channel.protocol.ops:dispatch",
+     "ux_channel:ActionError",
      "ux_channel:CapService",
      "ux_channel:Channel",
      "ux_channel:ChannelConfig",
@@ -239,6 +240,7 @@
    "ux_channel.host.context:current_verified",
    "ux_channel.host:ssr_state",
    "ux_channel.protocol.ops:dispatch",
+   "ux_channel:ActionError",
    "ux_channel:CapService",
    "ux_channel:Channel",
    "ux_channel:ChannelConfig",
