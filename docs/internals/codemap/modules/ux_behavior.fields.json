@@ -84,8 +84,7 @@
    "PrefState",
    "RefState",
    "UiState",
-   "plane_storage_key",
-   "ref_field_names"
+   "plane_storage_key"
   ],
   "symbols": {
    "Field": {
@@ -101,7 +100,7 @@
      "__init__": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, default: Any=None, *, plane: str='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, backend: Any=None) -> None"
+      "signature": "(self, default: Any=None, *, plane: str='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, backend: Any=None, shared: bool=False) -> None"
      },
      "__set__": {
       "doc": "",
@@ -112,6 +111,11 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, owner: builtins.type, name: str) -> None"
+     },
+     "_bound_plane": {
+      "doc": "Plane to use, or None for the process-local instance ``__dict__``.",
+      "kind": "function",
+      "signature": "(self, behavior: Any) -> str | None"
      },
      "_guard_write": {
       "doc": "",
@@ -143,7 +147,7 @@
     "doc": "",
     "kind": "function",
     "public": true,
-    "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
+    "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None, shared: bool=False) -> Field"
    },
    "UiState": {
     "doc": "",
@@ -156,12 +160,6 @@
     "kind": "function",
     "public": true,
     "signature": "(plane: str, inst: Any, fld: Field) -> str"
-   },
-   "ref_field_names": {
-    "doc": "",
-    "kind": "function",
-    "public": true,
-    "signature": "(inst: Any) -> frozenset[str]"
    }
   }
  }
