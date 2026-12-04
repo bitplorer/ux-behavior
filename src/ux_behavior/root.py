@@ -284,6 +284,16 @@ class Behavior:
                 f"replacing existing component id {cid!r}",
                 id=cid,
             )
+        for klass in type(inst).__mro__:
+            for name, fld in vars(klass).items():
+                if isinstance(fld, Field) and fld.plane == "ref" and fld.shared:
+                    self.diagnostics.warn(
+                        "REF_SHARED",
+                        f"{cid}.{name} is RefState(shared=True): one process-local "
+                        "value for every visitor",
+                        id=cid,
+                        field=name,
+                    )
         bind = getattr(inst, "bind_behavior", None)
         if callable(bind):
             bind(self)

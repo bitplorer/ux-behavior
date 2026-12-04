@@ -127,6 +127,9 @@ def test_ref_shared_stays_app_wide():
     session = SubjectSession()
     app.state.use("session", session)
     inst = app.add(Counter)
+    shared = [e for e in app.diagnostics.events if e.code == "REF_SHARED"]
+    assert [e.level for e in shared] == ["warn"]
+    assert "counter.hits" in shared[0].message
     inst.hits = 3
     session.subject = "b"
     assert inst.hits == 3

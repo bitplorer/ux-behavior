@@ -61,6 +61,7 @@ attach(Channel):
   if session unlocked → ChannelSessionBackend (source=channel, unlocked)
   if client unlocked  → ChannelClientBackend
   locked planes are never overwritten by attach
+  no per-visitor session (ux-channel without NoSessionSubject) or state(ch) fails → attach raises
 ```
 
 `app.state.report` → `{ "session": "memory"|"channel"|"host", ... }`.

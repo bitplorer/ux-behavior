@@ -10,6 +10,18 @@
   `RefState(..., shared=True)` for one app-wide value (process-local; use
   `KeepState` or a Host DB across workers). A `RefState` write inside
   `app.preview()` now raises `AuthorityError`, like a session `MorphState`.
+  `Behavior.add` warns `REF_SHARED` for each shared RefState. RefState values
+  live in the channel session store (sqlite or Redis): never keep raw
+  secrets in state; use the action argument.
+- `attach()` fails closed on the planes. It raises (diagnostic
+  `PLANES_INSTALL_FAILED`, now an error) when ux-channel has no per-visitor
+  session keys (`NoSessionSubject`, ux-channel #81+; the version number
+  cannot tell old and new builds apart) or when `state(ch)` fails. It no
+  longer keeps the process-wide memory planes with a warning. The
+  `PLANES_NO_CHANNEL_STATE`, `PLANES_STATE_FAILED`, `PLANE_SESSION_FALLBACK`
+  and `PLANE_CLIENT_FALLBACK` diagnostics are gone.
+- The Channel client-plane mirror (`PrefState`) is keyed by the verified
+  Cap subject. With no subject, a read gets the field default.
 - A bound `MorphState` is no longer mirrored into the shared instance
   `__dict__`. One visitor's value could be read by another visitor whose
   plane had no value, and the dirty check compared against that mirror, so

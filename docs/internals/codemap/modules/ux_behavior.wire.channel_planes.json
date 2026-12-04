@@ -16,7 +16,9 @@
   "imports_external": {
    "function_level": {
     "ux-channel": [
-     "ux_channel"
+     "ux_channel",
+     "ux_channel.host",
+     "ux_channel.host.context"
     ]
    },
    "module_level": {
@@ -52,6 +54,11 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, channel_state: Any, *, diagnostics: Any=None) -> None"
+     },
+     "_key": {
+      "doc": "Mirror key for the verified Cap subject; None with no subject.",
+      "kind": "function",
+      "signature": "(self, key: str) -> str | None"
      },
      "get": {
       "doc": "",
@@ -90,7 +97,7 @@
     "public": true
    },
    "try_install_channel_planes": {
-    "doc": "",
+    "doc": "Install subject-keyed session/client planes, or raise.",
     "kind": "function",
     "public": true,
     "signature": "(behavior: Any, channel: Any) -> dict[str, str]"

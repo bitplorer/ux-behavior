@@ -34,6 +34,9 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `store` | Durable draft / Host kv | memory |
 | `ref` | Internal only (RefState) | `session` plane per visitor once bound; instance `__dict__` if unbound or `shared=True` |
 
+RefState values are stored in the channel session store (sqlite or Redis),
+so never keep raw secrets in state; use the action argument.
+
 Keys:
 
 - session/store: `{component.id}.{field}`

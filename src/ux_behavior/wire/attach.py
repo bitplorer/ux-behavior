@@ -326,19 +326,21 @@ def attach(
         diag.info("ATTACH_OK", "Channel attached", path=path, region=slot_uid)
 
     if channel_planes:
-        try:
-            from ux_behavior.wire.channel_planes import try_install_channel_planes
+        from ux_behavior.wire.channel_planes import try_install_channel_planes
 
+        try:
             report = try_install_channel_planes(behavior, ch)
-            if diag is not None:
-                diag.info("PLANES_INSTALLED", "channel plane backends", **report)
         except Exception as exc:
+            # fail closed: memory planes would be shared by every visitor
             if diag is not None:
-                diag.warn(
+                diag.error(
                     "PLANES_INSTALL_FAILED",
                     f"channel planes not installed: {exc}",
                     error=type(exc).__name__,
                 )
+            raise
+        if diag is not None:
+            diag.info("PLANES_INSTALLED", "channel plane backends", **report)
 
     try:
         from ux_behavior.wire.drivers import try_register_drivers

@@ -76,15 +76,17 @@ HINTS: dict[str, str] = {
     "DISPATCH_EMPTY_ACTION": "Ensure the client posts ux_action / data_action.",
     "DISPATCH_FAILED": "Read the exception; fix action args, caps, or stamp.",
     "PLANE_NO_BACKEND": "app.state.use(plane, backend) or rely on default memory bags.",
-    "PLANE_SESSION_FALLBACK": "Session stayed memory; check Channel state() API.",
-    "PLANE_CLIENT_FALLBACK": "Client stayed memory; check Channel client allowlist.",
     "CLIENT_PLANE_PUSH_FAILED": (
         "Client mirror kept locally; fix Channel client.set or path allowlist."
     ),
-    "PLANES_INSTALL_FAILED": "Planes remain memory; inspect Channel state adapters.",
+    "PLANES_INSTALL_FAILED": (
+        "Attach refused: per-visitor planes need ux-channel with NoSessionSubject "
+        "(#81+) and a working state(ch). Memory planes are shared by all visitors."
+    ),
     "PLANES_INSTALLED": "Session/client backends now use Channel.",
-    "PLANES_NO_CHANNEL_STATE": "Channel has no state(); memory planes stay.",
-    "PLANES_STATE_FAILED": "Inspect Channel state adapters; memory planes stay.",
+    "REF_SHARED": (
+        "One process-local value for every visitor. Never for secrets or per-user input."
+    ),
     "DRIVERS_FAILED": "Drivers skipped; stamp still applies — register drivers on Host/Channel.",
     "DRIVER_NO_USE": "Channel has no use(); register drivers on the Host.",
     "DRIVER_FAILED": "Fix Channel domain registration or omit app.use for that domain.",

@@ -127,6 +127,11 @@ def RefState(
     validate: Callable[[Any], Any] | None = None,
     shared: bool = False,
 ) -> Field:
+    """Silent field, per visitor on the session plane once bound.
+
+    ``shared=True``: one process-local value for every visitor. Never for
+    secrets or per-user input.
+    """
     return Field(default, plane="ref", type=type, validate=validate, shared=shared)
 
 

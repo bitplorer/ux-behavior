@@ -144,7 +144,7 @@
     "signature": "(default: Any=None, *, key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
    },
    "RefState": {
-    "doc": "",
+    "doc": "Silent field, per visitor on the session plane once bound.",
     "kind": "function",
     "public": true,
     "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None, shared: bool=False) -> Field"
