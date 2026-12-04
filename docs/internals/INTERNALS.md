@@ -47,8 +47,9 @@ MorphState.__set__
   → plane_set (preview + client_risk)
   → mirror into inst.__dict__
 
-RefState
-  → only inst.__dict__ (plane "ref")
+RefState (plane "ref")
+  → bound: plane_get / plane_set on "session" (per visitor), never inst.__dict__
+  → unbound or shared=True: only inst.__dict__
 ```
 
 ## Dispatch pipeline

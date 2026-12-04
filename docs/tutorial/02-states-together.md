@@ -9,7 +9,7 @@ One component with **session UI**, **client prefs**, **store draft**, and **sile
 | Field API | Backend | Auto-morph on `return None`? |
 |-----------|---------|------------------------------|
 | `MorphState` | session / client / store | **Yes** if value changed |
-| `RefState` | instance only | **Never** |
+| `RefState` | session, per visitor (`shared=True`: one process-wide value) | **Never** |
 
 ```python
 from ux_behavior import (

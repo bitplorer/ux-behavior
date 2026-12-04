@@ -1,7 +1,8 @@
 """Component field state — MorphState | RefState.
 
 * ``MorphState`` ≈ useState — may auto-morph on change + return None
-* ``RefState``   ≈ useRef   — never auto-morph
+* ``RefState``   ≈ useRef   — never auto-morph; per visitor on the session
+  plane once bound (``shared=True`` keeps one process-wide value)
 
 Storage plane on MorphState: backend="session"|"client"|"store"|PlaneBackend
 Host wires plane implementations via ``app.state.use(...)``.
@@ -34,8 +35,10 @@ class Field:
         type: Any = None,
         validate: Callable[[Any], Any] | None = None,
         backend: Any = None,
+        shared: bool = False,
     ) -> None:
         self.default = default
+        self.shared = shared
         self.key = key
         self.name = ""
         self.plane = plane
@@ -71,24 +74,33 @@ class Field:
             value = self.validate(value)
         return value
 
+    def _ref_in_dict(self, behavior: Any) -> bool:
+        return self.plane == "ref" and (self.shared or behavior is None)
+
     def __get__(self, obj: Any, owner: builtins.type | None = None) -> Any:
         if obj is None:
             return self
-        if self.plane == "ref":
-            return obj.__dict__.get(self.name, self.default)
         behavior = getattr(obj, "_behavior", None)
+        if self._ref_in_dict(behavior):
+            return obj.__dict__.get(self.name, self.default)
         if behavior is not None:
-            val = behavior.plane_get(self.plane, obj, self)
+            plane = "session" if self.plane == "ref" else self.plane
+            val = behavior.plane_get(plane, obj, self)
             if val is not MISSING:
                 return val
         return obj.__dict__.get(self.name, self.default)
 
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(value)
-        if self.plane == "ref":
+        behavior = getattr(obj, "_behavior", None)
+        if self._ref_in_dict(behavior):
+            # shortcut: process-local; use KeepState/Host DB for multi-worker
             obj.__dict__[self.name] = value
             return
-        behavior = getattr(obj, "_behavior", None)
+        if self.plane == "ref":
+            # per visitor; never mirrored into the shared instance
+            behavior.plane_set("session", obj, self, value)
+            return
         if behavior is not None:
             behavior.plane_set(self.plane, obj, self, value)
         obj.__dict__[self.name] = value
@@ -116,8 +128,9 @@ def RefState(
     *,
     type: Any = None,
     validate: Callable[[Any], Any] | None = None,
+    shared: bool = False,
 ) -> Field:
-    return Field(default, plane="ref", type=type, validate=validate)
+    return Field(default, plane="ref", type=type, validate=validate, shared=shared)
 
 
 def UiState(

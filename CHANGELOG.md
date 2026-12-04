@@ -4,6 +4,12 @@
 
 ### Breaking
 
+- `RefState` is per visitor once the component is bound (`app.add`). It is
+  stored on the `session` plane (per verified Cap subject when ux-channel is
+  attached) and is no longer kept on the shared component instance. Use
+  `RefState(..., shared=True)` for one app-wide value (process-local; use
+  `KeepState` or a Host DB across workers). A `RefState` write inside
+  `app.preview()` now raises `AuthorityError`, like a session `MorphState`.
 - `_trusted=True` no longer grants trust. A payload `_trusted` value is
   dropped, and the trust argument accepts only the private sentinel.
   `dispatch(action, **body)` does not grant trust. After a Cap check, call

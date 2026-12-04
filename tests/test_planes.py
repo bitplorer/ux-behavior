@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from ux_behavior import (
+    AuthorityError,
     Behavior,
     Component,
     DictBackend,
@@ -59,13 +62,91 @@ def test_client_uses_key_path():
     assert inst.theme == "dark"
 
 
-def test_ref_not_in_plane_backends():
+class SubjectSession:
+    """Fake of ChannelSessionBackend: keys are scoped per verified subject."""
+
+    def __init__(self) -> None:
+        self.subject = "a"
+        self.bag: dict[str, object] = {}  # not .data: plane_get reads .data unscoped
+
+    def get(self, key, default=None):
+        return self.bag.get(f"ui.@{self.subject}/{key}", default)
+
+    def set(self, key, value):
+        self.bag[f"ui.@{self.subject}/{key}"] = value
+
+
+def _subject_app():
+    app = Behavior.boot()
+    session = SubjectSession()
+    app.state.use("session", session)
+    return app, session, app.add(Panel)
+
+
+def test_ref_bound_uses_session_plane_not_store():
     app = Behavior.boot()
     inst = app.add(Panel)
     inst.tick = 9
-    assert "tick" not in getattr(app.state.backend("session"), "data", {})
+    assert app.state.backend("session").data["panel.tick"] == 9
     assert app.state.backend("store").data.get("panel.tick") is None
     assert inst.tick == 9
+
+
+def test_ref_is_per_subject():
+    _, session, inst = _subject_app()
+    inst.tick = 1
+    session.subject = "b"
+    assert inst.tick == 0
+    inst.tick = 2
+    session.subject = "a"
+    assert inst.tick == 1
+    assert session.bag == {"ui.@a/panel.tick": 1, "ui.@b/panel.tick": 2}
+
+
+def test_ref_not_kept_in_instance_dict():
+    _, _, inst = _subject_app()
+    inst.tick = 5
+    assert "tick" not in vars(inst)
+
+
+def test_ref_write_stores_per_subject_without_morph():
+    app, session, _ = _subject_app()
+    assert app.dispatch("panel.bump") == []
+    assert session.bag == {"ui.@a/panel.tick": 1}
+
+
+def test_ref_shared_stays_app_wide():
+    class Counter(Component):
+        id = "counter"
+        hits = RefState(0, shared=True)
+
+        def render(self):
+            return ""
+
+    app = Behavior.boot()
+    session = SubjectSession()
+    app.state.use("session", session)
+    inst = app.add(Counter)
+    inst.hits = 3
+    session.subject = "b"
+    assert inst.hits == 3
+    assert session.bag == {}
+
+
+def test_ref_write_refused_in_preview_like_morph():
+    app = Behavior.boot()
+    inst = app.add(Panel)
+    with app.preview():
+        with pytest.raises(AuthorityError, match="preview cannot write session field 'tick'"):
+            inst.tick = 1
+    assert inst.tick == 0
+
+
+def test_ref_unbound_keeps_instance_dict():
+    inst = Panel()
+    inst.tick = 4
+    assert inst.tick == 4
+    assert vars(inst)["tick"] == 4
 
 
 def test_host_use_backend():

@@ -32,7 +32,7 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `session` | UI navigation, menus | memory |
 | `client` | Theme/density prefs | memory (Channel if attached) |
 | `store` | Durable draft / Host kv | memory |
-| `ref` | Internal only (RefState) | instance `__dict__` |
+| `ref` | Internal only (RefState) | `session` plane per visitor once bound; instance `__dict__` if unbound or `shared=True` |
 
 Keys:
 
