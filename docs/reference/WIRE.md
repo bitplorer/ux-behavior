@@ -65,7 +65,7 @@ See SECURITY.md. Implementation: `wire.control.control_attrs`.
 | Adapter | Maps to |
 |---------|--------|
 | ChannelSessionBackend | `st.session(key)` |
-| ChannelClientBackend | local mirror keyed by verified Cap subject (none: no mirror, reads MISSING) + `st.client.set`; push failures **warn**, mirror kept |
+| ChannelClientBackend | local mirror keyed by verified Cap subject, bounded LRU (none: no mirror, reads MISSING) + `st.client.set`; push failures **warn**, mirror kept |
 
 ## 6. Drivers
 

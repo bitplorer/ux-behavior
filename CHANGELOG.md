@@ -4,15 +4,19 @@
 
 ### Breaking
 
-- `RefState` is per visitor once the component is bound (`app.add`). It is
-  stored on the `session` plane (per verified Cap subject when ux-channel is
-  attached) and is no longer kept on the shared component instance. Use
-  `RefState(..., shared=True)` for one app-wide value (process-local; use
-  `KeepState` or a Host DB across workers). A `RefState` write inside
-  `app.preview()` now raises `AuthorityError`, like a session `MorphState`.
-  `Behavior.add` warns `REF_SHARED` for each shared RefState. RefState values
-  live in the channel session store (sqlite or Redis): never keep raw
-  secrets in state; use the action argument.
+- `RefState` is per visitor once the component is bound and a visitor is
+  known (Channel attached: the verified Cap subject of an action). Each
+  visitor's value lives in process
+  memory and starts from a deep copy of the instance value (`__init__` seed
+  or default); it stays a real attribute (in-place mutation, locks and
+  callables work) and is never written to a store. Visitors sit in a bounded
+  LRU; an evicted visitor starts from the seed again. With no visitor (plain
+  host, startup, timers, background tasks, page GET paints) RefState is
+  app-wide, as before.
+  Use `RefState(..., shared=True)` for one app-wide value always;
+  `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
+  state: MorphState session values go to the channel session store (sqlite
+  or Redis); use the action argument.
 - `attach()` fails closed on the planes. It raises (diagnostic
   `PLANES_INSTALL_FAILED`, now an error) when ux-channel has no per-visitor
   session keys (`NoSessionSubject`, ux-channel #81+; the version number
@@ -20,8 +24,10 @@
   longer keeps the process-wide memory planes with a warning. The
   `PLANES_NO_CHANNEL_STATE`, `PLANES_STATE_FAILED`, `PLANE_SESSION_FALLBACK`
   and `PLANE_CLIENT_FALLBACK` diagnostics are gone.
-- The Channel client-plane mirror (`PrefState`) is keyed by the verified
-  Cap subject. With no subject, a read gets the field default.
+- The Channel client-plane mirror (`PrefState`) is keyed by the visitor
+  subject and bounded like RefState. With no subject, a read gets the field
+  default. `attach()` installs the planes before it registers the dispatch
+  handler.
 - A bound `MorphState` is no longer mirrored into the shared instance
   `__dict__`. One visitor's value could be read by another visitor whose
   plane had no value, and the dirty check compared against that mirror, so

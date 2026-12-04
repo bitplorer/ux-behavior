@@ -2,9 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
-from ux_behavior.planes import MISSING
+from ux_behavior.planes import MISSING, SubjectBags
+
+
+def channel_visitor() -> Callable[[], str | None]:
+    """Visitor subject: the verified Cap subject of the running action.
+
+    shortcut: a page GET under ``reading_as`` reads the app-wide value, since
+    ux-channel has no public getter for that subject; add one, then use it here.
+    """
+    from ux_channel.host.context import current_verified
+
+    def subject() -> str | None:
+        return getattr(current_verified(), "subject", None)
+
+    return subject
 
 
 class ChannelSessionBackend:
@@ -19,26 +33,28 @@ class ChannelSessionBackend:
 
 
 class ChannelClientBackend:
-    def __init__(self, channel_state: Any, *, diagnostics: Any = None) -> None:
-        from ux_channel.host.context import current_verified
-
+    def __init__(
+        self,
+        channel_state: Any,
+        *,
+        visitor: Callable[[], str | None],
+        diagnostics: Any = None,
+    ) -> None:
         self._st = channel_state
-        self._verified = current_verified
-        self._mirror: dict[str, Any] = {}
+        self._visitor = visitor
+        self._mirror = SubjectBags()  # per visitor, bounded
         self._diag = diagnostics
 
-    def _key(self, key: str) -> str | None:
-        """Mirror key for the verified Cap subject; None with no subject."""
-        subject = getattr(self._verified(), "subject", None)
-        return f"@{subject}/{key}" if subject else None
-
     def get(self, key: str, default: Any = None) -> Any:
-        return self._mirror.get(self._key(key), MISSING)
+        subject = self._visitor()
+        if not subject:
+            return MISSING
+        return self._mirror.bag(subject).get(key, MISSING)
 
     def set(self, key: str, value: Any) -> None:
-        mirror_key = self._key(key)
-        if mirror_key is not None:
-            self._mirror[mirror_key] = value
+        subject = self._visitor()
+        if subject:
+            self._mirror.bag(subject)[key] = value
         try:
             self._st.client.set(key, value)
         except Exception as exc:
@@ -73,6 +89,8 @@ def try_install_channel_planes(behavior: Any, channel: Any) -> dict[str, str]:
     diag = getattr(behavior, "diagnostics", None)
     report: dict[str, str] = dict(state.report)
     st = channel_state_fn(channel, allow=("ui.theme", "ui.density"))
+    visitor = channel_visitor()
+    behavior._visitor = visitor  # RefState is per visitor from here on
 
     if not state.is_locked("session"):
         state.use("session", ChannelSessionBackend(st), lock=False, source="channel")
@@ -81,7 +99,7 @@ def try_install_channel_planes(behavior: Any, channel: Any) -> dict[str, str]:
     if not state.is_locked("client"):
         state.use(
             "client",
-            ChannelClientBackend(st, diagnostics=diag),
+            ChannelClientBackend(st, visitor=visitor, diagnostics=diag),
             lock=False,
             source="channel",
         )

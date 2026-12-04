@@ -14,7 +14,6 @@
    "tests/test_follow_up.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
-   "tests/test_planes.py",
    "tests/test_trust_scope.py",
    "tests/test_verified_concurrency.py"
   ],

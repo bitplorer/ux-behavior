@@ -1,8 +1,9 @@
 """Component field state — MorphState | RefState.
 
 * ``MorphState`` ≈ useState — may auto-morph on change + return None
-* ``RefState``   ≈ useRef   — never auto-morph; per visitor on the session
-  plane once bound (``shared=True`` keeps one process-wide value)
+* ``RefState``   ≈ useRef   — never auto-morph; an in-process attribute,
+  per visitor while a visitor (verified Cap subject) is known, else app-wide
+  (``shared=True``: always app-wide)
 
 Storage plane on MorphState: backend="session"|"client"|"store"|PlaneBackend
 Host wires plane implementations via ``app.state.use(...)``.
@@ -74,19 +75,15 @@ class Field:
             value = self.validate(value)
         return value
 
-    def _bound_plane(self, behavior: Any) -> str | None:
-        """Plane to use, or None for the process-local instance ``__dict__``."""
-        if behavior is None or (self.plane == "ref" and self.shared):
-            return None
-        return "session" if self.plane == "ref" else self.plane
-
     def __get__(self, obj: Any, owner: builtins.type | None = None) -> Any:
         if obj is None:
             return self
         behavior = getattr(obj, "_behavior", None)
-        plane = self._bound_plane(behavior)
-        if plane is not None:
-            val = behavior.plane_get(plane, obj, self)
+        if behavior is not None and not self.shared:
+            if self.plane == "ref":
+                val = behavior.ref_get(obj, self)
+            else:
+                val = behavior.plane_get(self.plane, obj, self)
             if val is not MISSING:
                 return val
         return obj.__dict__.get(self.name, self.default)
@@ -94,11 +91,13 @@ class Field:
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(value)
         behavior = getattr(obj, "_behavior", None)
-        plane = self._bound_plane(behavior)
-        if plane is not None:
-            # per visitor; never mirrored into the instance every visitor shares
-            behavior.plane_set(plane, obj, self, value)
-            return
+        if behavior is not None and not self.shared:
+            if self.plane != "ref":
+                # per visitor; never mirrored into the instance every visitor shares
+                behavior.plane_set(self.plane, obj, self, value)
+                return
+            if behavior.ref_set(obj, self, value):
+                return
         # shortcut: process-local; use KeepState/Host DB for multi-worker
         obj.__dict__[self.name] = value
 
@@ -127,7 +126,9 @@ def RefState(
     validate: Callable[[Any], Any] | None = None,
     shared: bool = False,
 ) -> Field:
-    """Silent field, per visitor on the session plane once bound.
+    """Silent in-process field. Once bound, each visitor (verified Cap
+    subject) gets its own value, starting from a copy of the instance value;
+    with no visitor (plain host, startup, timer) the value is app-wide.
 
     ``shared=True``: one process-local value for every visitor. Never for
     secrets or per-user input.

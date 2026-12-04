@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from test_attach_sync_fallback import _channel_that_rejects_async
-from ux_behavior import Behavior, Component, PrefState, action
+from ux_behavior import Behavior, Component, PrefState, RefState, action
 from ux_behavior.wire.channel_planes import try_install_channel_planes
 
 
@@ -25,6 +25,14 @@ class Prefs(Component):
     def set_theme(self, t: str = "dark"):
         self.theme = t
         return None
+
+
+class Panel(Component):
+    id = "panel"
+    note = RefState("")
+
+    def render(self):
+        return ""
 
 
 class _Client:
@@ -93,3 +101,19 @@ def test_client_mirror_is_per_subject(monkeypatch):
     assert app.dispatch("prefs.set_theme", t="dark")
     as_subject(None)
     assert inst.theme == "light"  # no subject: nothing mirrored is visible
+
+
+def test_install_makes_refstate_per_channel_visitor(monkeypatch):
+    as_subject = _install_fake_channel(monkeypatch)
+    app = Behavior.boot()
+    try_install_channel_planes(app, object())
+    inst = app.add(Panel)
+
+    as_subject("alice")
+    inst.note = "alice-secret"
+    as_subject("bob")
+    assert inst.note == ""
+    as_subject("alice")
+    assert inst.note == "alice-secret"
+    as_subject(None)  # no visitor: app-wide value, untouched by alice
+    assert inst.note == ""

@@ -39,6 +39,7 @@
    "tests/test_bound_action_positional.py",
    "tests/test_bound_instance_payload.py",
    "tests/test_channel_cap_bypass.py",
+   "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
    "tests/test_diagnostics.py",

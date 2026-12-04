@@ -69,8 +69,12 @@ MorphState(
     type: type | None = None,
     validate: Callable[[Any], Any] | None = None,
 )
-RefState(default=None, *, type=None, validate=None)
+RefState(default=None, *, type=None, validate=None, shared=False)
 ```
+
+`RefState` is per visitor while a visitor is known, else app-wide.
+`shared=True` keeps one process-local value for every visitor (never for
+secrets or per-user input). See [STATE.md](STATE.md).
 
 ## Ops
 

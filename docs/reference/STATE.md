@@ -32,10 +32,19 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `session` | UI navigation, menus | memory |
 | `client` | Theme/density prefs | memory (Channel if attached) |
 | `store` | Durable draft / Host kv | memory |
-| `ref` | Internal only (RefState) | `session` plane per visitor once bound; instance `__dict__` if unbound or `shared=True` |
+| `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor or `shared=True` |
 
-RefState values are stored in the channel session store (sqlite or Redis),
-so never keep raw secrets in state; use the action argument.
+RefState is a plain in-process attribute: in-place mutation, locks and
+callables work. With a visitor (Channel attached and an action whose
+verified Cap has a subject) each visitor gets its own value,
+starting from a deep copy of the instance value (`__init__` seed or default).
+With no visitor (a plain host, startup, timers, background tasks, a page
+GET paint) the value is app-wide. Visitors are kept in a bounded LRU per process; an evicted
+visitor starts from the seed again. `RefState(..., shared=True)` is always
+app-wide: never for secrets or per-user input.
+
+MorphState session values are stored in the channel session store (sqlite
+or Redis), so never keep raw secrets in state; use the action argument.
 
 Keys:
 

@@ -8,7 +8,7 @@
 | Constructor | Effect | Storage |
 |-------------|--------|--------|
 | **MorphState** | Participates in dirty projection → may auto-morph | plane backend |
-| **RefState** | Silent; excluded from dirty snapshot | `session` plane (per visitor) once bound; instance `__dict__` if unbound or `shared=True` (process-wide) |
+| **RefState** | Silent; excluded from dirty snapshot | process memory: per visitor (bounded LRU, copy of the instance value on first read) once bound and a visitor is known; else instance `__dict__`. `shared=True`: always `__dict__` (process-wide) |
 
 Historical names Session/Client/Store/Transient are **not** public APIs. Storage is a **parameter** (`backend=`), not a type hierarchy.
 

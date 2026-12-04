@@ -3,15 +3,42 @@
 Default offline: MemoryPlanes.
 After Behavior.attach, wire may install Channel session/client defaults
 unless the Host already called ``app.state.use(...)`` (Host wins).
-Fail-closed: if Channel state is missing, memory stays.
+Fail-closed: if Channel state is missing or not per visitor, attach raises.
 """
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 MISSING = object()
+
+
+class SubjectBags:
+    """One dict per visitor subject, least recently used dropped past ``cap``.
+
+    shortcut: process-local and bounded, so an evicted visitor starts over
+    from the seed; upgrade to a per-subject store for multi-worker or long
+    sessions.
+    """
+
+    def __init__(self, cap: int = 4096) -> None:
+        self.cap = cap
+        self._bags: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+    def __len__(self) -> int:
+        return len(self._bags)
+
+    def bag(self, subject: str) -> dict[str, Any]:
+        bag = self._bags.get(subject)
+        if bag is None:
+            bag = self._bags[subject] = {}
+            if len(self._bags) > self.cap:
+                self._bags.popitem(last=False)
+        else:
+            self._bags.move_to_end(subject)
+        return bag
 
 
 class PlaneBackend(Protocol):

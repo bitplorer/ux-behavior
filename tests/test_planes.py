@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
+import threading
 
 from ux_behavior import (
-    AuthorityError,
     Behavior,
     Component,
     DictBackend,
@@ -76,23 +75,16 @@ class SubjectSession:
         self.bag[f"ui.@{self.subject}/{key}"] = value
 
 
-def _subject_app():
+def _subject_app(component=Panel):
+    """Session plane and RefState both keyed by ``session.subject``."""
     app = Behavior.boot()
     session = SubjectSession()
     app.state.use("session", session)
-    return app, session, app.add(Panel)
+    app._visitor = lambda: session.subject  # what wire/channel_planes installs
+    return app, session, app.add(component)
 
 
-def test_ref_bound_uses_session_plane_not_store():
-    app = Behavior.boot()
-    inst = app.add(Panel)
-    inst.tick = 9
-    assert app.state.backend("session").data["panel.tick"] == 9
-    assert app.state.backend("store").data.get("panel.tick") is None
-    assert inst.tick == 9
-
-
-def test_ref_is_per_subject():
+def test_ref_is_per_subject_in_process():
     _, session, inst = _subject_app()
     inst.tick = 1
     session.subject = "b"
@@ -100,7 +92,7 @@ def test_ref_is_per_subject():
     inst.tick = 2
     session.subject = "a"
     assert inst.tick == 1
-    assert session.bag == {"ui.@a/panel.tick": 1, "ui.@b/panel.tick": 2}
+    assert session.bag == {}  # never in the session store
 
 
 def test_ref_not_kept_in_instance_dict():
@@ -109,10 +101,63 @@ def test_ref_not_kept_in_instance_dict():
     assert "tick" not in vars(inst)
 
 
-def test_ref_write_stores_per_subject_without_morph():
-    app, session, _ = _subject_app()
+def test_ref_write_per_subject_without_morph():
+    app, session, inst = _subject_app()
     assert app.dispatch("panel.bump") == []
-    assert session.bag == {"ui.@a/panel.tick": 1}
+    session.subject = "b"
+    assert inst.tick == 0
+
+
+class Basket(Component):
+    id = "basket"
+    lines = RefState(None)
+
+    def __init__(self):
+        super().__init__()
+        self.lines = ["seed"]
+
+    def render(self):
+        return ""
+
+
+def test_ref_in_place_mutation_is_per_subject_and_keeps_object():
+    _, session, inst = _subject_app(Basket)
+    lock = threading.Lock()  # not copyable, not JSON
+    inst.lines.append(lock)
+    assert inst.lines[-1] is lock  # same object back: no copy, no store
+    session.subject = "b"
+    assert inst.lines == ["seed"]
+
+
+def test_ref_init_seed_seen_by_new_subject_and_not_mutated():
+    _, session, inst = _subject_app(Basket)
+    inst.lines.append("a-only")
+    assert vars(inst)["lines"] == ["seed"]
+    session.subject = "b"
+    assert inst.lines == ["seed"]
+
+
+def test_ref_without_visitor_is_app_wide():
+    """Plain host (no Channel subject): today's attribute, write succeeds."""
+    app = Behavior.boot()
+    inst = app.add(Panel)
+    assert app.dispatch("panel.bump") == []
+    assert inst.tick == 1
+    assert vars(inst)["tick"] == 1
+    with app.preview():
+        inst.tick = 2  # ref writes are not plane writes
+    assert inst.tick == 2
+
+
+def test_ref_subjects_are_bounded_lru():
+    app, session, inst = _subject_app()
+    app._refs.cap = 2
+    for who in ("a", "b", "c"):
+        session.subject = who
+        inst.tick = 7
+    assert len(app._refs) == 2
+    session.subject = "a"  # evicted: starts from the seed again
+    assert inst.tick == 0
 
 
 def test_ref_shared_stays_app_wide():
@@ -123,26 +168,39 @@ def test_ref_shared_stays_app_wide():
         def render(self):
             return ""
 
-    app = Behavior.boot()
-    session = SubjectSession()
-    app.state.use("session", session)
-    inst = app.add(Counter)
-    shared = [e for e in app.diagnostics.events if e.code == "REF_SHARED"]
+    _, session, inst = _subject_app(Counter)
+    shared = [e for e in inst._behavior.diagnostics.events if e.code == "REF_SHARED"]
     assert [e.level for e in shared] == ["warn"]
     assert "counter.hits" in shared[0].message
     inst.hits = 3
     session.subject = "b"
     assert inst.hits == 3
-    assert session.bag == {}
+    assert len(inst._behavior._refs) == 0
 
 
-def test_ref_write_refused_in_preview_like_morph():
+def test_underscore_and_shadowed_fields_do_not_morph():
+    class Base(Component):
+        id = "hidden"
+        mode = UiState("a")
+
+        def render(self):
+            return ""
+
+    class Hidden(Base):
+        _secret = MorphState(0)
+
+        @property
+        def mode(self):  # shadows the base Field
+            return "fixed"
+
+        @action(caps=())
+        def poke(self):
+            self._secret = int(self._secret) + 1
+            return None
+
     app = Behavior.boot()
-    inst = app.add(Panel)
-    with app.preview():
-        with pytest.raises(AuthorityError, match="preview cannot write session field 'tick'"):
-            inst.tick = 1
-    assert inst.tick == 0
+    app.add(Hidden)
+    assert app.dispatch("hidden.poke") == []
 
 
 def test_morph_is_per_subject_and_dirty_per_subject():

@@ -85,7 +85,7 @@ Supports sync and async methods. Return `None | Op | list[Op]`.
 | Constructor | Effect |
 |-------------|--------|
 | `MorphState(default, backend="session"\|"client"\|"store"\|PlaneBackend, key=None, type=None, validate=None)` | May auto-morph (`useState`) |
-| `RefState(default, type=None, validate=None)` | Never auto-morph (`useRef`) |
+| `RefState(default, type=None, validate=None, shared=False)` | Never auto-morph (`useRef`); per visitor when known, `shared=True` app-wide |
 | `UiState` | Morph + session |
 | `PrefState` | Morph + client (+ `key`) |
 | `KeepState` | Morph + store |

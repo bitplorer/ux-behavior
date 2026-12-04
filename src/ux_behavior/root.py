@@ -8,6 +8,7 @@ bypass recipes (trust / _trusted) in exception text or diagnostics.
 from __future__ import annotations
 
 from contextvars import ContextVar
+import copy
 from dataclasses import replace
 
 import importlib.util
@@ -30,7 +31,7 @@ from ux_behavior.events import (
 )
 from ux_behavior.fields import Field, plane_storage_key
 from ux_behavior.ops import Op, update
-from ux_behavior.planes import MISSING
+from ux_behavior.planes import MISSING, SubjectBags
 from ux_behavior.state_api import StateAPI
 from ux_behavior.validate import bind_action_args
 
@@ -58,15 +59,16 @@ def _without_payload_trust(data: dict[str, Any]) -> dict[str, Any]:
 
 def _public_state(inst: Any) -> dict[str, Any]:
     out = {k: v for k, v in vars(inst).items() if not k.startswith("_")}
-    for klass in reversed(type(inst).__mro__):
-        for key, fld in vars(klass).items():
-            if not isinstance(fld, Field):
-                continue
-            if fld.plane == "ref":
-                out.pop(key, None)
-            else:
-                # this visitor's plane value, not a value shared by all visitors
-                out[key] = getattr(inst, key)
+    cls = type(inst)
+    for key in dir(cls):
+        fld = getattr(cls, key, None)
+        if key.startswith("_") or not isinstance(fld, Field):
+            continue
+        if fld.plane == "ref":
+            out.pop(key, None)
+        else:
+            # this visitor's plane value, not a value shared by all visitors
+            out[key] = getattr(inst, key)
     return out
 
 
@@ -99,6 +101,9 @@ class Behavior:
         self.state = StateAPI(self)
         self._continuation_scope = _ContinuationScope()
         self._preview = False
+        # Visitor subject source; the wire door installs Channel's verified Cap subject.
+        self._visitor: Callable[[], str | None] = lambda: None
+        self._refs = SubjectBags()
         self._cores_available: dict[str, bool] = {
             "ux_dom": False,
             "ux_channel": False,
@@ -157,6 +162,26 @@ class Behavior:
         if val is MISSING:
             return MISSING
         return val
+
+    def ref_get(self, inst: Any, fld: Field) -> Any:
+        """This visitor's RefState value; MISSING with no visitor (app-wide)."""
+        subject = self._visitor()
+        if not subject:
+            return MISSING
+        bag = self._refs.bag(subject)
+        key = plane_storage_key("session", inst, fld)
+        if key not in bag:
+            # copy-on-first-read so this visitor never mutates the shared seed
+            bag[key] = copy.deepcopy(inst.__dict__.get(fld.name, fld.default))
+        return bag[key]
+
+    def ref_set(self, inst: Any, fld: Field, value: Any) -> bool:
+        """Store for this visitor; False with no visitor (caller writes app-wide)."""
+        subject = self._visitor()
+        if not subject:
+            return False
+        self._refs.bag(subject)[plane_storage_key("session", inst, fld)] = value
+        return True
 
     def plane_set(self, plane: str, inst: Any, fld: Field, value: Any) -> None:
         if self._preview and plane in {"session", "store"}:
