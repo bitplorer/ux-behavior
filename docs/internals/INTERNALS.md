@@ -45,7 +45,7 @@ MorphState.__get__
 MorphState.__set__
   → type/validate guards
   → plane_set (preview + client_risk)
-  → mirror into inst.__dict__
+  → unbound only: inst.__dict__ (no shared mirror while bound)
 
 RefState (plane "ref")
   → bound: plane_get / plane_set on "session" (per visitor), never inst.__dict__

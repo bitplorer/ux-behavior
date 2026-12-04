@@ -142,6 +142,39 @@ def test_ref_write_refused_in_preview_like_morph():
     assert inst.tick == 0
 
 
+def test_morph_is_per_subject_and_dirty_per_subject():
+    app, session, inst = _subject_app()
+    assert app.dispatch("panel.go", page="cart")
+    session.subject = "b"
+    assert inst.page == "home"
+    # b's own change still morphs even though a already holds "cart"
+    assert app.dispatch("panel.go", page="cart")
+    assert "page" not in vars(inst)
+
+
+class Base(Component):
+    id = "base"
+    mode = UiState("login")
+
+    def render(self):
+        return self.mode
+
+    @action(caps=())
+    def switch(self, mode: str = "signup"):
+        self.mode = mode
+        return None
+
+
+class Child(Base):
+    id = "child"
+
+
+def test_inherited_morph_field_still_morphs():
+    app = Behavior.boot()
+    app.add(Child)
+    assert app.dispatch("child.switch")
+
+
 def test_ref_unbound_keeps_instance_dict():
     inst = Panel()
     inst.tick = 4

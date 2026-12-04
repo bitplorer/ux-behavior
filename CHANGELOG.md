@@ -10,6 +10,12 @@
   `RefState(..., shared=True)` for one app-wide value (process-local; use
   `KeepState` or a Host DB across workers). A `RefState` write inside
   `app.preview()` now raises `AuthorityError`, like a session `MorphState`.
+- A bound `MorphState` is no longer mirrored into the shared instance
+  `__dict__`. One visitor's value could be read by another visitor whose
+  plane had no value, and the dirty check compared against that mirror, so
+  a second visitor's identical change did not morph. The dirty check now
+  reads each field through its plane. Read fields by attribute, not
+  `vars(inst)`.
 - `_trusted=True` no longer grants trust. A payload `_trusted` value is
   dropped, and the trust argument accepts only the private sentinel.
   `dispatch(action, **body)` does not grant trust. After a Cap check, call

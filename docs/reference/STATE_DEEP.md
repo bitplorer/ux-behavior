@@ -89,7 +89,7 @@ class PlaneBackend(Protocol):
 3. If preview and plane in `{session, store}` → `AuthorityError`.
 4. If plane `client` and `client_risk` → path policy.
 5. `plane_set` if backend present; else error.
-6. Mirror into `inst.__dict__[name]` for dirty snapshots.
+6. No mirror into `inst.__dict__` while bound (the instance is shared by every visitor). Unbound writes go to `inst.__dict__`. Dirty snapshots read each field through its plane.
 
 ## 6. SSR / dual process notes
 

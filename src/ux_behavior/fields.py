@@ -74,17 +74,18 @@ class Field:
             value = self.validate(value)
         return value
 
-    def _ref_in_dict(self, behavior: Any) -> bool:
-        return self.plane == "ref" and (self.shared or behavior is None)
+    def _bound_plane(self, behavior: Any) -> str | None:
+        """Plane to use, or None for the process-local instance ``__dict__``."""
+        if behavior is None or (self.plane == "ref" and self.shared):
+            return None
+        return "session" if self.plane == "ref" else self.plane
 
     def __get__(self, obj: Any, owner: builtins.type | None = None) -> Any:
         if obj is None:
             return self
         behavior = getattr(obj, "_behavior", None)
-        if self._ref_in_dict(behavior):
-            return obj.__dict__.get(self.name, self.default)
-        if behavior is not None:
-            plane = "session" if self.plane == "ref" else self.plane
+        plane = self._bound_plane(behavior)
+        if plane is not None:
             val = behavior.plane_get(plane, obj, self)
             if val is not MISSING:
                 return val
@@ -93,16 +94,12 @@ class Field:
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(value)
         behavior = getattr(obj, "_behavior", None)
-        if self._ref_in_dict(behavior):
-            # shortcut: process-local; use KeepState/Host DB for multi-worker
-            obj.__dict__[self.name] = value
+        plane = self._bound_plane(behavior)
+        if plane is not None:
+            # per visitor; never mirrored into the instance every visitor shares
+            behavior.plane_set(plane, obj, self, value)
             return
-        if self.plane == "ref":
-            # per visitor; never mirrored into the shared instance
-            behavior.plane_set("session", obj, self, value)
-            return
-        if behavior is not None:
-            behavior.plane_set(self.plane, obj, self, value)
+        # shortcut: process-local; use KeepState/Host DB for multi-worker
         obj.__dict__[self.name] = value
 
 
@@ -159,14 +156,6 @@ def KeepState(
     validate: Callable[[Any], Any] | None = None,
 ) -> Field:
     return MorphState(default, backend="store", type=type, validate=validate)
-
-
-def ref_field_names(inst: Any) -> frozenset[str]:
-    names: set[str] = set()
-    for key, val in vars(builtins.type(inst)).items():
-        if isinstance(val, Field) and val.plane == "ref":
-            names.add(key)
-    return frozenset(names)
 
 
 def plane_storage_key(plane: str, inst: Any, fld: Field) -> str:

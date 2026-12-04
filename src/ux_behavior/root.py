@@ -28,7 +28,7 @@ from ux_behavior.events import (
     _begin_follow_ups,
     _end_follow_ups,
 )
-from ux_behavior.fields import Field, plane_storage_key, ref_field_names
+from ux_behavior.fields import Field, plane_storage_key
 from ux_behavior.ops import Op, update
 from ux_behavior.planes import MISSING
 from ux_behavior.state_api import StateAPI
@@ -57,14 +57,16 @@ def _without_payload_trust(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _public_state(inst: Any) -> dict[str, Any]:
-    skip = ref_field_names(inst)
-    out: dict[str, Any] = {}
-    for key, value in vars(inst).items():
-        if key.startswith("_"):
-            continue
-        if key in skip:
-            continue
-        out[key] = value
+    out = {k: v for k, v in vars(inst).items() if not k.startswith("_")}
+    for klass in reversed(type(inst).__mro__):
+        for key, fld in vars(klass).items():
+            if not isinstance(fld, Field):
+                continue
+            if fld.plane == "ref":
+                out.pop(key, None)
+            else:
+                # this visitor's plane value, not a value shared by all visitors
+                out[key] = getattr(inst, key)
     return out
 
 
