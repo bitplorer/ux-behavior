@@ -73,3 +73,5 @@ uxbehavior doctor --fail
 - Patterns live in `docs/patterns/`.
 - Do not put current teaching only in `KILL_UX_APP.md` (history) or CHANGELOG.
 - Map: [docs/INDEX.md](docs/INDEX.md).
+
+Repo map (overview, features, API, risks; stamped with the mapped sha): [.claude/repo-map/](.claude/repo-map/).
