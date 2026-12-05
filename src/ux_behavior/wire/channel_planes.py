@@ -10,8 +10,9 @@ from ux_behavior.planes import MISSING, SubjectBags
 def channel_visitor() -> Callable[[], str | None]:
     """Visitor subject: the verified Cap subject of the running action.
 
-    shortcut: a page GET under ``reading_as`` reads the app-wide value, since
-    ux-channel has no public getter for that subject; add one, then use it here.
+    A page GET has none, by design: RefState and the client mirror live in
+    the process that ran the action, so a fresh page paints their seed or
+    default in every mode (see docs/reference/STATE.md).
     """
     from ux_channel.host.context import current_verified
 

@@ -332,7 +332,8 @@ class Behavior:
         for klass in type(inst).__mro__:
             for name, fld in vars(klass).items():
                 if isinstance(fld, Field) and fld.plane == "ref" and fld.shared:
-                    self.diagnostics.warn(
+                    # info, not warn: kits share on purpose; warn printed every boot
+                    self.diagnostics.info(
                         "REF_SHARED",
                         f"{cid}.{name} is RefState(shared=True): one process-local "
                         "value for every visitor",

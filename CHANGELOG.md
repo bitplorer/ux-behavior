@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Fixed
+
+- `REF_SHARED` is an info diagnostic (still in `app.diagnostics`), not a
+  warning printed to stderr for each shared field at every boot.
+
+### Documented
+
+- Once a Channel is attached, a fresh page GET paints the RefState seed
+  (not `shared=True`, which shows its shared value) and the PrefState
+  default in every serve mode, even after the same visitor wrote a value.
+  Do not mutate a RefState in place outside an action: with no visitor it
+  is the seed object every visitor copies. The browser's
+  signal holds the real PrefState value. RefState is silent per-visitor
+  scratch in the process that ran the action: it survives only across
+  actions in that process (the channel worker under `serve dev`, or
+  single-process `serve prod`; multi-worker needs sticky routing). Values
+  that must show on page load or survive a reload, restart or several
+  workers go in MorphState (session plane; the Channel picks the memory,
+  sqlite or Redis store). Never keep raw secrets in any state. See
+  docs/reference/STATE.md.
+
 ### Breaking
 
 - `RefState` is per visitor once the component is bound and a visitor is
@@ -29,7 +50,7 @@
   once attached, RefState) through them are refused. Mint Caps with a
   subject (`ch.control(..., sub=...)`), as ux-compose does.
   Use `RefState(..., shared=True)` for one app-wide value always;
-  `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
+  `Behavior.add` records `REF_SHARED` for each one. Never keep raw secrets in
   state: MorphState session values go to the channel session store (sqlite
   or Redis); use the action argument.
 - `attach()` fails closed on the planes. It raises (diagnostic

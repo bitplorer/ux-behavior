@@ -42,7 +42,7 @@ DB client seed raises a `RuntimeError` naming the field on a visitor's first
 read; use `RefState(shared=True)` for locks and clients. A value assigned
 inside an action is kept as is (no copy; in-place mutation works).
 With no visitor (a plain host, startup, timers, background tasks, a page
-GET paint) the value is app-wide, but only until attach: once Channel is attached, a RefState
+GET paint) the value is the app-wide seed, but only until attach: once Channel is attached, a RefState
 write with no subject raises `AuthorityError` (it would be read by every
 visitor), like a session MorphState write. `app.control()` Caps carry no
 subject, so an attached host must mint its Caps with `sub=` (for example
@@ -55,8 +55,30 @@ Visitors are kept in a bounded LRU per process; an evicted visitor starts
 from the seed again. So never keep security counters (OTP attempts, rate
 limits, lockouts) in RefState: eviction resets them. Use a Host DB.
 
-MorphState session values are stored in the channel session store (sqlite
-or Redis), so never keep raw secrets in state; use the action argument.
+### What a page load shows
+
+- RefState is silent per-visitor scratch that lives in the process that ran
+  the action. It is never persisted.
+- Once a Channel is attached, a fresh page GET paints the RefState seed in
+  every serve mode, even after the same visitor wrote a value. The GET has no
+  verified Cap subject and may run in another process, so it never reads the
+  per-visitor values. Not attached, RefState is one app-wide value. A
+  `RefState(shared=True)` always shows its shared value.
+- Do not mutate a RefState in place outside an action (in `render()`, a
+  timer or a page GET). With no visitor you get the seed object itself, so
+  the mutation changes the seed that every visitor copies on first read.
+- A RefState value survives only across actions in the same process: the
+  channel worker under ux-compose `serve dev`, or a single-process
+  `serve prod`. Multi-worker hosts need sticky routing for it.
+- Once a Channel is attached, PrefState (the client plane) also paints its
+  default on a fresh page GET; the browser's signal holds the real value.
+- Anything that must show on page load or survive a reload, a restart
+  (`restart-channel`) or several workers goes in MorphState (session plane).
+  Its store (memory, sqlite or Redis) is picked by the Channel.
+- Never keep raw secrets in any state; pass them as the action argument.
+
+`Behavior.add` records each `RefState(shared=True)` as an info-level
+`REF_SHARED` entry in `app.diagnostics` (it is not printed to stderr).
 
 Keys:
 

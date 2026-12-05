@@ -1,0 +1,11 @@
+{
+ "docs/reference/STATE.md": {
+  "claims": [
+   {
+    "kind": "env",
+    "resolved": true,
+    "text": "REF_SHARED"
+   }
+  ]
+ }
+}
