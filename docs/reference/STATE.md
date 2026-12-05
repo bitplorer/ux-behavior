@@ -34,10 +34,13 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `store` | Durable draft / Host kv | memory |
 | `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor or `shared=True` |
 
-RefState is a plain in-process attribute: in-place mutation, locks and
-callables work. With a visitor (Channel attached and an action whose
-verified Cap has a subject) each visitor gets its own value,
-starting from a deep copy of the instance value (`__init__` seed or default).
+RefState is a plain in-process attribute, never written to a store. With a
+visitor (Channel attached and an action whose verified Cap has a subject)
+each visitor gets its own value, starting from a deep copy of the instance
+value (`__init__` seed or default). Seeds must be deep-copyable: a lock or
+DB client seed raises a `RuntimeError` naming the field on a visitor's first
+read; use `RefState(shared=True)` for locks and clients. A value assigned
+inside an action is kept as is (no copy; in-place mutation works).
 With no visitor (a plain host, startup, timers, background tasks, a page
 GET paint) the value is app-wide, but only until attach: once Channel is attached, a RefState
 write with no subject raises `AuthorityError` (it would be read by every

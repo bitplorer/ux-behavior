@@ -34,7 +34,7 @@ def _raise_client_safe(exc: Exception) -> None:
     if isinstance(exc, AuthorityError):
         from ux_channel import ActionError
 
-        raise ActionError("unauthorized", "this action needs a verified visitor") from exc
+        raise ActionError("unauthorized", "not authorized") from exc
 
 
 def probe() -> dict[str, bool]:

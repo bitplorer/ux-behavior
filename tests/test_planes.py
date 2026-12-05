@@ -192,6 +192,23 @@ def test_subject_bags_survive_threads():
     assert len(bags) == 2
 
 
+def test_ref_seed_that_cannot_be_copied_names_field_and_fix():
+    class Pool(Component):
+        id = "pool"
+        conn = RefState(None)
+
+        def __init__(self):
+            super().__init__()
+            self.conn = threading.Lock()  # a lock or DB client
+
+        def render(self):
+            return ""
+
+    _, _, inst = _subject_app(Pool)
+    with pytest.raises(RuntimeError, match=r"'conn'.*shared=True"):
+        inst.conn
+
+
 def test_ref_subjects_are_bounded_lru():
     app, session, inst = _subject_app()
     app._refs.cap = 2

@@ -172,7 +172,16 @@ class Behavior:
         key = plane_storage_key("session", inst, fld)
         if key not in bag:
             # copy-on-first-read so this visitor never mutates the shared seed
-            bag[key] = copy.deepcopy(inst.__dict__.get(fld.name, fld.default))
+            seed = inst.__dict__.get(fld.name, fld.default)
+            try:
+                bag[key] = copy.deepcopy(seed)
+            except Exception as exc:
+                # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
+                raise RuntimeError(
+                    f"RefState {fld.name!r}: its seed ({type(seed).__name__}) cannot be "
+                    "deep-copied per visitor. Seeds must be deep-copyable; use "
+                    "RefState(shared=True) for locks/clients."
+                ) from exc
         return bag[key]
 
     def ref_set(self, inst: Any, fld: Field, value: Any) -> bool:
@@ -209,7 +218,8 @@ class Behavior:
                 plane=plane,
                 field=fld.name,
             )
-            raise AuthorityError(f"no backend for plane {plane!r}")
+            # server misconfiguration, not a refused caller: not an AuthorityError
+            raise RuntimeError(f"no backend for plane {plane!r}")
         backend.set(key, value)
 
     @property
