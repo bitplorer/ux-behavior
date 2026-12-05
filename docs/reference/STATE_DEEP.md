@@ -8,7 +8,7 @@
 | Constructor | Effect | Storage |
 |-------------|--------|--------|
 | **MorphState** | Participates in dirty projection → may auto-morph | plane backend |
-| **RefState** | Silent; excluded from dirty snapshot | instance `__dict__` only |
+| **RefState** | Silent; excluded from dirty snapshot | process memory: per visitor (bounded LRU, copy of the instance value on first read) once bound and a visitor is known; else instance `__dict__`. `shared=True`: always `__dict__` (process-wide) |
 
 Historical names Session/Client/Store/Transient are **not** public APIs. Storage is a **parameter** (`backend=`), not a type hierarchy.
 
@@ -61,6 +61,7 @@ attach(Channel):
   if session unlocked → ChannelSessionBackend (source=channel, unlocked)
   if client unlocked  → ChannelClientBackend
   locked planes are never overwritten by attach
+  no per-visitor session (ux-channel without NoSessionSubject) or state(ch) fails → attach raises
 ```
 
 `app.state.report` → `{ "session": "memory"|"channel"|"host", ... }`.
@@ -89,7 +90,7 @@ class PlaneBackend(Protocol):
 3. If preview and plane in `{session, store}` → `AuthorityError`.
 4. If plane `client` and `client_risk` → path policy.
 5. `plane_set` if backend present; else error.
-6. Mirror into `inst.__dict__[name]` for dirty snapshots.
+6. No mirror into `inst.__dict__` while bound (the instance is shared by every visitor). Unbound writes go to `inst.__dict__`. Dirty snapshots read each field through its plane.
 
 ## 6. SSR / dual process notes
 

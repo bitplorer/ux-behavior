@@ -1,0 +1,70 @@
+"""A refused RefState write reaches the client as unauthorized, no field name."""
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("ux_channel")
+pytest.importorskip("fastapi")
+
+from fastapi import FastAPI
+
+from ux_behavior import Behavior, Component, MorphState, RefState, action
+
+
+class Login(Component):
+    id = "login"
+    password = RefState("")
+    mode = MorphState("signin")
+
+    def render(self):
+        return "<div id='login'></div>"
+
+    @action(caps=())
+    def type_pw(self, pw: str = ""):
+        self.password = pw
+        return []
+
+    @action(caps=())
+    def set_mode(self, mode: str = "signup"):
+        self.mode = mode
+        return []
+
+
+def _attached():
+    app = Behavior.boot(title="Refused")
+    app.add(Login)
+    app.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
+    return app, app.attach(FastAPI(), secret="s" * 40)
+
+
+async def _dispatch(ch, args):
+    from ux_channel.protocol.types import Intent
+
+    cap = ch.mint("ux_behavior.dispatch", args)  # what app.control() mints: no sub=
+    return await ch.registry.async_dispatch(
+        Intent(action="ux_behavior.dispatch", args=args, cap=cap)
+    )
+
+
+@pytest.mark.asyncio
+async def test_no_subject_ref_write_is_unauthorized_without_field_name():
+    app, ch = _attached()
+    result = await _dispatch(ch, {"ux_action": "login.type_pw", "pw": "hunter2"})
+    assert result.ok is False
+    assert result.error.code == "unauthorized", result
+    assert result.error.message == "not authorized"
+    assert result.meta["http_status"] == 401
+    assert "password" not in repr(result)
+    assert "hunter2" not in repr(result)
+    assert "password" not in vars(app.get("login"))
+
+
+@pytest.mark.asyncio
+async def test_missing_plane_backend_is_internal_not_unauthorized(monkeypatch):
+    app, ch = _attached()
+    monkeypatch.setattr(app.state, "backend", lambda plane: None)  # misconfigured host
+    result = await _dispatch(ch, {"ux_action": "login.set_mode", "mode": "signup"})
+    assert result.ok is False
+    assert result.error.code == "internal", result
+    assert result.meta["http_status"] != 401
+    assert "PLANE_NO_BACKEND" in app.diagnostics.summary()["codes"]

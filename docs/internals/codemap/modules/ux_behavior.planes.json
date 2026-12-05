@@ -35,7 +35,9 @@
    "module_level": {
     "stdlib": [
      "__future__",
+     "collections",
      "dataclasses",
+     "threading",
      "typing"
     ]
    },
@@ -54,6 +56,7 @@
    "MISSING",
    "MemoryPlanes",
    "PlaneBackend",
+   "SubjectBags",
    "client_path",
    "field_key"
   ],
@@ -116,6 +119,29 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, key: str, value: Any) -> None"
+     }
+    },
+    "public": true
+   },
+   "SubjectBags": {
+    "bases": [],
+    "doc": "One dict per visitor subject, least recently used dropped past ``cap``.",
+    "kind": "class",
+    "methods": {
+     "__init__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, cap: int=4096) -> None"
+     },
+     "__len__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self) -> int"
+     },
+     "bag": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, subject: str) -> dict[str, Any]"
      }
     },
     "public": true

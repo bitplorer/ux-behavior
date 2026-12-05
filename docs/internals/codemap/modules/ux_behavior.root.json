@@ -34,6 +34,7 @@
    "tests/test_bound_action_positional.py",
    "tests/test_bound_instance_payload.py",
    "tests/test_channel_cap_bypass.py",
+   "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
    "tests/test_diagnostics.py",
@@ -53,6 +54,7 @@
    "tests/test_planes.py",
    "tests/test_posted_keys_dropped.py",
    "tests/test_refresh.py",
+   "tests/test_refstate_wire.py",
    "tests/test_state_api.py",
    "tests/test_submit_positional.py",
    "tests/test_trust_scope.py",
@@ -84,6 +86,7 @@
      "__future__",
      "contextlib",
      "contextvars",
+     "copy",
      "dataclasses",
      "importlib.util",
      "logging",
@@ -303,6 +306,16 @@
       "doc": "",
       "kind": "function",
       "signature": "(self) -> Iterator['Behavior']"
+     },
+     "ref_get": {
+      "doc": "This visitor's RefState value; MISSING with no visitor (app-wide).",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> Any"
+     },
+     "ref_set": {
+      "doc": "Store for this visitor; False with no visitor source (caller writes app-wide).",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field, value: Any) -> bool"
      },
      "refresh": {
       "doc": "",

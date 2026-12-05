@@ -4,6 +4,51 @@
 
 ### Breaking
 
+- `RefState` is per visitor once the component is bound and a visitor is
+  known (Channel attached: the verified Cap subject of an action). Each
+  visitor's value lives in process memory and starts from a deep copy of
+  the instance value (`__init__` seed or default), so seeds must be
+  deep-copyable: a lock or DB client seed raises a `RuntimeError` naming the
+  field; use `RefState(shared=True)` for those. A value assigned inside an
+  action is kept as is (no copy, in-place mutation works) and is never
+  written to a store. Visitors sit in a bounded
+  LRU; an evicted visitor starts from the seed again, so never keep security
+  counters (OTP attempts and the like) in RefState. Without Channel
+  attached, RefState is app-wide, as before. Once attached, a read with no
+  subject (page GET paint, timer) gets the app-wide seed, and a write with
+  no subject raises `AuthorityError`. `app.control()` Caps carry no subject:
+  mint Caps with `sub=` for actions that write RefState, and use
+  `shared=True` for timers that mean one app-wide value. Over the wire an
+  `AuthorityError` from an action becomes `ActionError("unauthorized",
+  "not authorized")` (HTTP 401); the full text stays in the
+  `DISPATCH_FAILED` diagnostic. A missing plane backend
+  (`PLANE_NO_BACKEND`) now raises `RuntimeError`, not `AuthorityError`: it
+  is a server misconfiguration and stays a 500 / `internal`.
+- Under ux-channel #81+, the Caps that ux-behavior's own `app.control()`
+  mints carry no subject, so per-visitor writes (session MorphState and,
+  once attached, RefState) through them are refused. Mint Caps with a
+  subject (`ch.control(..., sub=...)`), as ux-compose does.
+  Use `RefState(..., shared=True)` for one app-wide value always;
+  `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
+  state: MorphState session values go to the channel session store (sqlite
+  or Redis); use the action argument.
+- `attach()` fails closed on the planes. It raises (diagnostic
+  `PLANES_INSTALL_FAILED`, now an error) when ux-channel has no per-visitor
+  session keys (`NoSessionSubject`, ux-channel #81+; the version number
+  cannot tell old and new builds apart) or when `state(ch)` fails. It no
+  longer keeps the process-wide memory planes with a warning. The
+  `PLANES_NO_CHANNEL_STATE`, `PLANES_STATE_FAILED`, `PLANE_SESSION_FALLBACK`
+  and `PLANE_CLIENT_FALLBACK` diagnostics are gone.
+- The Channel client-plane mirror (`PrefState`) is keyed by the visitor
+  subject and bounded like RefState. With no subject, a read gets the field
+  default. `attach()` installs the planes before it registers the dispatch
+  handler.
+- A bound `MorphState` is no longer mirrored into the shared instance
+  `__dict__`. One visitor's value could be read by another visitor whose
+  plane had no value, and the dirty check compared against that mirror, so
+  a second visitor's identical change did not morph. The dirty check now
+  reads each field through its plane. Read fields by attribute, not
+  `vars(inst)`.
 - `_trusted=True` no longer grants trust. A payload `_trusted` value is
   dropped, and the trust argument accepts only the private sentinel.
   `dispatch(action, **body)` does not grant trust. After a Cap check, call

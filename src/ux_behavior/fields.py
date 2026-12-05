@@ -1,7 +1,9 @@
 """Component field state — MorphState | RefState.
 
 * ``MorphState`` ≈ useState — may auto-morph on change + return None
-* ``RefState``   ≈ useRef   — never auto-morph
+* ``RefState``   ≈ useRef   — never auto-morph; an in-process attribute,
+  per visitor while a visitor (verified Cap subject) is known, else app-wide
+  (``shared=True``: always app-wide)
 
 Storage plane on MorphState: backend="session"|"client"|"store"|PlaneBackend
 Host wires plane implementations via ``app.state.use(...)``.
@@ -34,8 +36,10 @@ class Field:
         type: Any = None,
         validate: Callable[[Any], Any] | None = None,
         backend: Any = None,
+        shared: bool = False,
     ) -> None:
         self.default = default
+        self.shared = shared
         self.key = key
         self.name = ""
         self.plane = plane
@@ -74,23 +78,27 @@ class Field:
     def __get__(self, obj: Any, owner: builtins.type | None = None) -> Any:
         if obj is None:
             return self
-        if self.plane == "ref":
-            return obj.__dict__.get(self.name, self.default)
         behavior = getattr(obj, "_behavior", None)
-        if behavior is not None:
-            val = behavior.plane_get(self.plane, obj, self)
+        if behavior is not None and not self.shared:
+            if self.plane == "ref":
+                val = behavior.ref_get(obj, self)
+            else:
+                val = behavior.plane_get(self.plane, obj, self)
             if val is not MISSING:
                 return val
         return obj.__dict__.get(self.name, self.default)
 
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(value)
-        if self.plane == "ref":
-            obj.__dict__[self.name] = value
-            return
         behavior = getattr(obj, "_behavior", None)
-        if behavior is not None:
-            behavior.plane_set(self.plane, obj, self, value)
+        if behavior is not None and not self.shared:
+            if self.plane != "ref":
+                # per visitor; never mirrored into the instance every visitor shares
+                behavior.plane_set(self.plane, obj, self, value)
+                return
+            if behavior.ref_set(obj, self, value):
+                return
+        # shortcut: process-local; use KeepState/Host DB for multi-worker
         obj.__dict__[self.name] = value
 
 
@@ -116,8 +124,17 @@ def RefState(
     *,
     type: Any = None,
     validate: Callable[[Any], Any] | None = None,
+    shared: bool = False,
 ) -> Field:
-    return Field(default, plane="ref", type=type, validate=validate)
+    """Silent in-process field. Once bound, each visitor (verified Cap
+    subject) gets its own value, starting from a copy of the instance value.
+    Without Channel the value is app-wide; once attached, a write with no
+    subject raises. Eviction resets a visitor: no security counters here.
+
+    ``shared=True``: one process-local value for every visitor. Never for
+    secrets or per-user input.
+    """
+    return Field(default, plane="ref", type=type, validate=validate, shared=shared)
 
 
 def UiState(
@@ -146,14 +163,6 @@ def KeepState(
     validate: Callable[[Any], Any] | None = None,
 ) -> Field:
     return MorphState(default, backend="store", type=type, validate=validate)
-
-
-def ref_field_names(inst: Any) -> frozenset[str]:
-    names: set[str] = set()
-    for key, val in vars(builtins.type(inst)).items():
-        if isinstance(val, Field) and val.plane == "ref":
-            names.add(key)
-    return frozenset(names)
 
 
 def plane_storage_key(plane: str, inst: Any, fld: Field) -> str:

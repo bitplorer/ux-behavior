@@ -8,6 +8,7 @@ bypass recipes (trust / _trusted) in exception text or diagnostics.
 from __future__ import annotations
 
 from contextvars import ContextVar
+import copy
 from dataclasses import replace
 
 import importlib.util
@@ -28,9 +29,9 @@ from ux_behavior.events import (
     _begin_follow_ups,
     _end_follow_ups,
 )
-from ux_behavior.fields import Field, plane_storage_key, ref_field_names
+from ux_behavior.fields import Field, plane_storage_key
 from ux_behavior.ops import Op, update
-from ux_behavior.planes import MISSING
+from ux_behavior.planes import MISSING, SubjectBags
 from ux_behavior.state_api import StateAPI
 from ux_behavior.validate import bind_action_args
 
@@ -57,14 +58,17 @@ def _without_payload_trust(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _public_state(inst: Any) -> dict[str, Any]:
-    skip = ref_field_names(inst)
-    out: dict[str, Any] = {}
-    for key, value in vars(inst).items():
-        if key.startswith("_"):
+    out = {k: v for k, v in vars(inst).items() if not k.startswith("_")}
+    cls = type(inst)
+    for key in dir(cls):
+        fld = getattr(cls, key, None)
+        if key.startswith("_") or not isinstance(fld, Field):
             continue
-        if key in skip:
-            continue
-        out[key] = value
+        if fld.plane == "ref":
+            out.pop(key, None)
+        else:
+            # this visitor's plane value, not a value shared by all visitors
+            out[key] = getattr(inst, key)
     return out
 
 
@@ -97,6 +101,9 @@ class Behavior:
         self.state = StateAPI(self)
         self._continuation_scope = _ContinuationScope()
         self._preview = False
+        # Visitor subject source; the wire door installs Channel's verified Cap subject.
+        self._visitor: Callable[[], str | None] | None = None
+        self._refs = SubjectBags()
         self._cores_available: dict[str, bool] = {
             "ux_dom": False,
             "ux_channel": False,
@@ -156,6 +163,45 @@ class Behavior:
             return MISSING
         return val
 
+    def ref_get(self, inst: Any, fld: Field) -> Any:
+        """This visitor's RefState value; MISSING with no visitor (app-wide)."""
+        subject = self._visitor() if self._visitor is not None else None
+        if not subject:
+            return MISSING
+        bag = self._refs.bag(subject)
+        key = plane_storage_key("session", inst, fld)
+        if key not in bag:
+            # copy-on-first-read so this visitor never mutates the shared seed
+            seed = inst.__dict__.get(fld.name, fld.default)
+            try:
+                bag[key] = copy.deepcopy(seed)
+            except Exception as exc:
+                # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
+                raise RuntimeError(
+                    f"RefState {fld.name!r}: its seed ({type(seed).__name__}) cannot be "
+                    "deep-copied per visitor. Seeds must be deep-copyable; use "
+                    "RefState(shared=True) for locks/clients."
+                ) from exc
+        return bag[key]
+
+    def ref_set(self, inst: Any, fld: Field, value: Any) -> bool:
+        """Store for this visitor; False with no visitor source (caller writes app-wide).
+
+        Once a visitor source is installed (attach), a write with no subject
+        raises: the app-wide value would be read by every visitor.
+        """
+        if self._visitor is None:
+            return False
+        subject = self._visitor()
+        if not subject:
+            raise AuthorityError(
+                f"RefState {fld.name!r} is per visitor and this call has no verified "
+                "Cap subject. Mint its Cap with sub=, or use RefState(shared=True) "
+                "for one app-wide value."
+            )
+        self._refs.bag(subject)[plane_storage_key("session", inst, fld)] = value
+        return True
+
     def plane_set(self, plane: str, inst: Any, fld: Field, value: Any) -> None:
         if self._preview and plane in {"session", "store"}:
             raise AuthorityError(
@@ -172,7 +218,8 @@ class Behavior:
                 plane=plane,
                 field=fld.name,
             )
-            raise AuthorityError(f"no backend for plane {plane!r}")
+            # server misconfiguration, not a refused caller: not an AuthorityError
+            raise RuntimeError(f"no backend for plane {plane!r}")
         backend.set(key, value)
 
     @property
@@ -282,6 +329,16 @@ class Behavior:
                 f"replacing existing component id {cid!r}",
                 id=cid,
             )
+        for klass in type(inst).__mro__:
+            for name, fld in vars(klass).items():
+                if isinstance(fld, Field) and fld.plane == "ref" and fld.shared:
+                    self.diagnostics.warn(
+                        "REF_SHARED",
+                        f"{cid}.{name} is RefState(shared=True): one process-local "
+                        "value for every visitor",
+                        id=cid,
+                        field=name,
+                    )
         bind = getattr(inst, "bind_behavior", None)
         if callable(bind):
             bind(self)

@@ -6,6 +6,7 @@
    "tests/test_async_validate.py",
    "tests/test_b3_trusted_payload.py",
    "tests/test_channel_cap_bypass.py",
+   "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_diagnostics.py",
    "tests/test_dispatch_verified.py",
@@ -14,6 +15,7 @@
    "tests/test_follow_up.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
+   "tests/test_planes.py",
    "tests/test_trust_scope.py",
    "tests/test_verified_concurrency.py"
   ],
@@ -33,7 +35,8 @@
     "ux_behavior",
     "ux_behavior.client_risk",
     "ux_behavior.root",
-    "ux_behavior.validate"
+    "ux_behavior.validate",
+    "ux_behavior.wire.attach"
    ],
    "type_checking": []
   },

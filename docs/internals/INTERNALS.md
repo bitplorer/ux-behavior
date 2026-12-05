@@ -45,10 +45,13 @@ MorphState.__get__
 MorphState.__set__
   → type/validate guards
   → plane_set (preview + client_risk)
-  → mirror into inst.__dict__
+  → unbound only: inst.__dict__ (no shared mirror while bound)
 
-RefState
-  → only inst.__dict__ (plane "ref")
+RefState (plane "ref")
+  → bound + visitor: behavior.ref_get / ref_set, an in-process per-subject
+    dict (SubjectBags LRU); first read deep-copies inst.__dict__ value
+  → no visitor, unbound, or shared=True: only inst.__dict__
+  visitor = behavior._visitor(), installed by wire/channel_planes.py
 ```
 
 ## Dispatch pipeline

@@ -9,7 +9,7 @@ One component with **session UI**, **client prefs**, **store draft**, and **sile
 | Field API | Backend | Auto-morph on `return None`? |
 |-----------|---------|------------------------------|
 | `MorphState` | session / client / store | **Yes** if value changed |
-| `RefState` | instance only | **Never** |
+| `RefState` | process memory, per visitor when one is known (`shared=True`: one process-wide value) | **Never** |
 
 ```python
 from ux_behavior import (
@@ -30,8 +30,10 @@ class Workspace(Component):
     # Store — Host can plug Redis/kv via app.state.use("store", ...)
     draft = KeepState("")
 
-    # Ref — internal counters / tokens; never drive morph by themselves
-    render_ticks = RefState(0)
+    # Ref — internal counters / tokens; never drive morph by themselves.
+    # shared=True: one app-wide counter. render() also runs with no visitor
+    # (page GET), where a per-visitor RefState write raises once attached.
+    render_ticks = RefState(0, shared=True)
 
     def render(self):
         self.render_ticks = int(self.render_ticks or 0) + 1  # silent

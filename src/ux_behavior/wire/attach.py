@@ -10,6 +10,7 @@ import threading
 from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
+from ux_behavior.errors import AuthorityError
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
 
 DEFAULT_REGION_UID = "app.root"
@@ -23,6 +24,17 @@ DEBUG_TRUTHY = frozenset({"1", "true", "yes", "on"})
 _process_dev_secret: str | None = None
 _process_dev_secret_lock = threading.Lock()
 log = logging.getLogger("ux_behavior")
+
+
+def _raise_client_safe(exc: Exception) -> None:
+    """A refused action reaches the client as a 401 with no field names.
+
+    The full text stays in diagnostics and logs (DISPATCH_FAILED).
+    """
+    if isinstance(exc, AuthorityError):
+        from ux_channel import ActionError
+
+        raise ActionError("unauthorized", "not authorized") from exc
 
 
 def probe() -> dict[str, bool]:
@@ -243,6 +255,24 @@ def attach(
             raise
         return None
 
+    # Planes before the dispatch handler: no action may run on the shared memory planes.
+    if channel_planes:
+        from ux_behavior.wire.channel_planes import try_install_channel_planes
+
+        try:
+            report = try_install_channel_planes(behavior, ch)
+        except Exception as exc:
+            # fail closed: memory planes would be shared by every visitor
+            if diag is not None:
+                diag.error(
+                    "PLANES_INSTALL_FAILED",
+                    f"channel planes not installed: {exc}",
+                    error=type(exc).__name__,
+                )
+            raise
+        if diag is not None:
+            diag.info("PLANES_INSTALLED", "channel plane backends", **report)
+
     slot_uid = getattr(behavior, "_region_uid", None) or DEFAULT_REGION_UID
 
     def _paint(ctx=None):
@@ -278,6 +308,7 @@ def attach(
                     action=name,
                     error=type(exc).__name__,
                 )
+            _raise_client_safe(exc)
             raise
 
     try:
@@ -315,6 +346,7 @@ def attach(
                         action=name,
                         error=type(err).__name__,
                     )
+                _raise_client_safe(err)
                 raise
             return None
 
@@ -324,21 +356,6 @@ def attach(
     behavior._region_uid = slot_uid
     if diag is not None:
         diag.info("ATTACH_OK", "Channel attached", path=path, region=slot_uid)
-
-    if channel_planes:
-        try:
-            from ux_behavior.wire.channel_planes import try_install_channel_planes
-
-            report = try_install_channel_planes(behavior, ch)
-            if diag is not None:
-                diag.info("PLANES_INSTALLED", "channel plane backends", **report)
-        except Exception as exc:
-            if diag is not None:
-                diag.warn(
-                    "PLANES_INSTALL_FAILED",
-                    f"channel planes not installed: {exc}",
-                    error=type(exc).__name__,
-                )
 
     try:
         from ux_behavior.wire.drivers import try_register_drivers

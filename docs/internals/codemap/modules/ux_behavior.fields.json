@@ -26,6 +26,7 @@
    "docs/tutorial/08-live-channel.md",
    "docs/tutorial/09-full-shop.md",
    "tests/test_async_validate.py",
+   "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
    "tests/test_every_mode.py",
@@ -35,6 +36,7 @@
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
    "tests/test_planes.py",
+   "tests/test_refstate_wire.py",
    "tests/test_state_api.py"
   ],
   "doc": "Component field state — MorphState | RefState.",
@@ -84,8 +86,7 @@
    "PrefState",
    "RefState",
    "UiState",
-   "plane_storage_key",
-   "ref_field_names"
+   "plane_storage_key"
   ],
   "symbols": {
    "Field": {
@@ -101,7 +102,7 @@
      "__init__": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, default: Any=None, *, plane: str='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, backend: Any=None) -> None"
+      "signature": "(self, default: Any=None, *, plane: str='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, backend: Any=None, shared: bool=False) -> None"
      },
      "__set__": {
       "doc": "",
@@ -140,10 +141,10 @@
     "signature": "(default: Any=None, *, key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
    },
    "RefState": {
-    "doc": "",
+    "doc": "Silent in-process field. Once bound, each visitor (verified Cap",
     "kind": "function",
     "public": true,
-    "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
+    "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None, shared: bool=False) -> Field"
    },
    "UiState": {
     "doc": "",
@@ -156,12 +157,6 @@
     "kind": "function",
     "public": true,
     "signature": "(plane: str, inst: Any, fld: Field) -> str"
-   },
-   "ref_field_names": {
-    "doc": "",
-    "kind": "function",
-    "public": true,
-    "signature": "(inst: Any) -> frozenset[str]"
    }
   }
  }
