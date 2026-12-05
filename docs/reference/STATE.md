@@ -41,12 +41,8 @@ value (`__init__` seed or default). Seeds must be deep-copyable: a lock or
 DB client seed raises a `RuntimeError` naming the field on a visitor's first
 read; use `RefState(shared=True)` for locks and clients. A value assigned
 inside an action is kept as is (no copy; in-place mutation works).
-A page GET has no verified Cap; when the host binds its visitor with
-ux-channel's `reading_as(subject)` (ux-compose does), a RefState read returns
-that visitor's value, as session MorphState reads do. Reads only: a write
-inside `reading_as` with no verified Cap subject still raises.
 With no visitor (a plain host, startup, timers, background tasks, a page
-GET paint without `reading_as`) the value is app-wide, but only until attach: once Channel is attached, a RefState
+GET paint) the value is app-wide, but only until attach: once Channel is attached, a RefState
 write with no subject raises `AuthorityError` (it would be read by every
 visitor), like a session MorphState write. `app.control()` Caps carry no
 subject, so an attached host must mint its Caps with `sub=` (for example
@@ -59,19 +55,25 @@ Visitors are kept in a bounded LRU per process; an evicted visitor starts
 from the seed again. So never keep security counters (OTP attempts, rate
 limits, lockouts) in RefState: eviction resets them. Use a Host DB.
 
-Per-visitor RefState is process-local. It is lost when the process that ran
-the action restarts (for example `restart-channel`), and it is not shared
-across workers. Under ux-compose `serve dev`, actions run in the channel
-process and page GETs render in the ui process, so a page load paints the
-seed there; only a single-process host (`serve prod`) paints the visitor's
-own value on a page GET. For state that must survive a reload or show on page
-load in every setup, use MorphState (session plane, the shared store).
+### What a page load shows
+
+- RefState is silent per-visitor scratch that lives in the process that ran
+  the action. It is never persisted.
+- A fresh page GET paints the RefState seed, in every mode, even after the
+  same visitor wrote a value. The GET has no verified Cap subject and may run
+  in another process, so it never reads the per-visitor values.
+- A RefState value survives only across actions in the same process: the
+  channel worker under ux-compose `serve dev`, or a single-process
+  `serve prod`. Multi-worker hosts need sticky routing for it.
+- PrefState (the client plane) also paints its default on a fresh page GET;
+  the browser's signal holds the real value.
+- Anything that must show on page load or survive a reload, a restart
+  (`restart-channel`) or several workers goes in MorphState (session plane).
+  Its store (memory, sqlite or Redis) is picked by the Channel.
+- Never keep raw secrets in any state; pass them as the action argument.
 
 `Behavior.add` records each `RefState(shared=True)` as an info-level
-`REF_SHARED` entry in `app.diagnostics` (not printed to stderr).
-
-MorphState session values are stored in the channel session store (sqlite
-or Redis), so never keep raw secrets in state; use the action argument.
+`REF_SHARED` entry in `app.diagnostics` (it is not printed to stderr).
 
 Keys:
 

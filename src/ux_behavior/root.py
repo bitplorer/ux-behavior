@@ -103,8 +103,6 @@ class Behavior:
         self._preview = False
         # Visitor subject source; the wire door installs Channel's verified Cap subject.
         self._visitor: Callable[[], str | None] | None = None
-        # Read-only subject source (adds a page GET's visitor); None reads use _visitor.
-        self._reader: Callable[[], str | None] | None = None
         self._refs = SubjectBags()
         self._cores_available: dict[str, bool] = {
             "ux_dom": False,
@@ -167,8 +165,7 @@ class Behavior:
 
     def ref_get(self, inst: Any, fld: Field) -> Any:
         """This visitor's RefState value; MISSING with no visitor (app-wide)."""
-        source = self._reader or self._visitor
-        subject = source() if source is not None else None
+        subject = self._visitor() if self._visitor is not None else None
         if not subject:
             return MISSING
         bag = self._refs.bag(subject)

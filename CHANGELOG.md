@@ -4,18 +4,21 @@
 
 ### Fixed
 
-- A page GET painted the app-wide seed for per-visitor RefState (a cart qty
-  showed 0, NotifyCenter unread came back). RefState and PrefState mirror
-  reads now fall back to the visitor that the host binds with ux-channel's
-  `reading_as(subject)` when there is no verified Cap subject, as session
-  MorphState reads do. Writes still need a verified Cap subject: an attached
-  write inside `reading_as` raises `AuthorityError`. `attach()` raises when
-  ux-channel has no `reading_subject()` (upgrade ux-channel). RefState stays
-  process memory, so this shows the visitor's value only on a single-process
-  host; under ux-compose `serve dev` the ui process paints the seed (see
-  docs/reference/STATE.md).
 - `REF_SHARED` is an info diagnostic (still in `app.diagnostics`), not a
   warning printed to stderr for each shared field at every boot.
+
+### Documented
+
+- A fresh page GET paints the RefState seed and the PrefState default in
+  every mode, even after the same visitor wrote a value; the browser's
+  signal holds the real PrefState value. RefState is silent per-visitor
+  scratch in the process that ran the action: it survives only across
+  actions in that process (the channel worker under `serve dev`, or
+  single-process `serve prod`; multi-worker needs sticky routing). Values
+  that must show on page load or survive a reload, restart or several
+  workers go in MorphState (session plane; the Channel picks the memory,
+  sqlite or Redis store). Never keep raw secrets in any state. See
+  docs/reference/STATE.md.
 
 ### Breaking
 

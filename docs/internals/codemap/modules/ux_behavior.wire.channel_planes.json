@@ -20,8 +20,7 @@
     "ux-channel": [
      "ux_channel",
      "ux_channel.host",
-     "ux_channel.host.context",
-     "ux_channel.host.ssr_state"
+     "ux_channel.host.context"
     ]
    },
    "module_level": {
@@ -45,7 +44,6 @@
   "public": [
    "ChannelClientBackend",
    "ChannelSessionBackend",
-   "channel_reader",
    "channel_visitor",
    "try_install_channel_planes"
   ],
@@ -58,7 +56,7 @@
      "__init__": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, channel_state: Any, *, visitor: Callable[[], str | None], reader: Callable[[], str | None] | None=None, diagnostics: Any=None) -> None"
+      "signature": "(self, channel_state: Any, *, visitor: Callable[[], str | None], diagnostics: Any=None) -> None"
      },
      "get": {
       "doc": "",
@@ -96,14 +94,8 @@
     },
     "public": true
    },
-   "channel_reader": {
-    "doc": "Visitor subject for reads: the verified Cap subject, else ``reading_as``.",
-    "kind": "function",
-    "public": true,
-    "signature": "() -> Callable[[], str | None]"
-   },
    "channel_visitor": {
-    "doc": "Visitor subject for writes: the verified Cap subject of the running action.",
+    "doc": "Visitor subject: the verified Cap subject of the running action.",
     "kind": "function",
     "public": true,
     "signature": "() -> Callable[[], str | None]"

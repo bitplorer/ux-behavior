@@ -44,7 +44,7 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
 5. Channel.boot → on failure: error; raise if strict_attach
 6. Register region paint callable
 7. Register ux_behavior.dispatch handler (prefer async)
-8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `NoSessionSubject` (per-visitor session keys, #81+) or `reading_subject` (page GET reads) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
+8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `NoSessionSubject` (per-visitor session keys, #81+) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
 9. try_register_drivers for agreed domain names
 10. Set _wire, diagnostic ATTACH_OK
 ```

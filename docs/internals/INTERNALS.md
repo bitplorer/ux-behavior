@@ -51,9 +51,7 @@ RefState (plane "ref")
   → bound + visitor: behavior.ref_get / ref_set, an in-process per-subject
     dict (SubjectBags LRU); first read deep-copies inst.__dict__ value
   → no visitor, unbound, or shared=True: only inst.__dict__
-  visitor = behavior._visitor() (writes: verified Cap subject) and
-  behavior._reader() (reads: verified subject, else reading_as), installed
-  by wire/channel_planes.py
+  visitor = behavior._visitor(), installed by wire/channel_planes.py
 ```
 
 ## Dispatch pipeline

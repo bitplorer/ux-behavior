@@ -40,20 +40,14 @@ class _Client:
         pass
 
 
-def _install_fake_channel(monkeypatch, *, per_visitor=True, reader=True, state=None, who=None):
-    """Fake ux_channel modules. Returns a setter for the verified subject.
-
-    ``who["reader"]`` is the ``reading_as`` subject.
-    """
-    who = who if who is not None else {}
-    who.update(subject=None, reader=None)
+def _install_fake_channel(monkeypatch, *, per_visitor=True, state=None):
+    """Fake ux_channel modules. Returns a setter for the verified subject."""
+    who = {"subject": None}
     ux = types.ModuleType("ux_channel")
     ux.state = state or (lambda ch, allow=(): SimpleNamespace(client=_Client()))
     ssr = types.ModuleType("ux_channel.host.ssr_state")
     if per_visitor:
         ssr.NoSessionSubject = type("NoSessionSubject", (RuntimeError,), {})
-    if reader:
-        ssr.reading_subject = lambda: who["reader"]
     ctx = types.ModuleType("ux_channel.host.context")
     ctx.current_verified = lambda: (
         SimpleNamespace(subject=who["subject"]) if who["subject"] else None
@@ -69,12 +63,6 @@ def _install_fake_channel(monkeypatch, *, per_visitor=True, reader=True, state=N
 def test_refuses_channel_without_per_visitor_session(monkeypatch):
     _install_fake_channel(monkeypatch, per_visitor=False)
     with pytest.raises(RuntimeError, match="NoSessionSubject"):
-        try_install_channel_planes(Behavior.boot(), object())
-
-
-def test_refuses_channel_without_reading_subject(monkeypatch):
-    _install_fake_channel(monkeypatch, reader=False)
-    with pytest.raises(RuntimeError, match="reading_subject"):
         try_install_channel_planes(Behavior.boot(), object())
 
 
@@ -132,24 +120,3 @@ def test_install_makes_refstate_per_channel_visitor(monkeypatch):
     with pytest.raises(AuthorityError):
         inst.note = "no-subject write"  # would be read by every visitor
     assert "note" not in vars(inst)
-
-
-def test_page_get_reads_its_visitors_values_but_cannot_write(monkeypatch):
-    who: dict = {}
-    as_subject = _install_fake_channel(monkeypatch, who=who)
-    app = Behavior.boot()
-    try_install_channel_planes(app, object())
-    note, prefs = app.add(Panel), app.add(Prefs)
-    as_subject("alice")
-    note.note = "alice-note"
-    assert app.dispatch("prefs.set_theme", t="dark")
-    as_subject(None)
-
-    who["reader"] = "alice"  # page GET inside reading_as("alice")
-    assert note.note == "alice-note"
-    assert prefs.theme == "dark"  # client mirror: same read rule
-    with pytest.raises(AuthorityError):
-        note.note = "reader write"  # reading_as is not a verified Cap
-    who["reader"] = "bob"
-    assert note.note == ""
-    assert prefs.theme == "light"
