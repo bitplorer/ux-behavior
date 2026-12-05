@@ -42,7 +42,7 @@ DB client seed raises a `RuntimeError` naming the field on a visitor's first
 read; use `RefState(shared=True)` for locks and clients. A value assigned
 inside an action is kept as is (no copy; in-place mutation works).
 With no visitor (a plain host, startup, timers, background tasks, a page
-GET paint) the value is app-wide, but only until attach: once Channel is attached, a RefState
+GET paint) the value is the app-wide seed, but only until attach: once Channel is attached, a RefState
 write with no subject raises `AuthorityError` (it would be read by every
 visitor), like a session MorphState write. `app.control()` Caps carry no
 subject, so an attached host must mint its Caps with `sub=` (for example

@@ -72,7 +72,8 @@ MorphState(
 RefState(default=None, *, type=None, validate=None, shared=False)
 ```
 
-`RefState` is per visitor while a visitor is known, else app-wide.
+`RefState` is per visitor while a visitor is known, else app-wide; a fresh
+page GET paints its seed.
 `shared=True` keeps one process-local value for every visitor (never for
 secrets or per-user input). See [STATE.md](STATE.md).
 

@@ -95,7 +95,7 @@ class PlaneBackend(Protocol):
 ## 6. SSR / dual process notes
 
 - Memory planes are **process-local**. Multi-worker Hosts must `state.use` shared store/session adapters (Redis, etc.) or accept sticky sessions.
-- Client plane under Channel is preference projection; Behavior also mirrors locally for offline reads.
+- Client plane under Channel is preference projection. Behavior's server mirror is per verified Cap subject, in the process that ran the action; a page GET has no subject, so it paints the PrefState default (the browser's signal holds the real value). RefState is the same: a page GET paints its seed. See [STATE.md](STATE.md#what-a-page-load-shows).
 - Morph HTML is produced by `render()` at dispatch time on the worker that handled the action — keep `render()` pure w.r.t. request-local data.
 
 ## 7. What not to store in Morph fields
