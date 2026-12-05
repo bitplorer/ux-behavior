@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed
+
+- A page GET painted the app-wide seed for per-visitor RefState (a cart qty
+  showed 0, NotifyCenter unread came back). RefState and PrefState mirror
+  reads now fall back to the visitor that the host binds with ux-channel's
+  `reading_as(subject)` when there is no verified Cap subject, as session
+  MorphState reads do. Writes still need a verified Cap subject: an attached
+  write inside `reading_as` raises `AuthorityError`. `attach()` raises when
+  ux-channel has no `reading_subject()` (upgrade ux-channel). RefState stays
+  process memory, so this shows the visitor's value only on a single-process
+  host; under ux-compose `serve dev` the ui process paints the seed (see
+  docs/reference/STATE.md).
+- `REF_SHARED` is an info diagnostic (still in `app.diagnostics`), not a
+  warning printed to stderr for each shared field at every boot.
+
 ### Breaking
 
 - `RefState` is per visitor once the component is bound and a visitor is
@@ -29,7 +44,7 @@
   once attached, RefState) through them are refused. Mint Caps with a
   subject (`ch.control(..., sub=...)`), as ux-compose does.
   Use `RefState(..., shared=True)` for one app-wide value always;
-  `Behavior.add` warns `REF_SHARED` for each one. Never keep raw secrets in
+  `Behavior.add` records `REF_SHARED` for each one. Never keep raw secrets in
   state: MorphState session values go to the channel session store (sqlite
   or Redis); use the action argument.
 - `attach()` fails closed on the planes. It raises (diagnostic

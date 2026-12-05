@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 import threading
 
@@ -230,12 +232,30 @@ def test_ref_shared_stays_app_wide():
 
     _, session, inst = _subject_app(Counter)
     shared = [e for e in inst._behavior.diagnostics.events if e.code == "REF_SHARED"]
-    assert [e.level for e in shared] == ["warn"]
+    assert [e.level for e in shared] == ["info"]
     assert "counter.hits" in shared[0].message
     inst.hits = 3
     session.subject = "b"
     assert inst.hits == 3
     assert len(inst._behavior._refs) == 0
+
+
+def test_ref_shared_is_not_printed_to_stderr():
+    # A fresh interpreter: no pytest log capture, so logging's default stderr applies.
+    code = (
+        "from ux_behavior import Behavior, Component, RefState\n"
+        "class Kit(Component):\n"
+        "    id = 'kit'\n"
+        "    hits = RefState(0, shared=True)\n"
+        "    def render(self): return ''\n"
+        "app = Behavior.boot()\n"
+        "app.add(Kit)\n"
+        "assert 'REF_SHARED' in app.diagnostics.summary()['codes']\n"
+    )
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}  # pytest's pythonpath=src
+    run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+    assert run.returncode == 0, run.stderr
+    assert "REF_SHARED" not in run.stderr
 
 
 def test_underscore_and_shadowed_fields_do_not_morph():
