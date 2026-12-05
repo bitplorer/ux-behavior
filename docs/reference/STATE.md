@@ -59,14 +59,19 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
 
 - RefState is silent per-visitor scratch that lives in the process that ran
   the action. It is never persisted.
-- A fresh page GET paints the RefState seed, in every mode, even after the
-  same visitor wrote a value. The GET has no verified Cap subject and may run
-  in another process, so it never reads the per-visitor values.
+- Once a Channel is attached, a fresh page GET paints the RefState seed in
+  every serve mode, even after the same visitor wrote a value. The GET has no
+  verified Cap subject and may run in another process, so it never reads the
+  per-visitor values. Not attached, RefState is one app-wide value. A
+  `RefState(shared=True)` always shows its shared value.
+- Do not mutate a RefState in place outside an action (in `render()`, a
+  timer or a page GET). With no visitor you get the seed object itself, so
+  the mutation changes the seed that every visitor copies on first read.
 - A RefState value survives only across actions in the same process: the
   channel worker under ux-compose `serve dev`, or a single-process
   `serve prod`. Multi-worker hosts need sticky routing for it.
-- PrefState (the client plane) also paints its default on a fresh page GET;
-  the browser's signal holds the real value.
+- Once a Channel is attached, PrefState (the client plane) also paints its
+  default on a fresh page GET; the browser's signal holds the real value.
 - Anything that must show on page load or survive a reload, a restart
   (`restart-channel`) or several workers goes in MorphState (session plane).
   Its store (memory, sqlite or Redis) is picked by the Channel.

@@ -9,8 +9,11 @@
 
 ### Documented
 
-- A fresh page GET paints the RefState seed and the PrefState default in
-  every mode, even after the same visitor wrote a value; the browser's
+- Once a Channel is attached, a fresh page GET paints the RefState seed
+  (not `shared=True`, which shows its shared value) and the PrefState
+  default in every serve mode, even after the same visitor wrote a value.
+  Do not mutate a RefState in place outside an action: with no visitor it
+  is the seed object every visitor copies. The browser's
   signal holds the real PrefState value. RefState is silent per-visitor
   scratch in the process that ran the action: it survives only across
   actions in that process (the channel worker under `serve dev`, or
