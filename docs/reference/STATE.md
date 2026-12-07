@@ -46,7 +46,10 @@ GET paint) the value is the app-wide seed, but only until attach: once Channel i
 write with no subject raises `AuthorityError` (it would be read by every
 visitor), like a session MorphState write. An attached host must give the
 Cap a subject (`app.control(..., sub=visitor_id)`) for actions that write
-RefState; without `sub=` the Cap carries none. Writes
+RefState; without `sub=` the Cap carries none. `sub=` needs the host to set
+`channel.registry.auth_resolver` (the request's visitor); without it every
+such call fails with "capability subject requires an authenticated
+principal". ux-compose's `_bind_visitors` is a working example. Writes
 before attach seed the starting value. A timer or background task that
 means one app-wide value uses `RefState(..., shared=True)`, which is always
 app-wide: never for secrets or per-user input.
@@ -64,9 +67,10 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
   verified Cap subject and may run in another process, so it never reads the
   per-visitor values. Not attached, RefState is one app-wide value. A
   `RefState(shared=True)` always shows its shared value.
-- Do not mutate a RefState in place outside an action (in `render()`, a
-  timer or a page GET). With no visitor you get the seed object itself, so
-  the mutation changes the seed that every visitor copies on first read.
+- Once attached, each read of a non-shared RefState with no visitor
+  (`render()` on a page GET, a timer) deep-copies the seed. Read it once
+  into a local in `render()`. An in-place mutation there changes only that
+  copy and is lost; the seed every visitor copies stays clean.
 - A RefState value survives only across actions in the same process: the
   channel worker under ux-compose `serve dev`, or a single-process
   `serve prod`. Multi-worker hosts need sticky routing for it.

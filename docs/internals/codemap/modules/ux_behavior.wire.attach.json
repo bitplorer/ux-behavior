@@ -88,6 +88,12 @@
     "public": false,
     "signature": "(secret: str, redis_url: str | None) -> Any"
    },
+   "_lost_ops": {
+    "doc": "Ops the region repaint does not carry: all but morphs of mounted components.",
+    "kind": "function",
+    "public": false,
+    "signature": "(behavior: Any, ops: list[Op]) -> list[str]"
+   },
    "_payload_from": {
     "doc": "",
     "kind": "function",
@@ -111,12 +117,6 @@
     "kind": "function",
     "public": false,
     "signature": "(diag: Any, message: str) -> NoReturn"
-   },
-   "_refuse_lost_ops": {
-    "doc": "Stock attach delivers only the region repaint; refuse Ops it would drop.",
-    "kind": "function",
-    "public": false,
-    "signature": "(action: str, ops: list[Op]) -> None"
    },
    "attach": {
     "doc": "",

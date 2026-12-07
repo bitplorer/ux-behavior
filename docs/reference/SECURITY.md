@@ -92,7 +92,10 @@ app.control(component.method, *, sub=None, **args) -> dict[str, str]
 
 `sub=` is the Cap's visitor subject (`ch.control(..., sub=)`). Per-visitor
 writes (session MorphState, attached RefState) need it. It is never an
-action argument.
+action argument. The host must set `channel.registry.auth_resolver` to the
+request's visitor, or every call through such a Cap fails with "capability
+subject requires an authenticated principal". ux-compose's `_bind_visitors`
+(`ux_compose/wire/boot.py`) is a working example.
 
 | Condition | Output |
 |-----------|--------|

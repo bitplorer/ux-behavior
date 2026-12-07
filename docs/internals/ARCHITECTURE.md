@@ -71,7 +71,8 @@ It is **not** a general web framework, not a Cap cryptosystem, and not a design 
        → async_dispatch(name, <private trust sentinel>, **payload)
 5. Dispatch pipeline (see DISPATCH.md)
 6. list[Op] returned to a Host @ch.on for apply (morph, log, nav, …);
-   stock attach repaints the region only and refuses non-morph Ops
+   stock attach repaints the region only and warns (DISPATCH_OPS_DROPPED)
+   about the rest
 ```
 
 Offline unit tests skip steps 2–4 and call `dispatch` directly.

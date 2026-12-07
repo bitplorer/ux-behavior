@@ -38,15 +38,20 @@ def _raise_client_safe(exc: Exception) -> None:
         raise ActionError("unauthorized", "not authorized") from exc
 
 
-def _refuse_lost_ops(action: str, ops: list[Op]) -> None:
-    """Stock attach delivers only the region repaint; refuse Ops it would drop."""
-    lost = sorted({op.fq for op in ops if op.pair != ("ui.dom", "morph")})
-    if lost:
-        raise RuntimeError(
-            f"{action!r} returned {', '.join(lost)} Ops; stock attach() delivers "
-            "only the region repaint. Return them from a Host @ch.on handler "
-            "(docs/reference/WIRE.md)."
-        )
+def _lost_ops(behavior: Any, ops: list[Op]) -> list[str]:
+    """Ops the region repaint does not carry: all but morphs of mounted components.
+
+    shortcut: assumes mounted components paint inside the region; a component
+    rendered outside it loses its morph unreported.
+    """
+    mounted = behavior.components()
+    lost: set[str] = set()
+    for op in ops:
+        if op.pair != ("ui.dom", "morph"):
+            lost.add(op.fq)
+        elif (target := op.payload.get("target")) not in mounted:
+            lost.add(f"ui.dom.morph {target}")
+    return sorted(lost)
 
 
 def probe() -> dict[str, bool]:
@@ -301,6 +306,22 @@ def attach(
         return str(tree)
 
     slot = ch.region(slot_uid)(_paint)
+    warned: set[str] = set()
+
+    def _report_lost_ops(name: str, ops: list[Op]) -> None:
+        """Warn once per action about Ops the repaint drops; raise under strict_attach."""
+        lost = _lost_ops(behavior, ops)
+        if not lost:
+            return
+        text = (
+            f"{name!r} returned {', '.join(lost)}; stock attach() sends only the "
+            "region repaint. Return them from a Host @ch.on handler."
+        )
+        if getattr(behavior, "strict_attach", False):
+            raise RuntimeError(text)
+        if name not in warned and diag is not None:
+            warned.add(name)
+            diag.warn("DISPATCH_OPS_DROPPED", text, action=name, ops=lost)
 
     async def _run_dispatch(ctx: Any, ux_action: str, args: dict[str, Any]) -> None:
         name = str(ux_action or "")
@@ -312,7 +333,7 @@ def attach(
             ops = await behavior.async_dispatch(
                 name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
             )
-            _refuse_lost_ops(name, ops)
+            _report_lost_ops(name, ops)
         except Exception as exc:
             if diag is not None:
                 diag.error(
@@ -353,7 +374,7 @@ def attach(
                 ops = behavior.dispatch(
                     name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
                 )
-                _refuse_lost_ops(name, ops)
+                _report_lost_ops(name, ops)
             except Exception as err:
                 if diag is not None:
                     diag.error(

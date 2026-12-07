@@ -7,6 +7,14 @@
 - `app.control(..., sub=visitor_id)` mints the Cap with that visitor
   subject, like `ch.control(..., sub=)`. Before, stock `control()` Caps had
   no subject, so per-visitor writes through them were refused (401).
+- Stock `attach()` no longer drops Ops silently. It still sends the region
+  repaint (morphs of mounted components ride it), and the first time an
+  action returns other Ops (`notify`, `go`, `open`/`close`/`select` kv,
+  validation morphs to `{action}-error` / `{action}.{field}-error`, morphs
+  to other targets) a `DISPATCH_OPS_DROPPED` warning names them in
+  diagnostics and the log. `strict_attach=True` raises `RuntimeError`
+  instead. Return those Ops from a Host `@ch.on` handler
+  (docs/reference/WIRE.md).
 - `REF_SHARED` is an info diagnostic (still in `app.diagnostics`), not a
   warning printed to stderr for each shared field at every boot.
 
@@ -28,11 +36,6 @@
 
 ### Breaking
 
-- Stock `attach()` no longer drops Ops silently. It delivers only the region
-  repaint, so an action that returns any Op other than `ui.dom.morph`
-  (`notify`, `go`, `open`/`close`/`select`) now raises `RuntimeError`
-  (`DISPATCH_FAILED`) naming the Ops, after the action ran. Return those
-  Ops from a Host `@ch.on` handler (docs/reference/WIRE.md).
 - `RefState` is per visitor once the component is bound and a visitor is
   known (Channel attached: the verified Cap subject of an action). Each
   visitor's value lives in process memory and starts from a deep copy of
