@@ -62,8 +62,14 @@ def _offline_attrs(action_name: str, args: dict[str, Any]) -> dict[str, str]:
 def control_attrs(
     behavior: Any,
     action: Any,
+    *,
+    sub: str | None = None,
     **args: Any,
 ) -> dict[str, str]:
+    """``sub=`` is the visitor subject of the Cap (per-visitor writes need it).
+
+    Offline attrs carry no Cap, so ``sub`` is unused there.
+    """
     action_name = resolve_action_name(behavior, action)
     wire = getattr(behavior, "_wire", None)
     dispatch = getattr(behavior, "_dispatch", None)
@@ -92,7 +98,7 @@ def control_attrs(
     trust: dict[str, Any] = {k: v for k, v in args.items() if k != UX_ACTION_KEY}
     trust[UX_ACTION_KEY] = action_name
     try:
-        attrs = wire.control(dispatch, trust=trust).as_ux_dom()
+        attrs = wire.control(dispatch, trust=trust, sub=sub).as_ux_dom()
         if diag is not None:
             diag.info("CONTROL_MINTED", "Cap control attrs minted", action=action_name)
         return attrs

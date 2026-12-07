@@ -50,10 +50,10 @@
     "signature": "(action_name: str, args: dict[str, Any]) -> dict[str, str]"
    },
    "control_attrs": {
-    "doc": "",
+    "doc": "``sub=`` is the visitor subject of the Cap (per-visitor writes need it).",
     "kind": "function",
     "public": true,
-    "signature": "(behavior: Any, action: Any, **args: Any) -> dict[str, str]"
+    "signature": "(behavior: Any, action: Any, *, sub: str | None=None, **args: Any) -> dict[str, str]"
    },
    "resolve_action_name": {
     "doc": "Name a control target.",

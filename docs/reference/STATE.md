@@ -44,9 +44,9 @@ inside an action is kept as is (no copy; in-place mutation works).
 With no visitor (a plain host, startup, timers, background tasks, a page
 GET paint) the value is the app-wide seed, but only until attach: once Channel is attached, a RefState
 write with no subject raises `AuthorityError` (it would be read by every
-visitor), like a session MorphState write. `app.control()` Caps carry no
-subject, so an attached host must mint its Caps with `sub=` (for example
-`ch.control(..., sub=visitor_id)`) for actions that write RefState. Writes
+visitor), like a session MorphState write. An attached host must give the
+Cap a subject (`app.control(..., sub=visitor_id)`) for actions that write
+RefState; without `sub=` the Cap carries none. Writes
 before attach seed the starting value. A timer or background task that
 means one app-wide value uses `RefState(..., shared=True)`, which is always
 app-wide: never for secrets or per-user input.

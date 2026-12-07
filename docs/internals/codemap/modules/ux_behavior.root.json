@@ -246,7 +246,7 @@
      "control": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, action: Any, **args: Any) -> dict[str, str]"
+      "signature": "(self, action: Any, *, sub: str | None=None, **args: Any) -> dict[str, str]"
      },
      "cores_available": {
       "decorators": [

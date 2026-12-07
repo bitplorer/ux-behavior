@@ -87,8 +87,12 @@ A task started inside `with app.trust()` keeps trust after the block ends.
 ## 3. control() and Cap mint
 
 ```python
-app.control(component.method, **args) -> dict[str, str]
+app.control(component.method, *, sub=None, **args) -> dict[str, str]
 ```
+
+`sub=` is the Cap's visitor subject (`ch.control(..., sub=)`). Per-visitor
+writes (session MorphState, attached RefState) need it. It is never an
+action argument.
 
 | Condition | Output |
 |-----------|--------|

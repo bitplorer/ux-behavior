@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
 from ux_behavior.errors import AuthorityError
+from ux_behavior.ops import Op
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
 
 DEFAULT_REGION_UID = "app.root"
@@ -35,6 +36,17 @@ def _raise_client_safe(exc: Exception) -> None:
         from ux_channel import ActionError
 
         raise ActionError("unauthorized", "not authorized") from exc
+
+
+def _refuse_lost_ops(action: str, ops: list[Op]) -> None:
+    """Stock attach delivers only the region repaint; refuse Ops it would drop."""
+    lost = sorted({op.fq for op in ops if op.pair != ("ui.dom", "morph")})
+    if lost:
+        raise RuntimeError(
+            f"{action!r} returned {', '.join(lost)} Ops; stock attach() delivers "
+            "only the region repaint. Return them from a Host @ch.on handler "
+            "(docs/reference/WIRE.md)."
+        )
 
 
 def probe() -> dict[str, bool]:
@@ -297,9 +309,10 @@ def attach(
                 diag.warn("DISPATCH_EMPTY_ACTION", "inbound event missing ux_action")
             return
         try:
-            await behavior.async_dispatch(
+            ops = await behavior.async_dispatch(
                 name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
             )
+            _refuse_lost_ops(name, ops)
         except Exception as exc:
             if diag is not None:
                 diag.error(
@@ -337,7 +350,10 @@ def attach(
                     diag.warn("DISPATCH_EMPTY_ACTION", "inbound event missing ux_action")
                 return None
             try:
-                behavior.dispatch(name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args))
+                ops = behavior.dispatch(
+                    name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
+                )
+                _refuse_lost_ops(name, ops)
             except Exception as err:
                 if diag is not None:
                     diag.error(

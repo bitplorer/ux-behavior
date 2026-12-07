@@ -54,6 +54,10 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
 - Reads `ux_action` + args/form.
 - Empty action → warn, no-op.
 - On exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
+- Delivers only the region repaint. `ui.dom.morph` Ops are covered by it.
+  Any other returned Op (`notify`, `go`, `open`/`close`/`select` kv) raises
+  `RuntimeError` naming the Ops (`DISPATCH_FAILED`) instead of being dropped.
+  The action has already run. Return those Ops from a Host `@ch.on` (below).
 - Always the private trust sentinel after Channel acceptance. A payload `_trusted` value is dropped.
 
 ## 4. control path
@@ -107,5 +111,5 @@ instead. That grant is one call and does not spread to spawned tasks.
 
 Wire shape: `{op: "dispatch", name, target?, detail?, bubbles?}`.
 `target` is a CSS selector; omit → classic `ux-channel.js` fires on `document.body`.
-Components still return `list[Op] | None`. Stock `attach()` still `return None`.
+Components still return `list[Op] | None`. Stock `attach()` repaints the region only and refuses other Ops.
 This helper is for the Host `@ch.on` that returns a Channel Result.

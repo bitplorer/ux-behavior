@@ -55,6 +55,7 @@
    ],
    "module_level": [
     "ux_behavior.errors",
+    "ux_behavior.ops",
     "ux_behavior.root"
    ],
    "type_checking": []
@@ -110,6 +111,12 @@
     "kind": "function",
     "public": false,
     "signature": "(diag: Any, message: str) -> NoReturn"
+   },
+   "_refuse_lost_ops": {
+    "doc": "Stock attach delivers only the region repaint; refuse Ops it would drop.",
+    "kind": "function",
+    "public": false,
+    "signature": "(action: str, ops: list[Op]) -> None"
    },
    "attach": {
     "doc": "",

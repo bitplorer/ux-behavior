@@ -51,6 +51,7 @@
     "ux_behavior.chrome",
     "ux_behavior.local",
     "ux_behavior.root",
+    "ux_behavior.wire.attach",
     "ux_behavior.wire.compose"
    ],
    "type_checking": []

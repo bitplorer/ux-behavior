@@ -309,10 +309,10 @@ class Behavior:
 
         return attach_wire(self, asgi, **kwargs)
 
-    def control(self, action: Any, **args: Any) -> dict[str, str]:
+    def control(self, action: Any, *, sub: str | None = None, **args: Any) -> dict[str, str]:
         from ux_behavior.wire.control import control_attrs
 
-        return control_attrs(self, action, **args)
+        return control_attrs(self, action, sub=sub, **args)
 
     def add(self, component: Type[Any] | Any) -> Any:
         if isinstance(component, type):
