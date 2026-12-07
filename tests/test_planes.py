@@ -169,6 +169,17 @@ def test_ref_write_without_subject_after_attach_raises():
     assert inst.tick == 5  # starts from the seed, not from a no-subject write
 
 
+def test_ref_read_without_subject_after_attach_cannot_mutate_seed():
+    app = Behavior.boot()
+    inst = app.add(Basket)
+    who = {"subject": None}
+    app._visitor = lambda: who["subject"]  # what attach installs
+    inst.lines.append("page-get")  # e.g. render() on a page GET
+    assert inst.lines == ["seed"]
+    who["subject"] = "a"
+    assert inst.lines == ["seed"]  # a new visitor still copies the clean seed
+
+
 def test_subject_bags_survive_threads():
     old_interval = sys.getswitchinterval()
     sys.setswitchinterval(1e-6)  # force thread switches inside bag()

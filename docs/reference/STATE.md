@@ -31,7 +31,7 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 |-------|-------------|-----------------|
 | `session` | UI navigation, menus | memory |
 | `client` | Theme/density prefs | memory (Channel if attached) |
-| `store` | Durable draft / Host kv | memory |
+| `store` | Durable draft / Host kv: one value per app (every visitor), keyed `{component.id}.{field}` | memory (per `Behavior`) |
 | `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor or `shared=True` |
 
 RefState is a plain in-process attribute, never written to a store. With a
