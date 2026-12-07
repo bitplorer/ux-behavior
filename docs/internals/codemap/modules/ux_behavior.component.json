@@ -60,6 +60,7 @@
    "tests/test_refresh.py",
    "tests/test_refstate_wire.py",
    "tests/test_state_api.py",
+   "tests/test_stock_attach_wire.py",
    "tests/test_submit_positional.py",
    "tests/test_trust_scope.py",
    "tests/test_unnamed_key_validation.py",
