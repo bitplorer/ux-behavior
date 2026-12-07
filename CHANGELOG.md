@@ -4,6 +4,16 @@
 
 ### Fixed
 
+- `app.control(..., sub=visitor_id)` mints the Cap with that visitor
+  subject, like `ch.control(..., sub=)`. Before, stock `control()` Caps had
+  no subject, so per-visitor writes through them were refused (401).
+- Stock `attach()` no longer drops Ops silently. It still sends the region
+  repaint (morphs of mounted components ride it), and the first time an
+  action returns other Ops (`notify`, `go`, `open`/`close`/`select` kv,
+  validation morphs to `{action}-error` / `{action}.{field}-error`, morphs
+  to other targets) a `DISPATCH_OPS_DROPPED` warning names them in
+  diagnostics and the log. Return those Ops from a Host `@ch.on` handler
+  (docs/reference/WIRE.md).
 - Once attached, a RefState read with no visitor (page GET `render()`,
   timer) returns a deep copy of the seed, so an in-place mutation there no
   longer changes the seed every visitor copies.

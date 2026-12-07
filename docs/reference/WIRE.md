@@ -54,6 +54,12 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
 - Reads `ux_action` + args/form.
 - Empty action → warn, no-op.
 - On exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
+- Delivers only the region repaint. It carries morphs of mounted components
+  (the dirty refresh). Every other returned Op is dropped: `notify`, `go`,
+  `open`/`close`/`select` kv, validation morphs to `{action}-error` / `{action}.{field}-error`
+  and morphs to any other target. The first time an action drops Ops, a
+  `DISPATCH_OPS_DROPPED` warning (diagnostics + log) names them; the repaint
+  still runs. Return those Ops from a Host `@ch.on` (below).
 - Always the private trust sentinel after Channel acceptance. A payload `_trusted` value is dropped.
 
 ## 4. control path
@@ -107,5 +113,5 @@ instead. That grant is one call and does not spread to spawned tasks.
 
 Wire shape: `{op: "dispatch", name, target?, detail?, bubbles?}`.
 `target` is a CSS selector; omit → classic `ux-channel.js` fires on `document.body`.
-Components still return `list[Op] | None`. Stock `attach()` still `return None`.
+Components still return `list[Op] | None`. Stock `attach()` repaints the region only and warns about other Ops.
 This helper is for the Host `@ch.on` that returns a Channel Result.

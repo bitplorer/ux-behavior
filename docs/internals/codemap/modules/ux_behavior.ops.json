@@ -30,7 +30,8 @@
    "tests/test_local.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
-   "tests/test_refresh.py"
+   "tests/test_refresh.py",
+   "tests/test_stock_attach_wire.py"
   ],
   "doc": "Author-facing Ops and macros.",
   "exported_as": [
@@ -51,6 +52,7 @@
     "ux_behavior.chrome",
     "ux_behavior.local",
     "ux_behavior.root",
+    "ux_behavior.wire.attach",
     "ux_behavior.wire.compose"
    ],
    "type_checking": []

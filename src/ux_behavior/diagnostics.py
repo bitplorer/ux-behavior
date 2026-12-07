@@ -75,6 +75,9 @@ HINTS: dict[str, str] = {
     "CONTINUATION_ARMED": "Later call app.emit(event, **slots) or async_emit.",
     "DISPATCH_EMPTY_ACTION": "Ensure the client posts ux_action / data_action.",
     "DISPATCH_FAILED": "Read the exception; fix action args, caps, or stamp.",
+    "DISPATCH_OPS_DROPPED": (
+        "Return these Ops from a Host @ch.on handler (docs/reference/WIRE.md)."
+    ),
     "PLANE_NO_BACKEND": "app.state.use(plane, backend) or rely on default memory bags.",
     "CLIENT_PLANE_PUSH_FAILED": (
         "Client mirror kept locally; fix Channel client.set or path allowlist."

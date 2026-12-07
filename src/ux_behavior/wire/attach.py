@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
 from ux_behavior.errors import AuthorityError
+from ux_behavior.ops import Op
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
 
 DEFAULT_REGION_UID = "app.root"
@@ -35,6 +36,22 @@ def _raise_client_safe(exc: Exception) -> None:
         from ux_channel import ActionError
 
         raise ActionError("unauthorized", "not authorized") from exc
+
+
+def _lost_ops(behavior: Any, ops: list[Op]) -> list[str]:
+    """Ops the region repaint does not carry: all but morphs of mounted components.
+
+    shortcut: assumes mounted components paint inside the region; a component
+    rendered outside it loses its morph unreported.
+    """
+    mounted = behavior.components()
+    lost: set[str] = set()
+    for op in ops:
+        if op.pair != ("ui.dom", "morph"):
+            lost.add(op.fq)
+        elif (target := op.payload.get("target")) not in mounted:
+            lost.add(f"ui.dom.morph {target}")
+    return sorted(lost)
 
 
 def probe() -> dict[str, bool]:
@@ -289,6 +306,21 @@ def attach(
         return str(tree)
 
     slot = ch.region(slot_uid)(_paint)
+    warned: set[str] = set()
+
+    def _report_lost_ops(name: str, ops: list[Op]) -> None:
+        """Warn once per action about Ops the repaint drops (never raise: the action ran)."""
+        lost = _lost_ops(behavior, ops)
+        if not lost or name in warned or diag is None:
+            return
+        warned.add(name)
+        diag.warn(
+            "DISPATCH_OPS_DROPPED",
+            f"{name!r} returned {', '.join(lost)}; stock attach() sends only the "
+            "region repaint. Return them from a Host @ch.on handler.",
+            action=name,
+            ops=lost,
+        )
 
     async def _run_dispatch(ctx: Any, ux_action: str, args: dict[str, Any]) -> None:
         name = str(ux_action or "")
@@ -297,9 +329,10 @@ def attach(
                 diag.warn("DISPATCH_EMPTY_ACTION", "inbound event missing ux_action")
             return
         try:
-            await behavior.async_dispatch(
+            ops = await behavior.async_dispatch(
                 name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
             )
+            _report_lost_ops(name, ops)
         except Exception as exc:
             if diag is not None:
                 diag.error(
@@ -337,7 +370,10 @@ def attach(
                     diag.warn("DISPATCH_EMPTY_ACTION", "inbound event missing ux_action")
                 return None
             try:
-                behavior.dispatch(name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args))
+                ops = behavior.dispatch(
+                    name, _trusted=_FRAMEWORK_TRUST, **_payload_from(ctx, args)
+                )
+                _report_lost_ops(name, ops)
             except Exception as err:
                 if diag is not None:
                     diag.error(

@@ -7,6 +7,11 @@
     "text": "DISPATCH_FAILED"
    },
    {
+    "kind": "env",
+    "resolved": true,
+    "text": "DISPATCH_OPS_DROPPED"
+   },
+   {
     "kind": "import",
     "resolved": true,
     "text": "ux_behavior.wire:client_event"

@@ -55,6 +55,7 @@
    ],
    "module_level": [
     "ux_behavior.errors",
+    "ux_behavior.ops",
     "ux_behavior.root"
    ],
    "type_checking": []
@@ -86,6 +87,12 @@
     "kind": "function",
     "public": false,
     "signature": "(secret: str, redis_url: str | None) -> Any"
+   },
+   "_lost_ops": {
+    "doc": "Ops the region repaint does not carry: all but morphs of mounted components.",
+    "kind": "function",
+    "public": false,
+    "signature": "(behavior: Any, ops: list[Op]) -> list[str]"
    },
    "_payload_from": {
     "doc": "",
