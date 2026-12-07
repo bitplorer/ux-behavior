@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Once attached, a RefState read with no visitor (page GET `render()`,
+  timer) returns a deep copy of the seed, so an in-place mutation there no
+  longer changes the seed every visitor copies.
 - `REF_SHARED` is an info diagnostic (still in `app.diagnostics`), not a
   warning printed to stderr for each shared field at every boot.
 
@@ -12,8 +15,7 @@
 - Once a Channel is attached, a fresh page GET paints the RefState seed
   (not `shared=True`, which shows its shared value) and the PrefState
   default in every serve mode, even after the same visitor wrote a value.
-  Do not mutate a RefState in place outside an action: with no visitor it
-  is the seed object every visitor copies. The browser's
+  The browser's
   signal holds the real PrefState value. RefState is silent per-visitor
   scratch in the process that ran the action: it survives only across
   actions in that process (the channel worker under `serve dev`, or

@@ -31,7 +31,7 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 |-------|-------------|-----------------|
 | `session` | UI navigation, menus | memory |
 | `client` | Theme/density prefs | memory (Channel if attached) |
-| `store` | Durable draft / Host kv | memory |
+| `store` | Durable draft / Host kv: one value per app (every visitor), keyed `{component.id}.{field}` | memory (per `Behavior`) |
 | `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor or `shared=True` |
 
 RefState is a plain in-process attribute, never written to a store. With a
@@ -64,9 +64,9 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
   verified Cap subject and may run in another process, so it never reads the
   per-visitor values. Not attached, RefState is one app-wide value. A
   `RefState(shared=True)` always shows its shared value.
-- Do not mutate a RefState in place outside an action (in `render()`, a
-  timer or a page GET). With no visitor you get the seed object itself, so
-  the mutation changes the seed that every visitor copies on first read.
+- Once attached, a RefState read with no visitor (`render()` on a page GET,
+  a timer) returns a fresh deep copy of the seed: an in-place mutation there
+  is dropped and never reaches the seed that every visitor copies.
 - A RefState value survives only across actions in the same process: the
   channel worker under ux-compose `serve dev`, or a single-process
   `serve prod`. Multi-worker hosts need sticky routing for it.

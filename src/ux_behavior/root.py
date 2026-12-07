@@ -164,14 +164,17 @@ class Behavior:
         return val
 
     def ref_get(self, inst: Any, fld: Field) -> Any:
-        """This visitor's RefState value; MISSING with no visitor (app-wide)."""
-        subject = self._visitor() if self._visitor is not None else None
-        if not subject:
+        """This visitor's RefState value; MISSING before attach (app-wide).
+
+        Attached with no subject (page GET, timer): a fresh copy of the seed,
+        so an in-place mutation cannot change what every visitor copies.
+        """
+        if self._visitor is None:
             return MISSING
-        bag = self._refs.bag(subject)
+        subject = self._visitor()
         key = plane_storage_key("session", inst, fld)
+        bag = self._refs.bag(subject) if subject else {}
         if key not in bag:
-            # copy-on-first-read so this visitor never mutates the shared seed
             seed = inst.__dict__.get(fld.name, fld.default)
             try:
                 bag[key] = copy.deepcopy(seed)
