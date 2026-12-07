@@ -74,9 +74,9 @@ RefState(default=None, *, type=None, validate=None, shared=False)
 
 `RefState` is per visitor while a visitor is known, else app-wide. Once a
 Channel is attached, a fresh page GET paints its seed (not for
-`shared=True`, which shows its shared value). Do not mutate it in place
-outside an action: with no visitor that is the seed object every visitor
-starts from.
+`shared=True`, which shows its shared value). Attached, a read with no
+visitor gets a deep copy of the seed, so mutating it in place there is
+dropped.
 `shared=True` keeps one process-local value for every visitor (never for
 secrets or per-user input). See [STATE.md](STATE.md).
 

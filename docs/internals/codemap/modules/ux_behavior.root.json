@@ -308,7 +308,7 @@
       "signature": "(self) -> Iterator['Behavior']"
      },
      "ref_get": {
-      "doc": "This visitor's RefState value; MISSING with no visitor (app-wide).",
+      "doc": "This visitor's RefState value; MISSING before attach (app-wide).",
       "kind": "function",
       "signature": "(self, inst: Any, fld: Field) -> Any"
      },
