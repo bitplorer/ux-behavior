@@ -59,9 +59,7 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
   `open`/`close`/`select` kv, validation morphs to `{action}-error` / `{action}.{field}-error`
   and morphs to any other target. The first time an action drops Ops, a
   `DISPATCH_OPS_DROPPED` warning (diagnostics + log) names them; the repaint
-  still runs. With `strict_attach=True` it raises `RuntimeError` instead
-  (`DISPATCH_FAILED`, no repaint, though the action has already run). Return
-  those Ops from a Host `@ch.on` (below).
+  still runs. Return those Ops from a Host `@ch.on` (below).
 - Always the private trust sentinel after Channel acceptance. A payload `_trusted` value is dropped.
 
 ## 4. control path

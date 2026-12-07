@@ -12,8 +12,7 @@
   action returns other Ops (`notify`, `go`, `open`/`close`/`select` kv,
   validation morphs to `{action}-error` / `{action}.{field}-error`, morphs
   to other targets) a `DISPATCH_OPS_DROPPED` warning names them in
-  diagnostics and the log. `strict_attach=True` raises `RuntimeError`
-  instead. Return those Ops from a Host `@ch.on` handler
+  diagnostics and the log. Return those Ops from a Host `@ch.on` handler
   (docs/reference/WIRE.md).
 - Once attached, a RefState read with no visitor (page GET `render()`,
   timer) returns a deep copy of the seed, so an in-place mutation there no

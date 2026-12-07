@@ -13,7 +13,7 @@ app = Behavior.boot(
     strict_caps=True,
     client_risk=True,
     strict_control=True,   # no silent Cap-less buttons in prod
-    strict_attach=True,    # fail loud if Channel boot fails or stock attach drops Ops
+    strict_attach=True,    # fail loud if Channel boot fails
 )
 app.add(Cart)
 app.add(Chrome)

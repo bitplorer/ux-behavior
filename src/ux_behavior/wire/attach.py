@@ -309,19 +309,18 @@ def attach(
     warned: set[str] = set()
 
     def _report_lost_ops(name: str, ops: list[Op]) -> None:
-        """Warn once per action about Ops the repaint drops; raise under strict_attach."""
+        """Warn once per action about Ops the repaint drops (never raise: the action ran)."""
         lost = _lost_ops(behavior, ops)
-        if not lost:
+        if not lost or name in warned or diag is None:
             return
-        text = (
+        warned.add(name)
+        diag.warn(
+            "DISPATCH_OPS_DROPPED",
             f"{name!r} returned {', '.join(lost)}; stock attach() sends only the "
-            "region repaint. Return them from a Host @ch.on handler."
+            "region repaint. Return them from a Host @ch.on handler.",
+            action=name,
+            ops=lost,
         )
-        if getattr(behavior, "strict_attach", False):
-            raise RuntimeError(text)
-        if name not in warned and diag is not None:
-            warned.add(name)
-            diag.warn("DISPATCH_OPS_DROPPED", text, action=name, ops=lost)
 
     async def _run_dispatch(ctx: Any, ux_action: str, args: dict[str, Any]) -> None:
         name = str(ux_action or "")

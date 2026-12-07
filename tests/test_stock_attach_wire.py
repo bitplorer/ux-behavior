@@ -96,7 +96,11 @@ async def test_validation_error_morph_is_reported(monkeypatch: pytest.MonkeyPatc
     assert warning.context["ops"] == ["ui.dom.morph shelf.add-error"]
 
 
-async def test_strict_attach_raises_on_dropped_op(monkeypatch: pytest.MonkeyPatch):
-    app, _ = _attach(monkeypatch, strict_attach=True)
-    with pytest.raises(RuntimeError, match=r"'shelf.tell' returned log.append"):
-        await app._dispatch(None, ux_action="shelf.tell")
+async def test_strict_attach_still_repaints_and_warns(monkeypatch: pytest.MonkeyPatch):
+    """strict_attach is about Channel boot; a dropped Op never fails a ran action."""
+    app, seen = _attach(monkeypatch, strict_attach=True)
+    await app._dispatch(None, ux_action="shelf.tell")  # no raise
+    (paint,) = seen["refresh"]
+    assert paint() == "<div id='shelf'>1</div>"
+    (warning,) = _dropped(app)
+    assert warning.context == {"action": "shelf.tell", "ops": ["log.append"]}
