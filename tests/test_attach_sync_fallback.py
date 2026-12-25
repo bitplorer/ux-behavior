@@ -42,11 +42,11 @@ def _channel_that_rejects_async() -> types.ModuleType:
 
     class ChannelConfig:
         @staticmethod
-        def development(secret: str = "", allow_memory_stores: bool = True) -> _Config:
+        def development(secret: str = "", path: str = "", allow_memory_stores: bool = True) -> _Config:
             return _Config(secret)
 
         @staticmethod
-        def production(secret: str) -> _Config:
+        def production(secret: str, path: str = "") -> _Config:
             return _Config(secret)
 
     class Channel:

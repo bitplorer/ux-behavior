@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from ux_behavior import Behavior
 from ux_behavior.wire import attach, attach_info, present, probe
 
@@ -23,3 +25,15 @@ def test_attach_info():
     assert info["title"] == "Shop"
     assert info["attached"] is False
     assert isinstance(present(), bool)
+
+
+@pytest.mark.parametrize("path", ["/ux-channel", "/other"])
+def test_attach_mounts_at_the_given_path(monkeypatch, path):
+    pytest.importorskip("ux_channel")
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    asgi = fastapi.FastAPI()
+    assert attach(Behavior.boot(title="Shop"), asgi, secret="s" * 48, path=path) is not None
+    assert TestClient(asgi).get(f"{path}/health").status_code == 200
