@@ -18,6 +18,8 @@
   to other targets) a `DISPATCH_OPS_DROPPED` warning names them in
   diagnostics and the log. Return those Ops from a Host `@ch.on` handler
   (docs/reference/WIRE.md).
+- `attach(path=...)` mounts the Channel at that path. It was ignored: the
+  routes stayed at `/ux-channel`.
 - Once attached, a RefState read with no visitor (page GET `render()`,
   timer) returns a deep copy of the seed, so an in-place mutation there no
   longer changes the seed every visitor copies.
