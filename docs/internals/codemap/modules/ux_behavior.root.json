@@ -173,6 +173,11 @@
       "kind": "function",
       "signature": "(self, action: str) -> tuple[str, Any, Any]"
      },
+     "_start_value": {
+      "doc": "A copy: an in-place change by one visitor must not reach the others.",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> Any"
+     },
      "_take_trust": {
       "doc": "Trust only when ``_trusted`` is the private sentinel.",
       "kind": "function",
