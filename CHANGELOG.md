@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- A `MorphState` value set on an instance before `app.add(...)` is its start
+  value on every backend. With Channel's session plane it was ignored and the
+  class default showed; `RefState` and the memory plane already used it.
 - `app.control(..., sub=visitor_id)` mints the Cap with that visitor
   subject, like `ch.control(..., sub=)`. Before, stock `control()` Caps had
   no subject, so per-visitor writes through them were refused (401).

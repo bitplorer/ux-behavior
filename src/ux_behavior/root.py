@@ -158,7 +158,7 @@ class Behavior:
             if key not in data:
                 return MISSING
             return data[key]
-        val = backend.get(key, fld.default)
+        val = backend.get(key, inst.__dict__.get(fld.name, fld.default))
         if val is MISSING:
             return MISSING
         return val

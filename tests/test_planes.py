@@ -376,3 +376,33 @@ def test_morph_backend_param():
     assert app.state.backend("session").data["box.a"] == "A"
     assert app.state.backend("client").data["ui.b"] == "B"
     assert app.state.backend("store").data["box.c"] == 2
+
+
+def test_a_backend_without_a_value_gives_the_instance_seed():
+    """A backend that answers with the default it is given, as Channel's session does."""
+
+    class Answers:
+        def __init__(self):
+            self.values = {}
+
+        def get(self, key, default=None):
+            return self.values.get(key, default)
+
+        def set(self, key, value):
+            self.values[key] = value
+
+    class Badge(Component):
+        id = "badge"
+        name = MorphState("Ada")
+
+        def render(self):
+            return ""
+
+    app = Behavior.boot()
+    app.state.use("session", Answers())
+    badge = Badge()
+    badge.name = "Grace"
+    app.add(badge)
+    assert badge.name == "Grace"
+    badge.name = "Oak"
+    assert badge.name == "Oak"
