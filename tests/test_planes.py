@@ -394,6 +394,7 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
     class Badge(Component):
         id = "badge"
         name = MorphState("Ada")
+        tags = MorphState(["oak"])
 
         def render(self):
             return ""
@@ -406,3 +407,5 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
     assert badge.name == "Grace"
     badge.name = "Oak"
     assert badge.name == "Oak"
+    badge.tags.append("one visitor's")
+    assert badge.tags == ["oak"]  # every visitor starts from it
