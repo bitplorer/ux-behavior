@@ -87,6 +87,13 @@
     },
     "public": true
    },
+   "MISSING": {
+    "bases": [],
+    "doc": "Nothing is stored. A class, because a store may deep-copy the default it returns.",
+    "kind": "class",
+    "methods": {},
+    "public": true
+   },
    "MemoryPlanes": {
     "bases": [],
     "decorators": [

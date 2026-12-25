@@ -13,7 +13,9 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-MISSING = object()
+
+class MISSING:
+    """Nothing is stored. A class, because a store may deep-copy the default it returns."""
 
 
 class SubjectBags:

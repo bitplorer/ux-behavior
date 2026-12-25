@@ -409,3 +409,43 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
     assert badge.name == "Oak"
     badge.tags.append("one visitor's")
     assert badge.tags == ["oak"]  # every visitor starts from it
+
+
+def test_the_start_value_is_copied_only_when_nothing_is_stored():
+    import copy
+
+    copies = []
+
+    class Rows(list):
+        def __deepcopy__(self, memo):
+            copies.append(1)
+            return Rows(self)
+
+    class Store:
+        """Copies what it returns, the default too, as Channel's stores do."""
+
+        def __init__(self):
+            self.data_by_key = {}
+
+        def get(self, key, default=None):
+            return copy.deepcopy(self.data_by_key.get(key, default))
+
+        def set(self, key, value):
+            self.data_by_key[key] = value
+
+    class Board(Component):
+        id = "board"
+        rows = MorphState(Rows(["oak"]))
+
+        def render(self):
+            return ""
+
+    app = Behavior.boot()
+    app.state.use("session", Store())
+    app.add(Board())
+    board = app.get("board")
+    assert board.rows == ["oak"]
+    assert len(copies) == 1
+    board.rows = ["ash"]
+    assert board.rows == ["ash"]
+    assert len(copies) == 1

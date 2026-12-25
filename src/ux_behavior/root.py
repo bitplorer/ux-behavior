@@ -158,10 +158,8 @@ class Behavior:
             if key not in data:
                 return MISSING
             return data[key]
-        val = backend.get(key, self._start_value(inst, fld))
-        if val is MISSING:
-            return MISSING
-        return val
+        val = backend.get(key, MISSING)
+        return self._start_value(inst, fld) if val is MISSING else val
 
     def _start_value(self, inst: Any, fld: Field) -> Any:
         """A copy: an in-place change by one visitor must not reach the others."""

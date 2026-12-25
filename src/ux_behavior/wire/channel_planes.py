@@ -27,7 +27,7 @@ class ChannelSessionBackend:
         self._st = channel_state
 
     def get(self, key: str, default: Any = None) -> Any:
-        return self._st.session(key, default).get(default)
+        return self._st.session(key).get(default)  # session(key, default) would remember it
 
     def set(self, key: str, value: Any) -> None:
         self._st.session(key).set(value)
