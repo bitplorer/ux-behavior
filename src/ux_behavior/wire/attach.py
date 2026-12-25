@@ -117,13 +117,13 @@ def _refuse_attach_secret(diag: Any, message: str) -> NoReturn:
     raise RuntimeError(message)
 
 
-def _channel_config(secret: str, redis_url: str | None) -> Any:
+def _channel_config(secret: str, redis_url: str | None, path: str = "/ux-channel") -> Any:
     """The ChannelConfig attach() boots with. Its validators are ux-channel's."""
     from ux_channel import ChannelConfig
 
     if redis_url:
-        return ChannelConfig.production(secret).with_redis(redis_url)
-    return ChannelConfig.development(secret=secret, allow_memory_stores=True)
+        return ChannelConfig.production(secret, path=path).with_redis(redis_url)
+    return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
 
 
 def _attach_secret(
@@ -259,8 +259,8 @@ def attach(
         )
 
     try:
-        cfg = _channel_config(secret, os.environ.get("REDIS_URL"))
-        ch = Channel.boot(asgi, config=cfg, path=path)
+        cfg = _channel_config(secret, os.environ.get("REDIS_URL"), path)
+        ch = Channel.boot(asgi, config=cfg)
     except Exception as exc:
         if diag is not None:
             diag.error(

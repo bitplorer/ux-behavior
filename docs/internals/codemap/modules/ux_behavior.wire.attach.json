@@ -86,7 +86,7 @@
     "doc": "The ChannelConfig attach() boots with. Its validators are ux-channel's.",
     "kind": "function",
     "public": false,
-    "signature": "(secret: str, redis_url: str | None) -> Any"
+    "signature": "(secret: str, redis_url: str | None, path: str='/ux-channel') -> Any"
    },
    "_lost_ops": {
     "doc": "Ops the region repaint does not carry: all but morphs of mounted components.",
