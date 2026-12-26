@@ -342,6 +342,8 @@ class Offline(Component):
 ## 11. Tenant / workspace switcher
 
 ```python
+from urllib.parse import quote
+
 class Tenant(Component):
     id = "tenant"
     current = MorphState("", backend="session")
@@ -356,7 +358,7 @@ class Tenant(Component):
     @action(caps=())
     def choose(self, id: str = ""):
         self.current, self.open = id, False
-        return [go("/" + id)]  # Host reloads workspace data
+        return [go("/" + quote(id, safe=""))]  # Host reloads workspace data
 ```
 
 ---

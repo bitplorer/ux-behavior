@@ -19,6 +19,8 @@
 - Docs: eight modal and drawer examples named a field and an action `open`;
   the action is now `show`. The examples that called `close("modal...")` or built
   a list entry with `{{...}}` raised a `TypeError` when the action ran.
+- Docs: five examples put a value into a URL as it is, so a search for `a&b` or
+  an id with `/` led to another address. They use `urlencode` and `quote` now.
 - A `MorphState` value set on an instance before `app.add(...)` is its start
   value on every backend. With Channel's session plane it was ignored and the
   class default showed; `RefState` and the memory plane already used it. The

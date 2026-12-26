@@ -244,6 +244,8 @@ class Search(Component):
 ## 5. Faceted search + sticky filters + URL
 
 ```python
+from urllib.parse import urlencode
+
 from ux_behavior import go
 
 class Facets(Component):
@@ -259,7 +261,7 @@ class Facets(Component):
 
     def _qs(self):
         brands = ",".join(self.brands or ())
-        return f"?q={self.q}&brands={brands}&sort={self.sort}"
+        return "?" + urlencode({"q": self.q, "brands": brands, "sort": self.sort})
 
     @action(caps=())
     def set(self, q: str = "", brands: list | None = None, sort: str = "relevance",
@@ -616,6 +618,8 @@ class Uploader(Component):
 ## 14. Command palette
 
 ```python
+from urllib.parse import quote
+
 class Palette(Component):
     id = "palette"
     open = MorphState(False)
@@ -654,7 +658,7 @@ class Palette(Component):
     @action(caps=())
     def run(self, id: str = ""):
         self.open = False
-        return [go(f"/cmd/{id}")]
+        return [go(f"/cmd/{quote(id, safe='')}")]
 ```
 
 ---
