@@ -63,6 +63,8 @@ A state field and an action need different names, also across a base or mixin
 `TypeError` when it is defined. A subclass may replace an action by an action,
 a field by a field or a property, and drop either with `name = None`. `id`,
 `render` and `bind_behavior` cannot be a field or an action.
+A mixin should inherit `Component` too: in the body of a plain class Python keeps
+only the last of two definitions, so the clash is not seen.
 
 ## @action
 
