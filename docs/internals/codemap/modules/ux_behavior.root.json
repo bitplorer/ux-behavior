@@ -24,6 +24,7 @@
    "tests/test_async_validate.py",
    "tests/test_attach.py",
    "tests/test_attach_secret_problem.py",
+   "tests/test_attach_settings.py",
    "tests/test_attach_sync_fallback.py",
    "tests/test_b1_annotation_scope.py",
    "tests/test_b1_omitted_default.py",

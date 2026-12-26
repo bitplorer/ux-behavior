@@ -11,6 +11,7 @@
    "tests/resilience/test_ownership_isolation.py",
    "tests/test_attach.py",
    "tests/test_attach_secret_problem.py",
+   "tests/test_attach_settings.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_event.py",
    "tests/test_compose.py",
@@ -49,6 +50,7 @@
   "public": [
    "Conflict",
    "DEBUG_TRUTHY",
+   "OWN_SETTINGS",
    "Result",
    "as_selector",
    "attach",

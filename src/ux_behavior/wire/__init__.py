@@ -6,6 +6,7 @@ Authors stay on the top-level surface; Hosts that need a live Result import here
 
 from ux_behavior.wire.attach import (
     DEBUG_TRUTHY,
+    OWN_SETTINGS,
     attach,
     attach_info,
     attach_secret_problem,
@@ -20,6 +21,7 @@ from ux_behavior.wire.result import Result
 __all__ = [
     "Conflict",
     "DEBUG_TRUTHY",
+    "OWN_SETTINGS",
     "Result",
     "as_selector",
     "attach",

@@ -8,6 +8,7 @@
    "examples/harbor_cart_pilot.py",
    "tests/test_attach.py",
    "tests/test_attach_secret_problem.py",
+   "tests/test_attach_settings.py",
    "tests/test_b3_trusted_payload.py",
    "tests/test_domains.py",
    "tests/test_live_channel.py",
@@ -67,6 +68,7 @@
   "public": [
    "DEBUG_TRUTHY",
    "DEFAULT_REGION_UID",
+   "OWN_SETTINGS",
    "UX_ACTION_KEY",
    "attach",
    "attach_info",
@@ -84,10 +86,10 @@
     "signature": "(explicit: str | None, env: Mapping[str, str] | None, *, store_dev: bool) -> tuple[str, str | None, bool]"
    },
    "_channel_config": {
-    "doc": "The ChannelConfig attach() boots with. Its validators are ux-channel's.",
+    "doc": "The ChannelConfig attach() boots with. Its names and validators are ux-channel's.",
     "kind": "function",
     "public": false,
-    "signature": "(secret: str, env: Mapping[str, str], path: str='/ux-channel') -> Any"
+    "signature": "(secret: str, env: Mapping[str, str], path: str='/ux-channel', **settings: Any) -> Any"
    },
    "_lost_ops": {
     "doc": "Ops the region repaint does not carry: all but morphs of mounted components.",
@@ -120,10 +122,10 @@
     "signature": "(diag: Any, message: str) -> NoReturn"
    },
    "attach": {
-    "doc": "",
+    "doc": "Boot a Channel on ``asgi`` and wire ``behavior`` to it.",
     "kind": "function",
     "public": true,
-    "signature": "(behavior: Any, asgi: Any, *, secret: str | None=None, path: str='/ux-channel', region: Callable[[], Any] | None=None, uid: str | None=None, channel_planes: bool=True) -> Any"
+    "signature": "(behavior: Any, asgi: Any, *, secret: str | None=None, path: str='/ux-channel', region: Callable[[], Any] | None=None, uid: str | None=None, channel_planes: bool=True, **settings: Any) -> Any"
    },
    "attach_info": {
     "doc": "",

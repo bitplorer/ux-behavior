@@ -25,6 +25,11 @@
     "kind": "module",
     "resolved": true,
     "text": "ux_behavior.wire"
+   },
+   {
+    "kind": "module",
+    "resolved": true,
+    "text": "ux_behavior.wire.OWN_SETTINGS"
    }
   ]
  }

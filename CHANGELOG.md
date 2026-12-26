@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- `attach(asgi, rate_limit_per_minute=600, max_cap_age=1800)` sets fields of
+  ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
+  raises. The environment, the stores and the secrets are no settings.
+
 ### Changed
 
 - **Breaking:** a `Component` whose state field and action share a name is
