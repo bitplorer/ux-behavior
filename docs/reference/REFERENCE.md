@@ -29,7 +29,7 @@ Behavior.boot(
 | `emit` / `async_emit` | Fire continuation |
 | `control(action, **args)` | Button attrs (Cap when live) |
 | `refresh(id)` | Force morph from `render()` |
-| `attach(asgi, **kwargs)` | Wire Channel; may return `None` |
+| `attach(asgi, **kwargs)` | Wire Channel; may return `None`. Takes `ChannelConfig` fields, such as `max_cap_age=1800` |
 | `region(render, uid=...)` | Root paint for attach |
 | `use(*domain_names)` | Agree stamp packs |
 | `domain(name, version, pairs)` | Custom pack + use |

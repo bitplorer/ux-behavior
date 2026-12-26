@@ -39,12 +39,13 @@ def env(request, monkeypatch: pytest.MonkeyPatch):
 
 
 def _live(**settings):
+    """The Channel, and a call that posts one action with a Cap minted now."""
     asgi, app = fastapi.FastAPI(), Behavior.boot(strict_attach=True)
     app.add(Shelf)
     channel = app.attach(asgi, **settings)
     intent = {"v": "1", "action": DISPATCH, "args": ARGS, "cap": channel.mint(DISPATCH, ARGS)}
     client = testclient.TestClient(asgi)
-    return lambda: client.post(
+    return channel, lambda: client.post(
         "/ux-channel/action", json=intent, headers={"X-Channel": "1"}
     ).status_code
 
@@ -53,16 +54,24 @@ def test_an_app_sets_its_call_limit(env, monkeypatch: pytest.MonkeyPatch):
     # The budget refills with time, so the limiter's clock stands still.
     stopped = types.SimpleNamespace(**{**vars(time), "monotonic": lambda: 1000.0})
     monkeypatch.setattr("ux_channel.security.ratelimit.time", stopped)
-    call = _live(rate_limit_per_minute=60, rate_limit_burst=2)
+    _, call = _live(rate_limit_per_minute=60, rate_limit_burst=2)
     assert [call() for _ in range(3)] == [200, 200, 429]
 
 
-def test_an_app_sets_the_life_of_its_caps(env, monkeypatch: pytest.MonkeyPatch):
-    call, start = _live(max_cap_age=5000), time.time()
-    monkeypatch.setattr(time, "time", lambda: start + 4900)  # more than either default
+def test_an_app_sets_the_life_of_its_caps(env):
+    channel, call = _live(max_cap_age=5000)
+    clock, start = channel.registry._caps.host.caps, time.time()
+    clock.now_fn = lambda: start + 4900  # past both defaults, 900 and 3600
     assert call() == 200
-    monkeypatch.setattr(time, "time", lambda: start + 5100)
+    clock.now_fn = lambda: start + 5100
     assert call() == 401
+
+
+def test_settings_apply_with_redis_too():
+    from ux_behavior.wire.attach import _channel_config
+
+    config = _channel_config("s" * 48, {"REDIS_URL": "redis://cache"}, max_cap_age=1800)
+    assert (config.max_cap_age, config.redis_url) == (1800, "redis://cache")
 
 
 # Without strict_attach a failed boot returns None; a wrong setting raises there too.

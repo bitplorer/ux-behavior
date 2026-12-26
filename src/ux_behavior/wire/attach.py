@@ -23,6 +23,10 @@ UX_ACTION_KEY = "ux_action"
 _PUBLIC_DEV_SECRET = "dev-secret-key-32chars-minimum!!!!"
 # This package has no other dev switch. Same truthy allowlist as ux-dom #35.
 DEBUG_TRUTHY = frozenset({"1", "true", "yes", "on"})
+# attach() decides these from the environment: a setting must not weaken them.
+_OWN_SETTINGS = frozenset(
+    {"allow_memory_stores", "environment", "previous_secrets", "redis_url", "webrtc_use_redis"}
+)
 _process_dev_secret: str | None = None
 _process_dev_secret_lock = threading.Lock()
 log = logging.getLogger("ux_behavior")
@@ -118,18 +122,22 @@ def _refuse_attach_secret(diag: Any, message: str) -> NoReturn:
     raise RuntimeError(message)
 
 
-def _channel_config(secret: str, env: Mapping[str, str], path: str = "/ux-channel") -> Any:
-    """The ChannelConfig attach() boots with. Its validators are ux-channel's."""
+def _channel_config(
+    secret: str, env: Mapping[str, str], path: str = "/ux-channel", **settings: Any
+) -> Any:
+    """The ChannelConfig attach() boots with. Its names and validators are ux-channel's."""
     from ux_channel import ChannelConfig
 
     # Channel.boot validates the config again: its warnings come from there, once.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if redis_url := env.get("REDIS_URL"):
-            return ChannelConfig.production(secret, path=path).with_redis(redis_url)
+            return ChannelConfig.production(secret, path=path, **settings).with_redis(redis_url)
         if debug_requests_dev(env):
-            return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
-        return ChannelConfig.production(secret, path=path, allow_memory_stores=True)
+            return ChannelConfig.development(
+                secret=secret, path=path, allow_memory_stores=True, **settings
+            )
+        return ChannelConfig.production(secret, path=path, allow_memory_stores=True, **settings)
 
 
 def _attach_secret(
@@ -223,7 +231,15 @@ def attach(
     region: Callable[[], Any] | None = None,
     uid: str | None = None,
     channel_planes: bool = True,
+    **settings: Any,
 ) -> Any:
+    """Boot a Channel on ``asgi`` and wire ``behavior`` to it.
+
+    ``settings`` are fields of ux-channel's ``ChannelConfig``. A name or value
+    it refuses raises, also without ``strict_attach``.
+    """
+    if own := sorted(_OWN_SETTINGS & settings.keys()):
+        raise TypeError(f"attach() sets {', '.join(own)} itself, from the environment")
     diag = getattr(behavior, "diagnostics", None)
 
     if region is not None:
@@ -233,6 +249,9 @@ def attach(
 
     existing = getattr(behavior, "_wire", None)
     if existing is not None:
+        config = existing.config if settings else None
+        if changed := sorted(k for k, v in settings.items() if getattr(config, k, None) != v):
+            raise ValueError(f"already attached with other settings: {', '.join(changed)}")
         if diag is not None:
             diag.info("ATTACH_IDEMPOTENT", "attach() called again; returning existing wire")
         return existing
@@ -264,8 +283,8 @@ def attach(
             "using a per-process dev secret; set UX_CHANNEL_SECRET in production",
         )
 
+    cfg = _channel_config(secret, os.environ, path, **settings)
     try:
-        cfg = _channel_config(secret, os.environ, path)
         ch = Channel.boot(asgi, config=cfg)
     except Exception as exc:
         if diag is not None:

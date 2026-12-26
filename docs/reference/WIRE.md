@@ -8,8 +8,19 @@
 `ux_behavior.wire` is the **only** subtree allowed to import `ux_channel`. All live behavior enters through:
 
 ```python
-app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, channel_planes=True)
+app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, channel_planes=True, **settings)
 ```
+
+`settings` are fields of ux-channel's `ChannelConfig`:
+
+```python
+app.attach(asgi, rate_limit_per_minute=600, rate_limit_burst=120, max_cap_age=1800)
+```
+
+A name or a value that `ChannelConfig` refuses raises, also without `strict_attach`. So do the names
+`attach()` decides itself from the environment: `environment`, `redis_url`, `allow_memory_stores`,
+`webrtc_use_redis` and `previous_secrets`. A second `attach()` with another value raises too. A setting
+can also switch a protection off, such as `rate_limit_per_minute=0`; that is your app's decision.
 
 ## 2. attach sequence
 
@@ -45,6 +56,7 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
    ChannelConfig.production outside dev and with REDIS_URL, else
    ChannelConfig.development. Production needs a secret of 32 characters.
    Without REDIS_URL the stores are in this process: run one worker.
+   `**settings` replace their defaults.
 6. Register region paint callable
 7. Register ux_behavior.dispatch handler (prefer async)
 8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `NoSessionSubject` (per-visitor session keys, #81+) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
