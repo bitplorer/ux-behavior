@@ -41,6 +41,7 @@
    "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
+   "tests/test_component_names.py",
    "tests/test_diagnostics.py",
    "tests/test_dispatch.py",
    "tests/test_dispatch_verified.py",
@@ -87,6 +88,7 @@
    "module_level": {
     "stdlib": [
      "__future__",
+     "inspect",
      "typing"
     ]
    },
@@ -94,7 +96,10 @@
   },
   "imports_internal": {
    "function_level": [],
-   "module_level": [],
+   "module_level": [
+    "ux_behavior.action",
+    "ux_behavior.fields"
+   ],
    "type_checking": []
   },
   "is_public": true,
@@ -106,7 +111,9 @@
   ],
   "symbols": {
    "Component": {
-    "bases": [],
+    "bases": [
+     "metaclass=_ComponentMeta"
+    ],
     "doc": "Base for product behavior components.",
     "kind": "class",
     "methods": {
@@ -170,6 +177,51 @@
      }
     },
     "public": true
+   },
+   "_ClassBody": {
+    "bases": [
+     "dict"
+    ],
+    "doc": "Class namespace that refuses a second definition of a field or action.",
+    "kind": "class",
+    "methods": {
+     "__setitem__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, name: str, value: Any) -> None"
+     }
+    },
+    "public": false
+   },
+   "_ComponentMeta": {
+    "bases": [
+     "type(ComponentProtocol)"
+    ],
+    "doc": "",
+    "kind": "class",
+    "methods": {
+     "__prepare__": {
+      "decorators": [
+       "classmethod"
+      ],
+      "doc": "",
+      "kind": "function",
+      "signature": "(mcls, name: str, bases: Any, /, **kwargs: Any) -> _ClassBody"
+     }
+    },
+    "public": false
+   },
+   "_clash": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(owner: str, name: str, first: Any, second: Any) -> TypeError"
+   },
+   "_kind": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(value: Any) -> str"
    }
   }
  }

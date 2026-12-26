@@ -58,6 +58,12 @@ class Cart(Component):
 
 Thin base: holds `id`, optional `bind_behavior`, no plane magic in `__getattribute__`.
 
+A state field and an action need different names, also across a base or mixin
+(`open` for the state, `show` for the action). The class is refused with a
+`TypeError` when it is defined. A subclass may replace an action by an action,
+a field by a field or a property, and drop either with `name = None`. `id`,
+`render` and `bind_behavior` cannot be a field or an action.
+
 ## @action
 
 ```python

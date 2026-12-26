@@ -29,6 +29,7 @@
    "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
+   "tests/test_component_names.py",
    "tests/test_every_mode.py",
    "tests/test_examples_matrix.py",
    "tests/test_follow_up.py",
@@ -55,6 +56,7 @@
    "function_level": [],
    "module_level": [
     "ux_behavior",
+    "ux_behavior.component",
     "ux_behavior.root"
    ],
    "type_checking": []

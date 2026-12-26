@@ -42,6 +42,7 @@
    "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
+   "tests/test_component_names.py",
    "tests/test_diagnostics.py",
    "tests/test_dispatch.py",
    "tests/test_dispatch_verified.py",
@@ -80,6 +81,7 @@
    "function_level": [],
    "module_level": [
     "ux_behavior",
+    "ux_behavior.component",
     "ux_behavior.wire.control"
    ],
    "type_checking": []
@@ -140,6 +142,11 @@
       "doc": "",
       "kind": "function",
       "signature": "(self) -> str"
+     },
+     "__set__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, obj: Any, value: Any) -> None"
      },
      "ui": {
       "doc": "Unbound UI attrs (verb from qualname; prefer bound ``.ui``).",

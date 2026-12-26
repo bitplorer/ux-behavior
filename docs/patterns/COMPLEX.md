@@ -493,7 +493,7 @@ class Chat(Component):
 
     @action(caps=())
     def receive(self, id: str = "", body: str = ""):
-        self.messages = tuple(self.messages or ()) + ({{"id": id, "body": body, "mine": False, "pending": False}},)
+        self.messages = tuple(self.messages or ()) + ({"id": id, "body": body, "mine": False, "pending": False},)
         return None
 ```
 
@@ -525,7 +525,7 @@ class Board(Component):
 
     @action(caps=())
     def add(self, id: str = "", title: str = "", column: str = "todo"):
-        self.cards = tuple(self.cards or ()) + ({{"id": id, "title": title, "column": column}},)
+        self.cards = tuple(self.cards or ()) + ({"id": id, "title": title, "column": column},)
         return None
 ```
 

@@ -14,7 +14,11 @@ serialization (``__render__`` / ``__async_render__``).
 
 from __future__ import annotations
 
+from inspect import isfunction
 from typing import Any, AsyncIterator, Protocol, runtime_checkable
+
+from ux_behavior.action import ActionMethod
+from ux_behavior.fields import Field
 
 
 @runtime_checkable
@@ -43,7 +47,40 @@ class ComponentProtocol(Protocol):
         ...
 
 
-class Component:
+def _kind(value: Any) -> str:
+    if isinstance(value, Field):
+        return "state field"
+    return "action" if isinstance(value, ActionMethod) else ""
+
+
+def _clash(owner: str, name: str, first: Any, second: Any) -> TypeError:
+    one, two = (_kind(v) or f"plain {type(v).__name__}" for v in (first, second))
+    return TypeError(
+        f"{owner}: {name!r} is defined twice, as {one} and as {two}, and one would "
+        "silently replace the other. Give one of them another name"
+    )
+
+
+class _ClassBody(dict):
+    """Class namespace that refuses a second definition of a field or action."""
+
+    def __setitem__(self, name: str, value: Any) -> None:
+        old = self.get(name, value)
+        # a plain function may become an action: save = action(caps=())(save)
+        wraps = isfunction(old) and _kind(value) == "action"
+        if old is not value and (_kind(old) or _kind(value)) and not wraps:
+            raise _clash(self.get("__qualname__", "Component"), name, old, value)
+        super().__setitem__(name, value)
+
+
+# The Protocol metaclass, so a Component can still inherit an ABC or a Protocol.
+class _ComponentMeta(type(ComponentProtocol)):  # type: ignore[misc]
+    @classmethod
+    def __prepare__(mcls, name: str, bases: Any, /, **kwargs: Any) -> _ClassBody:
+        return _ClassBody()
+
+
+class Component(metaclass=_ComponentMeta):
     """Base for product behavior components.
 
     Subclass and implement ``render``. Methods decorated with ``@action``
@@ -53,6 +90,14 @@ class Component:
 
     * Default: ``id = ClassName.lower()`` (e.g. ``Cart`` → ``"cart"``)
     * Opt-in custom: declare ``id = "bag"`` on the class body
+
+    **Names**
+
+    A state field and an action cannot share a name, in one class or with a
+    base or mixin: the class is refused with ``TypeError``. A subclass may
+    replace a field by a field or a property, an action by an action, or drop
+    either with ``name = None``. ``id``, ``render`` and ``bind_behavior`` are never a
+    field or an action.
 
     ``bind_behavior`` is called by ``Behavior.add`` so plane-aware fields work.
 
@@ -68,6 +113,17 @@ class Component:
         # Auto-id only when this class body did not declare id=...
         if "id" not in cls.__dict__:
             cls.id = cls.__name__.lower()
+        winners: dict[str, Any] = {}
+        for klass in cls.__mro__:
+            for name, value in vars(klass).items():
+                winner = winners.setdefault(name, value)
+                if winner is None or _kind(winner) == _kind(value):
+                    continue
+                if isinstance(winner, property) and isinstance(value, Field):
+                    continue
+                # a plain default or hook in a base may become a field or action
+                if _kind(value) or klass is Component:
+                    raise _clash(cls.__qualname__, name, value, winner)
 
     def __init__(self) -> None:
         self._behavior: Any = None
