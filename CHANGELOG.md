@@ -21,6 +21,10 @@
 - **Security:** a Cap for the stock wire handler must name its action, as
   `app.control(...)` does. One minted by hand without the name is refused as
   `bad_request`; before, the request chose the action (#31).
+- **Security, breaking:** outside dev, `attach()` boots ux-channel with its
+  production settings, also without `REDIS_URL` (#35). It used the development
+  settings there. The secret needs 32 characters then; `DEBUG=1` keeps the
+  development settings.
 - `attach(path=...)` mounts the Channel at that path. It was ignored: the
   routes stayed at `/ux-channel`.
 - Once attached, a RefState read with no visitor (page GET `render()`,

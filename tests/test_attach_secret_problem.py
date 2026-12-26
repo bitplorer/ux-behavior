@@ -42,6 +42,7 @@ LENGTH_REFUSED = [
     ("short-7", {"UX_CHANNEL_SECRET": "a" * 7}),
     ("short-8", {"UX_CHANNEL_SECRET": "a" * 8}),
     ("short-15", {"UX_CHANNEL_SECRET": "a" * 15}),
+    ("short-31", {"UX_CHANNEL_SECRET": "a" * 31}),
     ("short-15-debug", {"UX_CHANNEL_SECRET": "a" * 15, "DEBUG": "1"}),
     ("short-15-behavior-var", {"UX_BEHAVIOR_SECRET": "a" * 15}),
     ("short-redis", {"UX_CHANNEL_SECRET": "a" * 20, "REDIS_URL": "redis://x"}),
@@ -49,7 +50,7 @@ LENGTH_REFUSED = [
 ACCEPTED = [
     ("strong", {"UX_CHANNEL_SECRET": STRONG}),
     ("strong-behavior-var", {"UX_BEHAVIOR_SECRET": STRONG}),
-    ("strong-16", {"UX_CHANNEL_SECRET": "a" * 16}),
+    ("strong-16-debug", {"UX_CHANNEL_SECRET": "a" * 16, "DEBUG": "1"}),
     ("debug-1", {"DEBUG": "1"}),
     ("debug-true", {"DEBUG": "true"}),
     ("debug-yes-padded", {"DEBUG": " Yes "}),
@@ -149,6 +150,30 @@ def test_attach_refuses_exactly_when_problem(
         assert codes == ["ATTACH_SECRET_REQUIRED"]
     else:
         assert app.attach(fastapi.FastAPI()) is not None
+
+
+@needs_channel
+@pytest.mark.parametrize(
+    ("env", "environment"),
+    [
+        ({"UX_CHANNEL_SECRET": STRONG}, "production"),
+        ({"UX_BEHAVIOR_SECRET": STRONG, "DEBUG": "0"}, "production"),
+        ({"UX_CHANNEL_SECRET": STRONG, "DEBUG": "1"}, "development"),
+        ({"DEBUG": "1"}, "development"),
+    ],
+    ids=["secret", "debug-0", "secret-debug", "debug"],
+)
+def test_debug_decides_which_settings_channel_boots_with(
+    monkeypatch: pytest.MonkeyPatch, env: dict[str, str], environment: str
+):
+    fastapi = pytest.importorskip("fastapi")
+    for name in SECRET_VARS:
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    config = Behavior.boot(strict_attach=True).attach(fastapi.FastAPI()).config
+    assert config.environment == environment
+    assert config.expose_internal_errors is config.trace_http is (environment == "development")
 
 
 @pytest.mark.parametrize(

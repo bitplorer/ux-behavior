@@ -117,13 +117,15 @@ def _refuse_attach_secret(diag: Any, message: str) -> NoReturn:
     raise RuntimeError(message)
 
 
-def _channel_config(secret: str, redis_url: str | None, path: str = "/ux-channel") -> Any:
+def _channel_config(secret: str, env: Mapping[str, str], path: str = "/ux-channel") -> Any:
     """The ChannelConfig attach() boots with. Its validators are ux-channel's."""
     from ux_channel import ChannelConfig
 
-    if redis_url:
+    if redis_url := env.get("REDIS_URL"):
         return ChannelConfig.production(secret, path=path).with_redis(redis_url)
-    return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
+    if debug_requests_dev(env):
+        return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
+    return ChannelConfig.production(secret, path=path, allow_memory_stores=True)
 
 
 def _attach_secret(
@@ -170,7 +172,7 @@ def _attach_secret(
     except ImportError as exc:
         return chosen, f"ux_channel is not installed, so the secret cannot be checked: {exc}", dev
     try:
-        CapService(_channel_config(chosen, redis_url).secret)
+        CapService(_channel_config(chosen, source).secret)
     except ValueError as exc:
         return chosen, f"ux_channel refuses the channel secret: {exc}", dev
     return chosen, None, dev
@@ -259,7 +261,7 @@ def attach(
         )
 
     try:
-        cfg = _channel_config(secret, os.environ.get("REDIS_URL"), path)
+        cfg = _channel_config(secret, os.environ, path)
         ch = Channel.boot(asgi, config=cfg)
     except Exception as exc:
         if diag is not None:

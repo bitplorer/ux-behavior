@@ -132,12 +132,12 @@ Blocks **session** and **store** plane writes. Client and Ref remain writable so
 |----------|------|
 | `UX_CHANNEL_SECRET` | Preferred Channel secret |
 | `UX_BEHAVIOR_SECRET` | Fallback |
-| `DEBUG` | `1` / `true` / `yes` / `on` (strip + lower) selects one random per-process secret when both secrets above are unset. Read it with `ux_behavior.wire.debug_requests_dev(env=None)`; the set is `ux_behavior.wire.DEBUG_TRUTHY` |
+| `DEBUG` | `1` / `true` / `yes` / `on` (strip + lower) selects ux-channel's development settings (without `REDIS_URL`), and one random per-process secret when both secrets above are unset. Read it with `ux_behavior.wire.debug_requests_dev(env=None)`; the set is `ux_behavior.wire.DEBUG_TRUTHY` |
 | public dev string | Never accepted, in production or dev, including `ChannelConfig.production` when `REDIS_URL` is set |
 
 Outside dev, `attach()` with no secret raises. It does not sign with a built-in constant. `REDIS_URL` with no configured secret raises even when `DEBUG=1`. Set `UX_CHANNEL_SECRET` even in dev when using `--workers` greater than 1, `--reload`, or `REDIS_URL`. The per-process secret does not survive a restart, and a Cap minted in one process is refused by another. Production: set a strong secret via the environment or a process secrets manager **before** attach.
 
-A secret that ux-channel's `ChannelConfig` or `CapService` refuses (too short, or a known weak value on the `REDIS_URL` production path) also raises `ATTACH_SECRET_REQUIRED`, with ux-channel's message. To check before boot, call `ux_behavior.wire.attach_secret_problem(env=None, *, secret=None)`: it returns None when `attach()` would accept, otherwise the message `attach()` raises. `attach()` uses the same check. Without ux-channel installed it returns a message, because the length rules are ux-channel's and cannot be checked.
+A secret that ux-channel's `ChannelConfig` or `CapService` refuses (shorter than 32 characters outside dev or with `REDIS_URL`, shorter than 16 in dev, or a known weak value) also raises `ATTACH_SECRET_REQUIRED`, with ux-channel's message. To check before boot, call `ux_behavior.wire.attach_secret_problem(env=None, *, secret=None)`: it returns None when `attach()` would accept, otherwise the message `attach()` raises. `attach()` uses the same check. Without ux-channel installed it returns a message, because the length rules are ux-channel's and cannot be checked.
 
 ## 7. Recommended production boot flags
 
