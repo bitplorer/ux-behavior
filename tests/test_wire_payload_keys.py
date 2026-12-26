@@ -47,7 +47,7 @@ def _channel(*, reject_async: bool) -> types.ModuleType:
             return _Config(secret)
 
         @staticmethod
-        def production(secret: str, path: str = "") -> _Config:
+        def production(secret: str, path: str = "", allow_memory_stores: bool = False) -> _Config:
             return _Config(secret)
 
     class Channel:

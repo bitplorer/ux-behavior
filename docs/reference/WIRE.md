@@ -41,7 +41,10 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
    `Mapping[str, str]` and defaults to `os.environ`. attach() calls the same
    check, so the two cannot disagree. Without ux-channel it returns a
    message, because the secret cannot be checked.
-5. Channel.boot → on failure: error; raise if strict_attach
+5. Channel.boot → on failure: error; raise if strict_attach. The settings are
+   ChannelConfig.production outside dev and with REDIS_URL, else
+   ChannelConfig.development. Production needs a secret of 32 characters.
+   Without REDIS_URL the stores are in this process: run one worker.
 6. Register region paint callable
 7. Register ux_behavior.dispatch handler (prefer async)
 8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `NoSessionSubject` (per-visitor session keys, #81+) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
