@@ -57,6 +57,9 @@ def _channel(*, reject_async: bool) -> types.ModuleType:
         def boot(asgi: object, config: object = None, path: str = "/ux-channel") -> "Channel":
             return Channel()
 
+        def before(self, hook):
+            return hook
+
         def region(self, uid: str):
             def decorate(paint):
                 return paint
