@@ -1,6 +1,8 @@
 # Search typeahead
 
 ```python
+from urllib.parse import quote
+
 class SearchBox(Component):
     id = "search"
     query = MorphState("")
@@ -31,7 +33,7 @@ class SearchBox(Component):
     @action(caps=())
     def choose(self, id: str = ""):
         self.open = False
-        return [go(f"/items/{id}")]
+        return [go(f"/items/{quote(id, safe='')}")]
 ```
 
 Wire `app.use("search")` when Channel search drivers exist.

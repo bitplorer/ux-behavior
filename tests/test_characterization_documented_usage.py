@@ -21,6 +21,7 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import pytest
 
@@ -805,3 +806,51 @@ def test_the_actions_of_the_examples_run(blocks):
                 asyncio.run(app.async_dispatch(name, **args))
             except KeyError as exc:
                 assert re.search("unknown component id '(results|preview)'", str(exc)), name
+
+
+def _actions_that_build_a_url():
+    root = Path(__file__).parents[1]
+    for path in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")]):
+        for block in re.findall(r"```python\n(.*?)```", path.read_text(encoding="utf-8"), re.S):
+            if "@action" not in block or "go(" not in block:
+                continue
+            body = ast.parse(block).body
+            loose = [node for node in body if isinstance(node, ast.FunctionDef)]
+            if loose:  # an action shown without its class
+                body = [node for node in body if node not in loose]
+                body += ast.parse("class Loose(Component):\n    id = 'loose'").body
+                body[-1].body += loose
+            for cls in (node for node in body if isinstance(node, ast.ClassDef)):
+                for func in (node for node in cls.body if isinstance(node, ast.FunctionDef)):
+                    calls = [n for n in ast.walk(func) if isinstance(n, ast.Call) and ast.unparse(n.func) == "go"]
+                    if any(not isinstance(call.args[0], ast.Constant) for call in calls):
+                        yield pytest.param(body, cls.name, func.name, id=f"{path.stem}-{cls.name}-{func.name}")
+
+
+@pytest.mark.parametrize(("body", "cls", "method"), _actions_that_build_a_url())
+def test_the_examples_keep_a_value_whole_in_a_url(body, cls, method):
+    class Results(Component):  # the reader's own
+        id = "results"
+
+        def render(self):
+            return ""
+
+        @action(caps=())
+        def reload(self):
+            return None
+
+    ns: dict = {**vars(ux_behavior), "__name__": "example"}
+    exec(compile(ast.Module(body, []), "example", "exec"), ns)
+    if "render" not in vars(ns[cls]):
+        ns[cls].render = lambda self: ""
+    app = Behavior.boot("Docs")
+    app.add(Results)
+    app.add(ns[cls])
+    params = inspect.signature(getattr(app.get(ns[cls].id), method).__func__).parameters
+    args = {name: f"{name}&x=1/#? é" for name, p in params.items() if isinstance(p.default, str)}
+    with app.trust():
+        ops = app.dispatch(f"{ns[cls].id}.{method}", **args)
+    (href,) = [op.payload["href"] for op in ops if op.fq == "nav.push"]
+    url = urlsplit(href)
+    values = {*map(unquote, url.path.split("/")), *(value for _, value in parse_qsl(url.query))}
+    assert args and set(args.values()) <= values

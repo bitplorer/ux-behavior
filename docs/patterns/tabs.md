@@ -46,12 +46,14 @@ assert app.get("product.tabs").tab == "specs"
 ## Tabs + navigate (deep link)
 
 ```python
+from urllib.parse import urlencode
+
 from ux_behavior import go
 
 @action(caps=())
 def select(self, tab: str = "overview"):
     self.tab = tab
-    return [go(f"/product?tab={tab}")]
+    return [go("/product?" + urlencode({"tab": tab}))]
 ```
 
 ## Vertical / pill / controlled from parent
