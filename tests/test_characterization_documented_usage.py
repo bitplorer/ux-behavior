@@ -11,9 +11,11 @@ author path.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -695,3 +697,21 @@ def test_single_op_return_is_normalized_to_a_list():
     app.add(Box)
     ops = app.dispatch("box.ping")
     assert ops == [notify("hi")]
+
+
+def test_the_button_of_the_bind_snippet_keeps_its_args_in_a_browser():
+    """The block of SNIPPETS.md builds its HTML by hand, so it must escape."""
+    text = (Path(__file__).parents[1] / "docs/guides/SNIPPETS.md").read_text(encoding="utf-8")
+    block = text.split('<a id="beh-bind"></a>')[1].split("```python\n")[1].split("```")[0]
+    ns: dict = {"__name__": "snippet"}
+    exec(block, ns)
+    seen: dict = {}
+
+    class Page(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            seen.update(attrs)
+
+    Page().feed(ns["cart"].render())
+    parts = {k: str(v) for k, v in ns["bind"](ns["cart"].add, sku="tee").items()}
+    assert json.loads(seen["data-channel-args"]) == {"sku": "tee"}
+    assert seen == {"id": "cart", **parts}

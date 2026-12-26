@@ -151,6 +151,8 @@ def add(self, sku: str = ""):
 bind / .ui fail closed on unknown kwargs. control('cart.add') is the stringly escape hatch.
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, action, bind, notify
 
 class Cart(Component):
@@ -161,9 +163,9 @@ class Cart(Component):
         return f"<button id='cart' {self._attrs()}>{self.count}</button>"
 
     def _attrs(self):
-        # preferred: symbol-safe
+        # preferred: symbol-safe. The args are JSON, so its quotes need escaping
         parts = bind(self.add, sku="tee")
-        return " ".join(f'{k}="{v}"' for k, v in parts.items())
+        return " ".join(f'{k}="{escape(v)}"' for k, v in parts.items())
 
     @action(caps=())
     def add(self, sku: str = ""):
