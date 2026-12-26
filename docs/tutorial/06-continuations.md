@@ -1,6 +1,8 @@
 # 06 — Continuations (follow_up / emit)
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, action, follow_up, notify
 
 class Orders(Component):
@@ -8,7 +10,7 @@ class Orders(Component):
     status = MorphState("idle")
 
     def render(self):
-        return f"<div id='orders'>{self.status}</div>"
+        return f"<div id='orders'>{escape(self.status)}</div>"
 
     @action(caps=())
     def start_checkout(self, order_id: int = 0):

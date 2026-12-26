@@ -152,6 +152,8 @@ One Behavior, many units. This is the reference nested implementation.
 """nested_commerce_shell.py — full nested behavior system."""
 from __future__ import annotations
 
+from html import escape
+
 from ux_behavior import (
     Behavior, Component, MorphState, RefState, DictBackend,
     action, notify, go, open, close, update, follow_up, submit_outcome,
@@ -164,7 +166,7 @@ class Chrome(Component):
     page = MorphState("home")  # home | catalog | account
 
     def render(self):
-        return f"<header id='chrome' data-page='{self.page}'></header>"
+        return f"<header id='chrome' data-page='{escape(self.page)}'></header>"
 
     @action(caps=())
     def navigate(self, page: str = "home"):
@@ -217,7 +219,7 @@ class FiltersDrawer(Component):
     def render(self):
         return (
             f"<aside id='drawer.filters' data-open='{str(self.open).lower()}' "
-            f"data-q='{self.q}' data-cat='{self.category}'></aside>"
+            f"data-q='{escape(self.q)}' data-cat='{escape(self.category)}'></aside>"
         )
 
     @action(caps=())
@@ -256,7 +258,7 @@ class Catalog(Component):
     rows = MorphState(())  # tuple of {id, title}
 
     def render(self):
-        items = "".join(f"<li data-id='{r['id']}'>{r['title']}</li>" for r in (self.rows or ()))
+        items = "".join(f"<li data-id='{escape(r['id'])}'>{escape(r['title'])}</li>" for r in (self.rows or ()))
         return f"<ul id='catalog' data-page='{self.page}'>{items}</ul>"
 
     @action(caps=())
@@ -307,7 +309,7 @@ class ProductModal(Component):
         if not self.open:
             return "<div id='modal.product' hidden></div>"
         return (
-            f"<div id='modal.product' role='dialog' data-pid='{self.product_id}'>"
+            f"<div id='modal.product' role='dialog' data-pid='{escape(self.product_id)}'>"
             f"<!-- child morph targets: modal.product.tabs, modal.product.gallery -->"
             f"</div>"
         )
@@ -332,7 +334,7 @@ class ProductTabs(Component):
     tab = MorphState("overview")  # overview | specs | reviews
 
     def render(self):
-        return f"<div id='modal.product.tabs' data-tab='{self.tab}'></div>"
+        return f"<div id='modal.product.tabs' data-tab='{escape(self.tab)}'></div>"
 
     @action(caps=())
     def select(self, tab: str = "overview"):
@@ -380,7 +382,7 @@ class ConfirmDelete(Component):
     def render(self):
         if not self.open:
             return "<div id='confirm.delete' hidden></div>"
-        return f"<div id='confirm.delete' role='dialog'>Delete {self.target_id}?</div>"
+        return f"<div id='confirm.delete' role='dialog'>Delete {escape(self.target_id)}?</div>"
 
     @action(caps=())
     def ask(self, id: str = ""):
@@ -414,7 +416,7 @@ class CheckoutModal(Component):
     def render(self):
         return (
             f"<div id='modal.checkout' data-open='{str(self.open).lower()}' "
-            f"data-step='{self.step}' data-status='{self.status}'></div>"
+            f"data-step='{self.step}' data-status='{escape(self.status)}'></div>"
         )
 
     @action(caps=())

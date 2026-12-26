@@ -3,6 +3,8 @@
 ## State-owned modal
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, action, notify
 
 class ConfirmModal(Component):
@@ -16,8 +18,8 @@ class ConfirmModal(Component):
             return "<div id='modal.confirm' hidden></div>"
         return f"""
         <div id="modal.confirm" role="dialog">
-          <h2>{self.title}</h2>
-          <p>{self.body}</p>
+          <h2>{escape(self.title)}</h2>
+          <p>{escape(self.body)}</p>
           <button data-act="cancel">Cancel</button>
           <button data-act="ok">OK</button>
         </div>"""
@@ -62,7 +64,7 @@ def submit(self, name: str = ""):
         return [update("modal.profile.name-error", "Required")]
     self.name = name.strip()
     self.open = False
-    return submit_outcome("profile.card", f"<div id='profile.card'>{self.name}</div>", message="Saved")
+    return submit_outcome("profile.card", f"<div id='profile.card'>{escape(self.name)}</div>", message="Saved")
 ```
 
 ## Focus trap / ESC

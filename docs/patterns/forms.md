@@ -3,6 +3,8 @@
 ## Controlled fields + field errors
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, action, submit_outcome, update
 
 class ProfileForm(Component):
@@ -13,8 +15,8 @@ class ProfileForm(Component):
     def render(self):
         return f"""
         <form id="profile.form">
-          <input name="name" value="{self.name}"/>
-          <input name="email" value="{self.email}"/>
+          <input name="name" value="{escape(self.name)}"/>
+          <input name="email" value="{escape(self.email)}"/>
         </form>"""
 
     @action(caps=())

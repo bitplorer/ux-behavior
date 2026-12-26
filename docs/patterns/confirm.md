@@ -3,6 +3,8 @@
 ## Inline confirm modal + target
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, RefState, action, notify
 
 class DeleteFlow(Component):
@@ -15,7 +17,7 @@ class DeleteFlow(Component):
             return "<div id='delete.flow' hidden></div>"
         return f"""
         <div id="delete.flow" role="dialog">
-          Delete {self.target_id}?
+          Delete {escape(self.target_id)}?
           <button data-act="cancel">Cancel</button>
           <button data-act="confirm">Delete</button>
         </div>"""

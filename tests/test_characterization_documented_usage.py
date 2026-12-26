@@ -10,14 +10,19 @@ author path.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
+import json
 import os
+import re
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 
+import ux_behavior
 from ux_behavior.root import _FRAMEWORK_TRUST
 from ux_behavior import (
     AuthorityError,
@@ -43,6 +48,7 @@ from ux_behavior import (
     submit_outcome,
     update,
 )
+from ux_behavior.fields import Field
 from ux_behavior.isolation import doctor
 from ux_behavior.local import LocalRuntime
 from ux_behavior.wire import Conflict, Result
@@ -695,3 +701,72 @@ def test_single_op_return_is_normalized_to_a_list():
     app.add(Box)
     ops = app.dispatch("box.ping")
     assert ops == [notify("hi")]
+
+
+def test_the_button_of_the_bind_snippet_keeps_its_args_in_a_browser():
+    """The block of SNIPPETS.md builds its HTML by hand, so it must escape."""
+    text = (Path(__file__).parents[1] / "docs/guides/SNIPPETS.md").read_text(encoding="utf-8")
+    block = text.split('<a id="beh-bind"></a>')[1].split("```python\n")[1].split("```")[0]
+    ns: dict = {"__name__": "snippet"}
+    exec(block, ns)
+    seen: dict = {}
+
+    class Page(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            seen.update(attrs)
+
+    Page().feed(ns["cart"].render())
+    parts = {k: str(v) for k, v in ns["bind"](ns["cart"].add, sku="tee").items()}
+    assert json.loads(seen["data-channel-args"]) == {"sku": "tee"}
+    assert seen == {"id": "cart", **parts}
+
+
+HOSTILE = "\"'<i>"
+
+
+class _Row(str):
+    """A list entry that is text and also a dict; the examples use both."""
+
+    def __getitem__(self, key):
+        return 1 if key == "qty" else HOSTILE
+
+
+def _hostile(value, flag: bool):
+    if isinstance(value, bool):
+        return flag
+    if isinstance(value, str):
+        return HOSTILE
+    return (_Row(HOSTILE),) if isinstance(value, (tuple, list)) else value
+
+
+def _painting_examples():
+    root = Path(__file__).parents[1]
+    for path in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md"), *root.glob("examples/*.py")]):
+        text = path.read_text(encoding="utf-8")
+        blocks = [text] if path.suffix == ".py" else re.findall(r"```python\n(.*?)```", text, re.S)
+        # Later blocks of a page are fragments that lean on the first one's imports.
+        ns: dict = {**vars(ux_behavior), "__name__": "example"}
+        for block in blocks:
+            if "(Component):" not in block or "</" not in block:
+                continue
+            for node in ast.parse(block).body:
+                component = isinstance(node, ast.ClassDef)
+                if component or isinstance(node, (ast.Import, ast.ImportFrom)):
+                    exec(compile(ast.Module([node], []), str(path), "exec"), ns)
+                if component and "render" in vars(ns[node.name]):
+                    yield pytest.param(ns[node.name], id=f"{path.stem}-{node.name}")
+
+
+@pytest.mark.parametrize("flag", [True, False])
+@pytest.mark.parametrize("component", _painting_examples())
+def test_the_examples_escape_the_text_they_paint(component, flag):
+    """People copy these; text from an action or a database must stay text."""
+    values = {**vars(component), **vars(component())}
+    fields = {
+        name: _hostile(value.default if isinstance(value, Field) else value, flag)
+        for name, value in values.items()
+        if isinstance(value, (Field, str, list, tuple)) and name != "id" and not name.startswith("__")
+    }
+    painted = type(component.__name__, (component,), fields)
+    html = painted.render(object.__new__(painted))
+    assert HOSTILE not in html

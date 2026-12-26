@@ -54,6 +54,8 @@ uxbehavior doctor --fail
 MorphState = must repaint. RefState = silent. Empty caps = public. Non-empty caps need a live Cap or tests-only trust().
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, RefState, action, notify
 
 class Cart(Component):
@@ -62,7 +64,7 @@ class Cart(Component):
     last_sku = RefState("")   # silent — does not by itself demand a morph
 
     def render(self):
-        return f"<div id='cart'>{self.count} {self.last_sku}</div>"
+        return f"<div id='cart'>{self.count} {escape(self.last_sku)}</div>"
 
     @action(caps=())
     def add(self, sku: str = ""):
@@ -151,6 +153,8 @@ def add(self, sku: str = ""):
 bind / .ui fail closed on unknown kwargs. control('cart.add') is the stringly escape hatch.
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, action, bind, notify
 
 class Cart(Component):
@@ -161,9 +165,9 @@ class Cart(Component):
         return f"<button id='cart' {self._attrs()}>{self.count}</button>"
 
     def _attrs(self):
-        # preferred: symbol-safe
+        # preferred: symbol-safe. The args are JSON, so its quotes need escaping
         parts = bind(self.add, sku="tee")
-        return " ".join(f'{k}="{v}"' for k, v in parts.items())
+        return " ".join(f'{k}="{escape(v)}"' for k, v in parts.items())
 
     @action(caps=())
     def add(self, sku: str = ""):

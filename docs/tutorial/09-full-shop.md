@@ -3,6 +3,8 @@
 Complete offline-capable slice: chrome + cart + checkout continuation.
 
 ```python
+from html import escape
+
 from ux_behavior import (
     Behavior, Component, MorphState, RefState,
     action, notify, go, follow_up, open, close,
@@ -15,7 +17,7 @@ class Chrome(Component):
 
     def render(self):
         return (
-            f"<header id='chrome' data-page='{self.page}' "
+            f"<header id='chrome' data-page='{escape(self.page)}' "
             f"data-cart='{int(self.cart_open)}'></header>"
         )
 
@@ -49,7 +51,7 @@ class Checkout(Component):
     status = MorphState("idle")
 
     def render(self):
-        return f"<section id='checkout'>{self.status}</section>"
+        return f"<section id='checkout'>{escape(self.status)}</section>"
 
     @action(caps=())
     def start(self):
