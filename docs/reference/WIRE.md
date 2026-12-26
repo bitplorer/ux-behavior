@@ -51,8 +51,8 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
 
 ## 3. Inbound dispatch handler
 
-- Reads `ux_action` + args/form.
-- Empty action → warn, no-op.
+- Reads `ux_action` + args/form. The action's name counts only when the Cap signs it (`args`, as `app.control(...)` mints it). Without it the request is refused as `bad_request`.
+- Empty action in a direct call of the handler → warn, no-op.
 - On exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
 - Delivers only the region repaint. It carries morphs of mounted components
   (the dirty refresh). Every other returned Op is dropped: `notify`, `go`,

@@ -7,6 +7,7 @@ pytest.importorskip("ux_channel")
 pytest.importorskip("fastapi")
 
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from ux_behavior import AuthorityError, Behavior, Component, action
 
@@ -23,11 +24,11 @@ class Vault(Component):
         self.wiped = True
 
 
-def _attached():
+def _attached(asgi=None):
     app = Behavior.boot(title="Bypass")
     app.add(Vault)
     app.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
-    assert app.attach(FastAPI(), secret="s" * 40) is not None
+    assert app.attach(asgi or FastAPI(), secret="s" * 40) is not None
     return app
 
 
@@ -72,3 +73,22 @@ async def test_real_channel_without_cap_is_refused():
     result = await _channel_dispatch(app, cap=None)
     assert getattr(result, "ok", None) is False
     assert app.get("vault").wiped is False
+
+
+@pytest.mark.parametrize("route", ["action", "batch"])
+@pytest.mark.parametrize("signed", [{}, {"note": "x"}, {"ux_action": ""}, {"ux_action": None}], ids=str)
+def test_a_cap_that_names_no_action_runs_none(signed, route):
+    asgi = FastAPI()
+    app = _attached(asgi)
+    intent = {
+        "action": "ux_behavior.dispatch",
+        "args": signed,
+        "form": {"ux_action": "vault.wipe"},
+        "cap": app._wire.mint("ux_behavior.dispatch", signed),
+    }
+    body = {"intents": [intent]} if route == "batch" else intent
+    response = TestClient(asgi).post(f"/ux-channel/{route}", json=body, headers={"X-Channel": "1"})
+    assert app.get("vault").wiped is False
+    result = response.json()["batch"][0] if route == "batch" else response.json()
+    assert result["error"]["code"] == "bad_request"
+    assert "app.control" in result["error"]["message"]

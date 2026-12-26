@@ -305,6 +305,18 @@ def attach(
             return tree.__render__(pretty=False)
         return str(tree)
 
+    @ch.before
+    def _cap_names_the_action(intent: Any, _args: Any) -> Any:
+        # intent.args is what the Cap signs. Channel adds form fields to it later.
+        if intent.action == "ux_behavior.dispatch" and not intent.args.get(UX_ACTION_KEY):
+            from ux_channel import Result
+
+            return Result.failure(
+                "bad_request",
+                f"the Cap names no action; mint it with app.control(...), which signs {UX_ACTION_KEY} in the args",
+            )
+        return None
+
     slot = ch.region(slot_uid)(_paint)
     warned: set[str] = set()
 
