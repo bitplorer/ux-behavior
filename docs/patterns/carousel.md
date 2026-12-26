@@ -1,6 +1,8 @@
 # Carousel
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, RefState, action
 
 class HeroCarousel(Component):
@@ -20,7 +22,7 @@ class HeroCarousel(Component):
         )
         return f"""
         <div id="hero.carousel" data-index="{i}">
-          <div class="slide">{body}</div>
+          <div class="slide">{escape(body)}</div>
           <button data-act="prev">Prev</button>
           <button data-act="next">Next</button>
           <div class="dots">{dots}</div>

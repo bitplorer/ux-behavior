@@ -54,6 +54,8 @@ uxbehavior doctor --fail
 MorphState = must repaint. RefState = silent. Empty caps = public. Non-empty caps need a live Cap or tests-only trust().
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, RefState, action, notify
 
 class Cart(Component):
@@ -62,7 +64,7 @@ class Cart(Component):
     last_sku = RefState("")   # silent — does not by itself demand a morph
 
     def render(self):
-        return f"<div id='cart'>{self.count} {self.last_sku}</div>"
+        return f"<div id='cart'>{self.count} {escape(self.last_sku)}</div>"
 
     @action(caps=())
     def add(self, sku: str = ""):

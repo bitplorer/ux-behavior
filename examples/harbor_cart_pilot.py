@@ -17,6 +17,8 @@ With Channel + FastAPI::
 
 from __future__ import annotations
 
+from html import escape
+
 from ux_behavior import (
     Behavior,
     Component,
@@ -42,9 +44,9 @@ class Cart(Component):
         if not self.lines:
             return "<div id='cart'><p>Bag is empty</p></div>"
         items = "".join(
-            f"<li>{row['id']} × {row['qty']}</li>" for row in self.lines
+            f"<li>{escape(row['id'])} × {row['qty']}</li>" for row in self.lines
         )
-        return f"<div id='cart'><ul>{items}</ul><p>promo={self.promo}</p></div>"
+        return f"<div id='cart'><ul>{items}</ul><p>promo={escape(self.promo)}</p></div>"
 
     @action(caps=())
     def add(self, id: str = "", qty: int = 1) -> list:

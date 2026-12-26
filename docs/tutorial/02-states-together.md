@@ -12,6 +12,8 @@ One component with **session UI**, **client prefs**, **store draft**, and **sile
 | `RefState` | process memory, per visitor when one is known (`shared=True`: one process-wide value) | **Never** |
 
 ```python
+from html import escape
+
 from ux_behavior import (
     Behavior, Component, MorphState, RefState,
     UiState, PrefState, KeepState, action,
@@ -38,9 +40,9 @@ class Workspace(Component):
     def render(self):
         self.render_ticks = int(self.render_ticks or 0) + 1  # silent
         return (
-            f"<section id='ws' data-page='{self.page}' data-theme='{self.theme}'>"
+            f"<section id='ws' data-page='{escape(self.page)}' data-theme='{escape(self.theme)}'>"
             f"<p>menu={'open' if self.menu_open else 'closed'}</p>"
-            f"<pre>{self.draft}</pre>"
+            f"<pre>{escape(self.draft)}</pre>"
             f"</section>"
         )
 

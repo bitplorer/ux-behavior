@@ -3,6 +3,8 @@
 ## Typed arguments
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, action
 
 class Profile(Component):
@@ -10,7 +12,7 @@ class Profile(Component):
     name = MorphState("")
 
     def render(self):
-        return f"<div id='profile'>{self.name}</div>"
+        return f"<div id='profile'>{escape(self.name)}</div>"
 
     @action(caps=())
     def save(self, name: str = ""):

@@ -44,6 +44,8 @@ Patterns **not** fully spelled out in COMPLEX / COMPLEX_NESTED / single widgets,
 ## 1. Tree / file browser
 
 ```python
+from html import escape
+
 class Tree(Component):
     id = "tree"
     expanded = MorphState(())   # tuple node ids
@@ -51,7 +53,7 @@ class Tree(Component):
     # nodes supplied by Host in render context or Morph snapshot
 
     def render(self):
-        return f"<div id='tree' data-sel='{self.selected}'></div>"
+        return f"<div id='tree' data-sel='{escape(self.selected)}'></div>"
 
     @action(caps=())
     def toggle(self, id: str = ""):
@@ -117,7 +119,7 @@ class MapView(Component):
     selected = MorphState("")      # pin id
 
     def render(self):
-        return f"<div id='map' data-pin='{self.selected}'></div>"
+        return f"<div id='map' data-pin='{escape(self.selected)}'></div>"
 
     @action(caps=())
     def select_pin(self, id: str = ""):

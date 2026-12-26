@@ -55,6 +55,7 @@ def run_all(app, *calls):
 ```python
 """system_commerce.py"""
 from __future__ import annotations
+from html import escape
 from ux_behavior import (
     Behavior, Component, MorphState, RefState, DictBackend,
     action, notify, go, open, close, follow_up,
@@ -152,7 +153,7 @@ class ProductTabs(Component):
     id = "modal.product.tabs"
     tab = MorphState("overview")
     def render(self):
-        return f"<div id='modal.product.tabs' data-tab='{self.tab}'></div>"
+        return f"<div id='modal.product.tabs' data-tab='{escape(self.tab)}'></div>"
     @action(caps=())
     def select(self, tab: str = "overview"):
         self.tab = tab
@@ -215,7 +216,7 @@ class Checkout(Component):
     step = MorphState(1)
     status = MorphState("idle")
     def render(self):
-        return f"<div id='modal.checkout' data-step='{self.step}' data-status='{self.status}'></div>"
+        return f"<div id='modal.checkout' data-step='{self.step}' data-status='{escape(self.status)}'></div>"
     @action(caps=())
     def show(self):
         self.open, self.step, self.status = True, 1, "idle"
@@ -260,13 +261,15 @@ assert app.get("modal.checkout").status == "paid"
 
 ```python
 """system_admin.py"""
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, RefState, action, notify, go, follow_up
 
 class Shell(Component):
     id = "shell"
     section = MorphState("items")
     def render(self):
-        return f"<div id='shell' data-section='{self.section}'></div>"
+        return f"<div id='shell' data-section='{escape(self.section)}'></div>"
     @action(caps=())
     def go_section(self, section: str = "items"):
         self.section = section
@@ -344,7 +347,7 @@ class DetailDrawer(Component):
     entity_id = RefState("")
     title = MorphState("")
     def render(self):
-        return f"<aside id='drawer.detail' data-open='{self.open}'>{self.title}</aside>"
+        return f"<aside id='drawer.detail' data-open='{self.open}'>{escape(self.title)}</aside>"
     @action(caps=())
     def open(self, id: str = ""):
         self.entity_id, self.open, self.title = id, True, ""
@@ -387,7 +390,7 @@ class Undo(Component):
     label = MorphState("")
     payload = RefState(None)
     def render(self):
-        return f"<div id='undo' data-open='{self.open}'>{self.label}</div>"
+        return f"<div id='undo' data-open='{self.open}'>{escape(self.label)}</div>"
     @action(caps=())
     def show(self, label: str = "", payload=None):
         self.label, self.payload, self.open = label, payload, True
@@ -518,7 +521,7 @@ class Inbox(Component):
     threads = MorphState(())
     active = MorphState("")
     def render(self):
-        return f"<div id='inbox' data-active='{self.active}'></div>"
+        return f"<div id='inbox' data-active='{escape(self.active)}'></div>"
     @action(caps=())
     def select(self, id: str = ""):
         self.active = id
@@ -609,7 +612,7 @@ class Cal(Component):
     month = MorphState(8)
     selected = MorphState("")
     def render(self):
-        return f"<div id='cal' data-sel='{self.selected}'></div>"
+        return f"<div id='cal' data-sel='{escape(self.selected)}'></div>"
     @action(caps=())
     def select_day(self, date: str = ""):
         self.selected = date

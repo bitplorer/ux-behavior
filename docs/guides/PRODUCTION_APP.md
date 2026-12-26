@@ -10,6 +10,8 @@ This is a **complete** offline-testable product slice illustrating states togeth
 
 from __future__ import annotations
 
+from html import escape
+
 from ux_behavior import (
     Behavior,
     Component,
@@ -35,7 +37,7 @@ class Chrome(Component):
 
     def render(self) -> str:
         return (
-            f"<header id='chrome' data-page='{self.page}' "
+            f"<header id='chrome' data-page='{escape(self.page)}' "
             f"data-cart-open='{str(self.cart_open).lower()}'></header>"
         )
 
@@ -73,7 +75,7 @@ class Prefs(Component):
     theme = MorphState("system", backend="client", key="ui.theme")
 
     def render(self) -> str:
-        return f"<div id='prefs' data-theme='{self.theme}'></div>"
+        return f"<div id='prefs' data-theme='{escape(self.theme)}'></div>"
 
     @action(caps=())
     def set_theme(self, theme: str = "system"):
@@ -88,8 +90,8 @@ class Checkout(Component):
 
     def render(self) -> str:
         return (
-            f"<section id='checkout' data-status='{self.status}'>"
-            f"{self.draft_note}</section>"
+            f"<section id='checkout' data-status='{escape(self.status)}'>"
+            f"{escape(self.draft_note)}</section>"
         )
 
     @action(caps=())

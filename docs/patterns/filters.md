@@ -1,6 +1,8 @@
 # Filters & sort
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, action
 
 class CatalogFilters(Component):
@@ -11,7 +13,7 @@ class CatalogFilters(Component):
     dir = MorphState("desc")
 
     def render(self):
-        return f"<form id='catalog.filters' data-q='{self.q}'></form>"
+        return f"<form id='catalog.filters' data-q='{escape(self.q)}'></form>"
 
     @action(caps=())
     def set(self, q: str = "", category: str = "all", sort: str = "popular", dir: str = "desc"):

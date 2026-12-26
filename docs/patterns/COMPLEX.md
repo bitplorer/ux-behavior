@@ -68,6 +68,8 @@ def load_more(self):
 **Sites:** feeds, catalogs, search results, admin logs.
 
 ```python
+from html import escape
+
 from ux_behavior import Component, MorphState, RefState, action, notify
 
 class EndlessFeed(Component):
@@ -80,9 +82,9 @@ class EndlessFeed(Component):
     _req = RefState(0)
 
     def render(self):
-        rows = "".join(f"<article data-id='{it['id']}'>{it['title']}</article>" for it in (self.items or ()))
+        rows = "".join(f"<article data-id='{escape(it['id'])}'>{escape(it['title'])}</article>" for it in (self.items or ()))
         status = "loading" if self.loading else ("end" if not self.has_more else "ready")
-        return f"<div id='feed' data-status='{status}' data-err='{self.error}'>{rows}</div>"
+        return f"<div id='feed' data-status='{status}' data-err='{escape(self.error)}'>{rows}</div>"
 
     @action(caps=())
     def reset(self):
@@ -215,7 +217,7 @@ class Search(Component):
     _req = RefState(0)
 
     def render(self):
-        return f"<div id='search' data-q='{self.query}' data-loading='{self.loading}'></div>"
+        return f"<div id='search' data-q='{escape(self.query)}' data-loading='{self.loading}'></div>"
 
     @action(caps=())
     def type(self, q: str = ""):
@@ -253,7 +255,7 @@ class Facets(Component):
     sort = MorphState("relevance")
 
     def render(self):
-        return f"<form id='facets' data-q='{self.q}'></form>"
+        return f"<form id='facets' data-q='{escape(self.q)}'></form>"
 
     def _qs(self):
         brands = ",".join(self.brands or ())
@@ -294,7 +296,7 @@ class DataTable(Component):
     rows = MorphState(())
 
     def render(self):
-        return f"<table id='table' data-sort='{self.sort_key}:{self.sort_dir}'></table>"
+        return f"<table id='table' data-sort='{escape(self.sort_key)}:{escape(self.sort_dir)}'></table>"
 
     @action(caps=())
     def sort(self, key: str = "created"):
@@ -343,7 +345,7 @@ class Master(Component):
     rows = MorphState(())
 
     def render(self):
-        return f"<div id='master' data-active='{self.active_id}'></div>"
+        return f"<div id='master' data-active='{escape(self.active_id)}'></div>"
 
     @action(caps=())
     def select(self, id: str = ""):
@@ -358,7 +360,7 @@ class Detail(Component):
     loading = MorphState(False)
 
     def render(self):
-        return f"<div id='detail' data-loading='{self.loading}'>{self.title}</div>"
+        return f"<div id='detail' data-loading='{self.loading}'>{escape(self.title)}</div>"
 
     @action(caps=())
     def load(self, id: str = ""):
@@ -540,7 +542,7 @@ class Calendar(Component):
     events = MorphState(())        # {id, date, title}
 
     def render(self):
-        return f"<div id='cal' data-ym='{self.year}-{self.month}' data-sel='{self.selected}'></div>"
+        return f"<div id='cal' data-ym='{self.year}-{self.month}' data-sel='{escape(self.selected)}'></div>"
 
     @action(caps=())
     def shift(self, delta: int = 1):
@@ -576,7 +578,7 @@ class Uploader(Component):
     _job = RefState("")
 
     def render(self):
-        return f"<div id='upload' data-pct='{self.pct}' data-status='{self.status}'></div>"
+        return f"<div id='upload' data-pct='{self.pct}' data-status='{escape(self.status)}'></div>"
 
     @action(caps=())
     def start(self, name: str = "", job: str = ""):
@@ -666,7 +668,7 @@ class MegaMenu(Component):
     section = MorphState("")  # which column
 
     def render(self):
-        return f"<nav id='mega' data-open='{self.open}' data-section='{self.section}'></nav>"
+        return f"<nav id='mega' data-open='{self.open}' data-section='{escape(self.section)}'></nav>"
 
     @action(caps=())
     def enter(self, section: str = ""):
@@ -744,7 +746,7 @@ class Banner(Component):
     def render(self):
         if self.dismissed:
             return "<div id='banner' hidden></div>"
-        return f"<div id='banner'>{self.text}</div>"
+        return f"<div id='banner'>{escape(self.text)}</div>"
 
     @action(caps=())
     def dismiss(self):
@@ -866,7 +868,7 @@ class PageGate(Component):
     phase = MorphState("loading")  # loading|ready|error
 
     def render(self):
-        return f"<div id='gate' data-phase='{self.phase}'></div>"
+        return f"<div id='gate' data-phase='{escape(self.phase)}'></div>"
 
     @action(caps=())
     def ready(self):
@@ -917,7 +919,7 @@ class UndoBar(Component):
     def render(self):
         if not self.open:
             return "<div id='undo' hidden></div>"
-        return f"<div id='undo'>{self.label} <button>Undo</button></div>"
+        return f"<div id='undo'>{escape(self.label)} <button>Undo</button></div>"
 
     @action(caps=())
     def show(self, label: str = "Deleted", payload=None):

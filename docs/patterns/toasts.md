@@ -18,6 +18,8 @@ Use when Channel/Host already renders a toast from `notify` / effects domain.
 ## Queue in UI (when you own the toast region)
 
 ```python
+from html import escape
+
 from ux_behavior import Behavior, Component, MorphState, RefState, action, update
 import time
 
@@ -30,9 +32,9 @@ class Toasts(Component):
         parts = []
         for it in self.items or ():
             parts.append(
-                f"<div class='toast toast-{it["level"]}' data-id='{it["id"]}'>"
-                f"{it['message']}"
-                f"<button data-dismiss='{it['id']}'>x</button></div>"
+                f"<div class='toast toast-{escape(it["level"])}' data-id='{escape(it["id"])}'>"
+                f"{escape(it['message'])}"
+                f"<button data-dismiss='{escape(it['id'])}'>x</button></div>"
             )
         return f"<div id='toasts'>{''.join(parts)}</div>"
 
