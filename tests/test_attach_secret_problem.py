@@ -10,6 +10,8 @@ import importlib.util
 import re
 import subprocess
 import sys
+import time
+import types
 import warnings
 from pathlib import Path
 
@@ -222,10 +224,13 @@ class Shelf(Component):
 
 @needs_channel
 @pytest.mark.xfail(strict=True, reason="bitplorer/ux-channel#252: all visitors share one budget per action")
-def test_two_visitors_do_not_take_each_others_budget(production):
+def test_two_visitors_do_not_take_each_others_budget(production, monkeypatch: pytest.MonkeyPatch):
     fastapi = pytest.importorskip("fastapi")
     from fastapi.testclient import TestClient
 
+    # The budget refills with time, so the limiter's clock stands still.
+    stopped = types.SimpleNamespace(**{**vars(time), "monotonic": lambda: 1000.0})
+    monkeypatch.setattr("ux_channel.security.ratelimit.time", stopped)
     asgi, app = fastapi.FastAPI(), Behavior.boot(strict_attach=True)
     app.add(Shelf)
     channel = app.attach(asgi)
@@ -236,8 +241,8 @@ def test_two_visitors_do_not_take_each_others_budget(production):
         client = TestClient(asgi, client=(address, 1))
         return client.post("/ux-channel/action", json=intent, headers={"X-Channel": "1"}).status_code
 
-    first = [status("192.0.2.1") for _ in range(channel.config.rate_limit_burst * 2)]
-    assert (first[0], first[-1]) == (200, 429)
+    burst = channel.config.rate_limit_burst
+    assert [status("192.0.2.1") for _ in range(burst + 1)] == [200] * burst + [429]
     assert status("192.0.2.2") == 200
 
 

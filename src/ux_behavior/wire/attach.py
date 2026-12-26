@@ -6,8 +6,8 @@ import importlib.util
 import logging
 import os
 import secrets
-import warnings
 import threading
+import warnings
 from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
