@@ -61,6 +61,16 @@ def test_a_field_or_action_defined_twice_is_refused():
             def save(self):
                 return None
 
+    with pytest.raises(TypeError, match="'load' is defined twice, as plain function and as action"):
+
+        class Loads(Component):
+            def load(self):
+                return None
+
+            @action(caps=())
+            def load(self):
+                return None
+
 
 @pytest.mark.parametrize("name", ["id", "render", "bind_behavior"])
 def test_the_names_of_the_base_are_reserved(name):
@@ -151,9 +161,18 @@ def test_overrides_on_purpose_keep_working():
 
         plain = action(caps=())(plain)
 
+    class Again(Child):
+        @action(caps=())
+        def reset(self):
+            return None
+
+        note = MorphState("")
+
     app = Behavior.boot()
+    app.add(Again)
+    assert "again.reset" in app.actions("again")
     child = app.add(Child)
-    assert app.actions() == ["child.hook", "child.plain", "child.save"]
+    assert app.actions("child") == ["child.hook", "child.plain", "child.save"]
     app.dispatch("child.save")
     assert (child.mode, child.limit, child.note) == ("saved!", 5, "fixed")
 

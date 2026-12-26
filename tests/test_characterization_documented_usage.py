@@ -775,11 +775,11 @@ def test_the_examples_escape_the_text_they_paint(component, flag):
 
 def _pages_with_actions():
     root = Path(__file__).parents[1]
-    for path in sorted([*root.glob("*.md"), *root.glob("docs/patterns/*.md"),
-                        *root.glob("docs/tutorial/*.md"), *root.glob("docs/guides/*.md")]):
+    for path in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")]):
         text = path.read_text(encoding="utf-8")
         blocks = [b for b in re.findall(r"```python\n(.*?)```", text, re.S) if "(Component):" in b]
-        if blocks and path.stem != "KILL_UX_APP":  # history, old names
+        # KILL_UX_APP is history with old names, REFERENCE shows a class with "..." in it
+        if blocks and path.stem not in ("KILL_UX_APP", "REFERENCE"):
             yield pytest.param(blocks, id=path.stem)
 
 

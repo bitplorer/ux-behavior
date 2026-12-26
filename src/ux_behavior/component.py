@@ -14,7 +14,7 @@ serialization (``__render__`` / ``__async_render__``).
 
 from __future__ import annotations
 
-from inspect import isfunction
+from inspect import unwrap
 from typing import Any, AsyncIterator, Protocol, runtime_checkable
 
 from ux_behavior.action import ActionMethod
@@ -67,7 +67,7 @@ class _ClassBody(dict):
     def __setitem__(self, name: str, value: Any) -> None:
         old = self.get(name, value)
         # a plain function may become an action: save = action(caps=())(save)
-        wraps = isfunction(old) and _kind(value) == "action"
+        wraps = _kind(value) == "action" and unwrap(value, stop=lambda f: f is old) is old
         if old is not value and (_kind(old) or _kind(value)) and not wraps:
             raise _clash(self.get("__qualname__", "Component"), name, old, value)
         super().__setitem__(name, value)
@@ -117,6 +117,8 @@ class Component(metaclass=_ComponentMeta):
         for klass in cls.__mro__:
             for name, value in vars(klass).items():
                 winner = winners.setdefault(name, value)
+                if value is None:
+                    winners[name] = None  # dropped: definitions further up do not count
                 if winner is None or _kind(winner) == _kind(value):
                     continue
                 if isinstance(winner, property) and isinstance(value, Field):
