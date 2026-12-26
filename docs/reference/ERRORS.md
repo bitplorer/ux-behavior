@@ -12,8 +12,9 @@
 | `ValidationError` | bind failure (internal) | Host usually sees morphs, not this |
 | `PermissionError` | Op not on stamp | `app.use` / `domain` |
 | `TypeError` | bad @action return; async on sync API | Fix return or use async_dispatch |
+| `TypeError` at class definition | a state field or action name is defined twice | Rename one, e.g. `open` and `show` |
 | `KeyError` | unknown component id | `app.add` |
-| `AttributeError` | unknown method | define `@action` |
+| `AttributeError` | unknown method; assignment to an action's name | define `@action`; keep state in a field |
 | `ValueError` | malformed action name | use `component.method` |
 | `RuntimeError` | `follow_up` outside dispatch | call only inside action |
 

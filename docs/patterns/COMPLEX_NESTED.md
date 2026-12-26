@@ -126,7 +126,7 @@ class Grid(Component):
 
     @action(caps=())
     def open_product(self, id: str = ""):
-        self._behavior.dispatch("modal.product.open", id=id)
+        self._behavior.dispatch("modal.product.show", id=id)
         return None
 
 class ProductModal(Component):
@@ -138,7 +138,7 @@ class ProductModal(Component):
         return f"<div id='modal.product' data-open='{self.open}'></div>"
 
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.product_id, self.open = id, True
         self._behavior.dispatch("modal.product.tabs.select", tab="overview")
         self._behavior.dispatch("modal.product.gallery.go", i=0)
@@ -147,7 +147,7 @@ class ProductModal(Component):
     @action(caps=())
     def hide(self):
         self.open, self.product_id = False, ""
-        return [close("modal.product")]
+        return [close()]
 
 class ProductTabs(Component):
     id = "modal.product.tabs"
@@ -229,7 +229,7 @@ class Checkout(Component):
     @action(caps=())
     def finish(self):
         self.status, self.open = "paid", False
-        return [close("modal.checkout"), go("/thanks")]
+        return [close(), go("/thanks")]
 
 def build_commerce() -> Behavior:
     app = Behavior.boot("Commerce")
@@ -333,7 +333,7 @@ class Table(Component):
 
     @action(caps=())
     def open_row(self, id: str = ""):
-        self._behavior.dispatch("drawer.detail.open", id=id)
+        self._behavior.dispatch("drawer.detail.show", id=id)
         return None
 
     @action(caps=())
@@ -349,7 +349,7 @@ class DetailDrawer(Component):
     def render(self):
         return f"<aside id='drawer.detail' data-open='{self.open}'>{escape(self.title)}</aside>"
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.entity_id, self.open, self.title = id, True, ""
         return None  # Host loads title
     @action(caps=())
@@ -460,7 +460,7 @@ class Feed(Component):
 
     @action(caps=())
     def open_thread(self, id: str = ""):
-        self._behavior.dispatch("modal.thread.open", id=id)
+        self._behavior.dispatch("modal.thread.show", id=id)
         return None
 
 class ThreadModal(Component):
@@ -474,7 +474,7 @@ class ThreadModal(Component):
         return f"<div id='modal.thread' data-open='{self.open}'></div>"
 
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.post_id, self.open, self.replies, self.text = id, True, (), ""
         return None  # Host loads replies
 
@@ -487,7 +487,7 @@ class ThreadModal(Component):
     def send(self, text: str = ""):
         body = (text or self.text or "").strip()
         if not body: return []
-        self.replies = tuple(self.replies or ()) + ({{"id": "tmp", "body": body, "pending": True}},)
+        self.replies = tuple(self.replies or ()) + ({"id": "tmp", "body": body, "pending": True},)
         self.text = ""
         return None
 
@@ -500,7 +500,7 @@ class Notifs(Component):
         return f"<div id='notifs' data-unread='{self.unread}'></div>"
     @action(caps=())
     def push(self, id: str = "", text: str = ""):
-        self.items = ({{"id": id, "text": text, "read": False}},) + tuple(self.items or ())
+        self.items = ({"id": id, "text": text, "read": False},) + tuple(self.items or ())
         self.unread = int(self.unread) + 1
         return None
 ```
@@ -546,7 +546,7 @@ class Chat(Component):
         if not body: return []
         self._seq = int(self._seq or 0) + 1
         mid = f"local-{self._seq}"
-        self.messages = tuple(self.messages or ()) + ({{"id": mid, "body": body, "pending": True}},)
+        self.messages = tuple(self.messages or ()) + ({"id": mid, "body": body, "pending": True},)
         self.text = ""
         return None
 ```
@@ -572,7 +572,7 @@ class Board(Component):
         return None
     @action(caps=())
     def open_card(self, id: str = ""):
-        self._behavior.dispatch("modal.card.open", id=id)
+        self._behavior.dispatch("modal.card.show", id=id)
         return None
 
 class CardModal(Component):
@@ -585,7 +585,7 @@ class CardModal(Component):
     def render(self):
         return f"<div id='modal.card' data-open='{self.open}'></div>"
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.card_id, self.open = id, True
         return None  # Host loads fields
     @action(caps=())
@@ -616,7 +616,7 @@ class Cal(Component):
     @action(caps=())
     def select_day(self, date: str = ""):
         self.selected = date
-        self._behavior.dispatch("modal.slots.open", date=date)
+        self._behavior.dispatch("modal.slots.show", date=date)
         return None
 
 class Slots(Component):
@@ -627,7 +627,7 @@ class Slots(Component):
     def render(self):
         return f"<div id='modal.slots' data-open='{self.open}'></div>"
     @action(caps=())
-    def open(self, date: str = ""):
+    def show(self, date: str = ""):
         self.date, self.open = date, True
         return None
     @action(caps=())
@@ -710,7 +710,7 @@ class Consent(Component):
 ```python
 # Open product with reset children
 ops = []
-ops += app.dispatch("modal.product.open", id=pid)
+ops += app.dispatch("modal.product.show", id=pid)
 # child resets already inside open; if split:
 # ops += app.dispatch("modal.product.tabs.select", tab="overview")
 

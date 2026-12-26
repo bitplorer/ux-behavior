@@ -11,7 +11,9 @@ author path.
 from __future__ import annotations
 
 import ast
+import asyncio
 import importlib.util
+import inspect
 import json
 import os
 import re
@@ -484,8 +486,6 @@ def test_tutorial_07_async_action_uses_async_dispatch():
     with pytest.raises(TypeError, match="async_dispatch"):
         app.dispatch("saver.save")
 
-    import asyncio
-
     ops = asyncio.run(app.async_dispatch("saver.save"))
     assert app.get("saver").ok is True
     assert ops[0].pair == ("ui.dom", "morph")
@@ -767,6 +767,41 @@ def test_the_examples_escape_the_text_they_paint(component, flag):
         for name, value in values.items()
         if isinstance(value, (Field, str, list, tuple)) and name != "id" and not name.startswith("__")
     }
-    painted = type(component.__name__, (component,), fields)
-    html = painted.render(object.__new__(painted))
+    painted = object.__new__(component)
+    vars(painted).update(fields)
+    html = painted.render()
     assert HOSTILE not in html
+
+
+def _pages_with_actions():
+    root = Path(__file__).parents[1]
+    for path in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")]):
+        text = path.read_text(encoding="utf-8")
+        blocks = [b for b in re.findall(r"```python\n(.*?)```", text, re.S) if "(Component):" in b]
+        # KILL_UX_APP is history with old names, REFERENCE shows a class with "..." in it
+        if blocks and path.stem not in ("KILL_UX_APP", "REFERENCE"):
+            yield pytest.param(blocks, id=path.stem)
+
+
+@pytest.mark.parametrize("blocks", _pages_with_actions())
+def test_the_actions_of_the_examples_run(blocks):
+    """Twice: a component can break itself in the first run."""
+    app = Behavior.boot("Docs")
+    # HOST_SEARCH and the components "results" and "preview" are the reader's own.
+    ns: dict = {**vars(ux_behavior), "__name__": "example", "HOST_SEARCH": lambda q: [q]}
+    for node in ast.parse("\n".join(blocks)).body:
+        if isinstance(node, (ast.ClassDef, ast.Import, ast.ImportFrom)):
+            exec(compile(ast.Module([node], []), "example", "exec"), ns)
+        if isinstance(node, ast.ClassDef) and issubclass(ns[node.name], Component):
+            if "render" not in vars(ns[node.name]):
+                ns[node.name].render = lambda self: ""
+            app.add(ns[node.name])
+    with app.trust():
+        for name in app.actions() * 2:
+            component, method = name.rsplit(".", 1)
+            params = inspect.signature(getattr(app.get(component), method).__func__).parameters
+            args = {p.name: "a" for p in params.values() if p.default is p.empty and p.name != "self"}
+            try:
+                asyncio.run(app.async_dispatch(name, **args))
+            except KeyError as exc:
+                assert re.search("unknown component id '(results|preview)'", str(exc)), name

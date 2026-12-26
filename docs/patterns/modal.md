@@ -48,7 +48,7 @@ def show_help(self):
 
 @action(caps=())
 def hide_help(self):
-    return [close("modal.help")]
+    return [close()]
 ```
 
 ## Modal + form submit

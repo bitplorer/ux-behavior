@@ -285,7 +285,7 @@ class Catalog(Component):
 
     @action(caps=())
     def open_product(self, id: str = ""):
-        self._behavior.dispatch("modal.product.open", id=id)
+        self._behavior.dispatch("modal.product.show", id=id)
         return None
 
     @action(caps=())
@@ -315,7 +315,7 @@ class ProductModal(Component):
         )
 
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.product_id = id
         self.open = True
         self._behavior.dispatch("modal.product.tabs.select", tab="overview")
@@ -326,7 +326,7 @@ class ProductModal(Component):
     def hide(self):
         self.open = False
         self.product_id = ""
-        return [close("modal.product")]
+        return [close()]
 
 
 class ProductTabs(Component):
@@ -429,7 +429,7 @@ class CheckoutModal(Component):
     @action(caps=())
     def hide(self):
         self.open = False
-        return [close("modal.checkout")]
+        return [close()]
 
     @action(caps=())
     def next_step(self):
@@ -447,7 +447,7 @@ class CheckoutModal(Component):
         self.status = "paid"
         self.step = 3
         self.open = False
-        return [close("modal.checkout"), go("/thanks"), notify("Paid")]
+        return [close(), go("/thanks"), notify("Paid")]
 
 # ── toasts (optional queue) ──
 
@@ -555,7 +555,7 @@ def open_product(self, id: str = ""):
 ```python
 def open_product(app, id):
     return (
-        app.dispatch("modal.product.open", id=id)
+        app.dispatch("modal.product.show", id=id)
         + app.dispatch("modal.product.tabs.select", tab="overview")
         + app.dispatch("modal.product.gallery.go", i=0)
     )

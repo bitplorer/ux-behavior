@@ -124,7 +124,7 @@ class MapView(Component):
     @action(caps=())
     def select_pin(self, id: str = ""):
         self.selected = id
-        self._behavior.dispatch("map.panel.open", id=id)
+        self._behavior.dispatch("map.panel.show", id=id)
         return None
 
     @action(caps=())
@@ -139,7 +139,7 @@ class MapPanel(Component):
     title = MorphState("")
 
     @action(caps=())
-    def open(self, id: str = ""):
+    def show(self, id: str = ""):
         self.place_id, self.open = id, True
         return None
 ```
@@ -328,7 +328,7 @@ class Offline(Component):
 
     @action(caps=())
     def enqueue(self, id: str = "", action: str = "", args: dict | None = None):
-        self.queue = tuple(self.queue or ()) + ({{"id": id, "action": action, "args": args or {}}},)
+        self.queue = tuple(self.queue or ()) + ({"id": id, "action": action, "args": args or {}},)
         return None
 
     @action(caps=())
@@ -481,7 +481,7 @@ class Share(Component):
     url = MorphState("")
 
     @action(caps=())
-    def open(self, url: str = ""):
+    def show(self, url: str = ""):
         self.url, self.open = url, True
         return None
 
@@ -568,7 +568,7 @@ class Files(Component):
 
     @action(caps=())
     def add(self, id: str = "", name: str = ""):
-        self.items = tuple(self.items or ()) + ({{"id": id, "name": name, "pct": 0, "status": "uploading"}},)
+        self.items = tuple(self.items or ()) + ({"id": id, "name": name, "pct": 0, "status": "uploading"},)
         return None
 
     @action(caps=())

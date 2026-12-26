@@ -108,7 +108,7 @@ class Checkout(Component):
     @action(caps=("checkout.complete",))
     def complete(self):
         self.status = "paid"
-        return [close("modal.pay"), go("/thanks"), notify("Paid")]
+        return [close(), go("/thanks"), notify("Paid")]
 
 
 def build_behavior(*, production: bool = False) -> Behavior:

@@ -62,7 +62,7 @@ class Checkout(Component):
     @action(caps=())
     def finish(self):
         self.status = "done"
-        return [close("modal.pay"), go("/thanks"), notify("Paid")]
+        return [close(), go("/thanks"), notify("Paid")]
 
 def build():
     app = Behavior.boot("Shop")

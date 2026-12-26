@@ -258,6 +258,13 @@ class ActionMethod:
             return self
         return BoundAction(self, obj)
 
+    def __set__(self, obj: Any, value: Any) -> None:
+        # The instance is shared: the action would be gone for every visitor.
+        raise AttributeError(
+            f"{type(obj).__name__}.{self.__name__} is an action and cannot be "
+            "assigned; keep state in a field with another name"
+        )
+
     def __call__(self, instance: Any, /, *args: Any, **kwargs: Any) -> Any:
         if self._is_async:
 

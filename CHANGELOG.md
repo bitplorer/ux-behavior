@@ -2,8 +2,23 @@
 
 ## Unreleased
 
+### Changed
+
+- **Breaking:** a `Component` whose state field and action share a name is
+  refused with a `TypeError` when the class is defined, also when one of them
+  comes from a base or mixin. Before, one silently replaced the other. The same
+  goes for a field or action defined twice in one class, one that a subclass
+  replaces by a plain value or method, and one named `id`, `render` or
+  `bind_behavior`. A subclass can still replace an action by an action, a field
+  by a field or a property, and drop either with `name = None`.
+- **Breaking:** `self.save = ...` where `save` is an action raises
+  `AttributeError`. Before, the action was gone for every visitor.
+
 ### Fixed
 
+- Docs: eight modal and drawer examples named a field and an action `open`;
+  the action is now `show`. The examples that called `close("modal...")` or built
+  a list entry with `{{...}}` raised a `TypeError` when the action ran.
 - A `MorphState` value set on an instance before `app.add(...)` is its start
   value on every backend. With Channel's session plane it was ignored and the
   class default showed; `RefState` and the memory plane already used it. The
