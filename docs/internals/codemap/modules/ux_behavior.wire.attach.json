@@ -43,7 +43,8 @@
      "os",
      "secrets",
      "threading",
-     "typing"
+     "typing",
+     "warnings"
     ]
    },
    "type_checking": {}

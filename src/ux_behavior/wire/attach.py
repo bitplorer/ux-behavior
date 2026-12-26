@@ -6,6 +6,7 @@ import importlib.util
 import logging
 import os
 import secrets
+import warnings
 import threading
 from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
@@ -121,11 +122,14 @@ def _channel_config(secret: str, env: Mapping[str, str], path: str = "/ux-channe
     """The ChannelConfig attach() boots with. Its validators are ux-channel's."""
     from ux_channel import ChannelConfig
 
-    if redis_url := env.get("REDIS_URL"):
-        return ChannelConfig.production(secret, path=path).with_redis(redis_url)
-    if debug_requests_dev(env):
-        return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
-    return ChannelConfig.production(secret, path=path, allow_memory_stores=True)
+    # Channel.boot validates the config again: its warnings come from there, once.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if redis_url := env.get("REDIS_URL"):
+            return ChannelConfig.production(secret, path=path).with_redis(redis_url)
+        if debug_requests_dev(env):
+            return ChannelConfig.development(secret=secret, path=path, allow_memory_stores=True)
+        return ChannelConfig.production(secret, path=path, allow_memory_stores=True)
 
 
 def _attach_secret(

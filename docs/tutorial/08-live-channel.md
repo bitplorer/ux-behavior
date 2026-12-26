@@ -42,7 +42,7 @@ def create_app(asgi):
 Environment:
 
 ```bash
-export UX_CHANNEL_SECRET="at-least-32-chars-of-secret!!!!"
+export UX_CHANNEL_SECRET=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')
 # optional
 export REDIS_URL="redis://localhost:6379/0"
 ```

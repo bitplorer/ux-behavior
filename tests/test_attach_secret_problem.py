@@ -7,11 +7,16 @@ The length rules belong to ux-channel; these tests never restate them.
 from __future__ import annotations
 
 import importlib.util
+import re
+import subprocess
+import sys
+import warnings
+from pathlib import Path
 
 import pytest
 
 import ux_behavior.wire as wire
-from ux_behavior import Behavior
+from ux_behavior import Behavior, Component, action
 from ux_behavior.wire import attach_secret_problem
 
 HAS_CHANNEL = importlib.util.find_spec("ux_channel") is not None
@@ -174,6 +179,66 @@ def test_debug_decides_which_settings_channel_boots_with(
     config = Behavior.boot(strict_attach=True).attach(fastapi.FastAPI()).config
     assert config.environment == environment
     assert config.expose_internal_errors is config.trace_http is (environment == "development")
+
+
+@pytest.fixture
+def production(monkeypatch: pytest.MonkeyPatch):
+    for name in SECRET_VARS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", STRONG)
+
+
+@needs_channel
+def test_the_memory_store_warning_appears_once(production):
+    fastapi = pytest.importorskip("fastapi")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        Behavior.boot(strict_attach=True).attach(fastapi.FastAPI())
+    assert len([w for w in caught if "allow_memory_stores" in str(w.message)]) == 1
+
+
+@needs_channel
+def test_every_secret_in_the_docs_is_accepted():
+    root = Path(__file__).parents[1]
+    found = []
+    for page in [root / "README.md", *root.glob("docs/**/*.md")]:
+        text = page.read_text(encoding="utf-8")
+        for name, value in re.findall(r"export (UX_\w+_SECRET)=(\$\(.+\)|\S+)", text):
+            if code := re.fullmatch(r"\$\(python3? -c '(.+)'\)", value):
+                value = subprocess.check_output([sys.executable, "-c", code[1]], text=True)
+            found.append((page.name, attach_secret_problem({name: value.strip().strip("\"'")})))
+    assert found and [problem for _, problem in found if problem] == []
+
+
+class Shelf(Component):
+    id = "shelf"
+
+    def render(self):
+        return "<div id='shelf'></div>"
+
+    @action(caps=())
+    def add(self): ...
+
+
+@needs_channel
+@pytest.mark.xfail(strict=True, reason="bitplorer/ux-channel#252: all visitors share one budget per action")
+def test_two_visitors_do_not_take_each_others_budget(production):
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    asgi, app = fastapi.FastAPI(), Behavior.boot(strict_attach=True)
+    app.add(Shelf)
+    channel = app.attach(asgi)
+    args = {"ux_action": "shelf.add"}
+    intent = {"v": "1", "action": "ux_behavior.dispatch", "args": args, "cap": channel.mint("ux_behavior.dispatch", args)}
+
+    def status(address: str) -> int:
+        client = TestClient(asgi, client=(address, 1))
+        return client.post("/ux-channel/action", json=intent, headers={"X-Channel": "1"}).status_code
+
+    first = [status("192.0.2.1") for _ in range(channel.config.rate_limit_burst * 2)]
+    assert (first[0], first[-1]) == (200, 429)
+    assert status("192.0.2.2") == 200
 
 
 @pytest.mark.parametrize(
