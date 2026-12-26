@@ -223,7 +223,6 @@ class Shelf(Component):
 
 
 @needs_channel
-@pytest.mark.xfail(strict=True, reason="bitplorer/ux-channel#252: all visitors share one budget per action")
 def test_two_visitors_do_not_take_each_others_budget(production, monkeypatch: pytest.MonkeyPatch):
     fastapi = pytest.importorskip("fastapi")
     from fastapi.testclient import TestClient
