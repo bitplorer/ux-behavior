@@ -18,6 +18,9 @@
   to other targets) a `DISPATCH_OPS_DROPPED` warning names them in
   diagnostics and the log. Return those Ops from a Host `@ch.on` handler
   (docs/reference/WIRE.md).
+- **Security:** a Cap for the stock wire handler must name its action, as
+  `app.control(...)` does. One minted by hand without the name is refused as
+  `bad_request`; before, the request chose the action (#31).
 - `attach(path=...)` mounts the Channel at that path. It was ignored: the
   routes stayed at `/ux-channel`.
 - Once attached, a RefState read with no visitor (page GET `render()`,
