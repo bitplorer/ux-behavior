@@ -23,10 +23,10 @@ UX_ACTION_KEY = "ux_action"
 _PUBLIC_DEV_SECRET = "dev-secret-key-32chars-minimum!!!!"
 # This package has no other dev switch. Same truthy allowlist as ux-dom #35.
 DEBUG_TRUTHY = frozenset({"1", "true", "yes", "on"})
-# attach() decides these from the environment: a setting must not weaken them.
-_OWN_SETTINGS = frozenset(
-    {"allow_memory_stores", "environment", "previous_secrets", "redis_url", "webrtc_use_redis"}
-)
+# ChannelConfig fields that attach() decides: from the environment, or its own secret= and path=.
+OWN_SETTINGS = frozenset({
+    "allow_memory_stores", "environment", "path", "previous_secrets", "redis_url", "secret", "webrtc_use_redis",
+})
 _process_dev_secret: str | None = None
 _process_dev_secret_lock = threading.Lock()
 log = logging.getLogger("ux_behavior")
@@ -238,7 +238,7 @@ def attach(
     ``settings`` are fields of ux-channel's ``ChannelConfig``. A name or value
     it refuses raises, also without ``strict_attach``.
     """
-    if own := sorted(_OWN_SETTINGS & settings.keys()):
+    if own := sorted(OWN_SETTINGS & settings.keys()):
         raise TypeError(f"attach() sets {', '.join(own)} itself, from the environment")
     diag = getattr(behavior, "diagnostics", None)
 

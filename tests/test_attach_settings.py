@@ -113,6 +113,6 @@ def test_a_second_attach_cannot_change_a_setting(env):
 
 
 def test_the_settings_attach_keeps_are_names_of_channel_config():
-    from ux_behavior.wire.attach import _OWN_SETTINGS
+    from ux_behavior.wire import OWN_SETTINGS
 
-    assert _OWN_SETTINGS <= {f.name for f in fields(ux_channel.ChannelConfig)}
+    assert OWN_SETTINGS <= {f.name for f in fields(ux_channel.ChannelConfig)}

@@ -68,6 +68,7 @@
   "public": [
    "DEBUG_TRUTHY",
    "DEFAULT_REGION_UID",
+   "OWN_SETTINGS",
    "UX_ACTION_KEY",
    "attach",
    "attach_info",

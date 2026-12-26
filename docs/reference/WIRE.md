@@ -19,7 +19,7 @@ app.attach(asgi, rate_limit_per_minute=600, rate_limit_burst=120, max_cap_age=18
 
 A name or a value that `ChannelConfig` refuses raises, also without `strict_attach`. So do the names
 `attach()` decides itself from the environment: `environment`, `redis_url`, `allow_memory_stores`,
-`webrtc_use_redis` and `previous_secrets`. A second `attach()` with another value raises too. A setting
+`webrtc_use_redis` and `previous_secrets` (`ux_behavior.wire.OWN_SETTINGS`, with `secret` and `path`). A second `attach()` with another value raises too. A setting
 can also switch a protection off, such as `rate_limit_per_minute=0`; that is your app's decision.
 
 ## 2. attach sequence
