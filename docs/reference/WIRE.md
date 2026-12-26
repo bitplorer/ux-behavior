@@ -17,10 +17,15 @@ app.attach(asgi, *, secret=None, path="/ux-channel", region=None, uid=None, chan
 app.attach(asgi, rate_limit_per_minute=600, rate_limit_burst=120, max_cap_age=1800)
 ```
 
-A name or a value that `ChannelConfig` refuses raises, also without `strict_attach`. So do the names
-`attach()` decides itself from the environment: `environment`, `redis_url`, `allow_memory_stores`,
-`webrtc_use_redis` and `previous_secrets` (`ux_behavior.wire.OWN_SETTINGS`, with `secret` and `path`). A second `attach()` with another value raises too. A setting
-can also switch a protection off, such as `rate_limit_per_minute=0`; that is your app's decision.
+A name or a value that ux-channel refuses raises, also without `strict_attach`. So do the names in
+`ux_behavior.wire.OWN_SETTINGS`: the environment and the stores (`environment`, `redis_url`,
+`allow_memory_stores`, `webrtc_use_redis`) and older secrets (`previous_secrets`). A second `attach()` with another value raises too.
+
+A setting can also switch a protection off. That is your app's decision:
+
+- `rate_limit_per_minute=0`: no call limit per visitor.
+- `require_cap=False`: **anyone can run every action**, also one marked `caps=("admin",)`. The Cap is the
+  only check of who may call an action, and a request without one is accepted then.
 
 ## 2. attach sequence
 
@@ -52,7 +57,7 @@ can also switch a protection off, such as `rate_limit_per_minute=0`; that is you
    `Mapping[str, str]` and defaults to `os.environ`. attach() calls the same
    check, so the two cannot disagree. Without ux-channel it returns a
    message, because the secret cannot be checked.
-5. Channel.boot → on failure: error; raise if strict_attach. The settings are
+5. Channel.boot → on failure: error; raise if strict_attach or with settings. The settings are
    ChannelConfig.production outside dev and with REDIS_URL, else
    ChannelConfig.development. Production needs a secret of 32 characters.
    Without REDIS_URL the stores are in this process: run one worker.

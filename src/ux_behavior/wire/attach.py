@@ -23,7 +23,7 @@ UX_ACTION_KEY = "ux_action"
 _PUBLIC_DEV_SECRET = "dev-secret-key-32chars-minimum!!!!"
 # This package has no other dev switch. Same truthy allowlist as ux-dom #35.
 DEBUG_TRUTHY = frozenset({"1", "true", "yes", "on"})
-# ChannelConfig fields that attach() decides: from the environment, or its own secret= and path=.
+# ChannelConfig fields that are no setting of the app: attach() decides secrets, stores and path.
 OWN_SETTINGS = frozenset({
     "allow_memory_stores", "environment", "path", "previous_secrets", "redis_url", "secret", "webrtc_use_redis",
 })
@@ -239,19 +239,19 @@ def attach(
     it refuses raises, also without ``strict_attach``.
     """
     if own := sorted(OWN_SETTINGS & settings.keys()):
-        raise TypeError(f"attach() sets {', '.join(own)} itself, from the environment")
+        raise TypeError(f"attach() does not take {', '.join(own)} as a setting")
     diag = getattr(behavior, "diagnostics", None)
+    existing = getattr(behavior, "_wire", None)
+    if existing is not None and settings:
+        if changed := sorted(k for k, v in settings.items() if getattr(existing.config, k, None) != v):
+            raise ValueError(f"already attached with other settings: {', '.join(changed)}")
 
     if region is not None:
         behavior._region_render = region
     if uid:
         behavior._region_uid = uid
 
-    existing = getattr(behavior, "_wire", None)
     if existing is not None:
-        config = existing.config if settings else None
-        if changed := sorted(k for k, v in settings.items() if getattr(config, k, None) != v):
-            raise ValueError(f"already attached with other settings: {', '.join(changed)}")
         if diag is not None:
             diag.info("ATTACH_IDEMPOTENT", "attach() called again; returning existing wire")
         return existing
@@ -293,7 +293,7 @@ def attach(
                 f"Channel.boot failed: {exc}",
                 error=type(exc).__name__,
             )
-        if getattr(behavior, "strict_attach", False):
+        if settings or getattr(behavior, "strict_attach", False):
             raise
         return None
 

@@ -85,12 +85,15 @@ def test_settings_apply_with_redis_too():
         ({"environment": "development"}, TypeError),
         ({"previous_secrets": ("old",)}, TypeError),
         ({"session_ttl_s": -1}, ValueError),
+        # ChannelConfig takes it; Channel.boot does not.
+        ({"rate_limit_per_minute": "600"}, TypeError),
     ],
     ids=lambda value: next(iter(value)) if isinstance(value, dict) else "",
 )
-def test_a_wrong_setting_raises_and_is_named(env, setting, error):
+def test_a_wrong_setting_raises(env, setting, error):
     app = Behavior.boot()
-    with pytest.raises(error, match=next(iter(setting))):
+    name = next(iter(setting))
+    with pytest.raises(error, match=None if name == "rate_limit_per_minute" else name):
         app.attach(fastapi.FastAPI(), **setting)
     assert app.attach(fastapi.FastAPI()) is not None  # nothing was half attached
 
@@ -109,7 +112,8 @@ def test_a_second_attach_cannot_change_a_setting(env):
     channel = app.attach(asgi, max_cap_age=1800)
     assert app.attach(asgi) is app.attach(asgi, max_cap_age=1800) is channel
     with pytest.raises(ValueError, match="max_cap_age"):
-        app.attach(asgi, max_cap_age=60)
+        app.attach(asgi, max_cap_age=60, region=str)
+    assert app._region_render is None  # a refused call changes nothing
 
 
 def test_the_settings_attach_keeps_are_names_of_channel_config():
