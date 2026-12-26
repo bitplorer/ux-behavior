@@ -157,3 +157,4 @@ Behavior.boot(
 - Authorize **domain** operations (inventory, charges) in Host services — Caps on UI actions are not a substitute for server-side business authorization.
 - Configure Channel client **allowlists** for preference keys.
 - Never log Cap tokens.
+- Know the call limit of the production settings: 300 a minute (burst 60) for each visitor, then ux-channel answers `rate_limited`. All actions of the app count together, because ux-behavior registers one Channel action. A visitor who is not signed in counts by address, so behind a reverse proxy the server must see the visitor's address (uvicorn: `--proxy-headers` and `--forwarded-allow-ips`), or all of them share one limit.
