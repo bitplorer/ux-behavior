@@ -30,6 +30,7 @@
    "docs/tutorial/09-full-shop.md",
    "examples/harbor_cart_pilot.py",
    "tests/resilience/test_ownership_isolation.py",
+   "tests/test_action_once.py",
    "tests/test_action_ui.py",
    "tests/test_async_validate.py",
    "tests/test_attach.py",
