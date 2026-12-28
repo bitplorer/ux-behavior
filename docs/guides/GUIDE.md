@@ -108,6 +108,7 @@ RefState changes never trigger auto-morph.
 
 - `@action(caps=())` — public; runs offline.
 - `@action(caps=("orders.write",))` — protected offline unless `app.trust()` or the wire has accepted a Cap. Attaching Channel does not skip the check by itself.
+- `@action(once=True)` — must not run twice from one page, such as placing an order. Each Cap minted for it works one time; the next page paint has a new one. Needs Channel.
 - Cap **crypto** is only in **ux-channel**. Behavior only enforces **policy**.
 - Live: Channel authenticates the request; wire calls dispatch with trust.
 
