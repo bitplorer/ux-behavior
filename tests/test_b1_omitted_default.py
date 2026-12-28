@@ -6,7 +6,9 @@ caller actually passed is checked.
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+import pytest
+
+from ux_behavior import Behavior, Component, ValidationError, action
 
 
 class Box:
@@ -34,7 +36,8 @@ def test_explicit_none_for_box_default_is_rejected():
     """
     app = Behavior.boot()
     app.add(Demo)
-    app.dispatch("demo.go", b=None)
+    with pytest.raises(ValidationError):
+        app.dispatch("demo.go", b=None)
     assert app.get("demo").seen == "unset"
 
     omitted = Behavior.boot()
@@ -51,7 +54,8 @@ def test_omitted_default_is_not_type_checked():
 
     refused = Behavior.boot()
     refused.add(Demo)
-    refused.dispatch("demo.go", b=None)
+    with pytest.raises(ValidationError):
+        refused.dispatch("demo.go", b=None)
     assert refused.get("demo").seen == "unset"
 
     accepted = Behavior.boot()

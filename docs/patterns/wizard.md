@@ -1,7 +1,7 @@
 # Wizard / stepper
 
 ```python
-from ux_behavior import Component, MorphState, action, notify
+from ux_behavior import Component, MorphState, ValidationError, action, notify
 
 class Onboarding(Component):
     id = "onboarding"
@@ -20,7 +20,7 @@ class Onboarding(Component):
         if s >= self.max_step:
             return [notify("Done")]
         if s == 1 and not str(self.email).strip():
-            return [update("onboarding.email-error", "Email required")]
+            raise ValidationError("Email required", fields={"email": "Email required"})
         self.step = s + 1
         return None
 

@@ -110,7 +110,7 @@
     "signature": "() -> str"
    },
    "_raise_client_safe": {
-    "doc": "A refused action reaches the client as a 401 with no field names.",
+    "doc": "A refused action reaches the client as a 401 with no field names; refused values",
     "kind": "function",
     "public": false,
     "signature": "(exc: Exception) -> None"

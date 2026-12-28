@@ -5,7 +5,9 @@ The action does not run. ``is_admin`` and ``role`` never become attributes.
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+import pytest
+
+from ux_behavior import Behavior, Component, ValidationError, action
 
 
 class Login(Component):
@@ -29,26 +31,24 @@ def _app() -> Behavior:
 
 def test_unnamed_key_without_kwargs_is_a_validation_error():
     app = _app()
-    ops = app.dispatch(
-        "login.submit",
-        email="ada@atelier.test",
-        password="password12",
-        is_admin=True,
-        role="admin",
-    )
+    with pytest.raises(ValidationError, match="unexpected keyword"):
+        app.dispatch(
+            "login.submit",
+            email="ada@atelier.test",
+            password="password12",
+            is_admin=True,
+            role="admin",
+        )
     assert app.get("login").seen is None
-    assert ops and ops[0].payload["target"] == "login.submit-error"
-    assert "unexpected keyword" in ops[0].payload["patch"]
     assert "VALIDATION_FAILED" in app.diagnostics.summary()["codes"]
 
 
 async def test_async_unnamed_key_without_kwargs_is_a_validation_error():
     app = _app()
-    ops = await app.async_dispatch(
-        "login.submit",
-        email="ada@atelier.test",
-        is_admin=True,
-    )
+    with pytest.raises(ValidationError, match="unexpected keyword.*is_admin"):
+        await app.async_dispatch(
+            "login.submit",
+            email="ada@atelier.test",
+            is_admin=True,
+        )
     assert app.get("login").seen is None
-    assert ops and "unexpected keyword" in ops[0].payload["patch"]
-    assert "is_admin" in ops[0].payload["patch"]

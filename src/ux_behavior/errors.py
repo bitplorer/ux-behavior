@@ -23,18 +23,13 @@ class ContinuationError(BehaviorError):
 
 
 class ValidationError(BehaviorError):
-    """Action arguments failed binding or type checks."""
+    """The posted values are refused. An ``@action`` raises it before it changes state.
 
-    def __init__(
-        self,
-        message: str,
-        *,
-        fields: dict[str, str] | None = None,
-        hint: str = "",
-    ) -> None:
-        super().__init__(
-            message,
-            hint=hint
-            or "Fix args or use the returned {action}.{field}-error morph targets",
-        )
+    The visitor reads ``message`` and ``fields`` (field name → text), so neither
+    says more than the visitor may know. The wire answers with a failed Result.
+    """
+
+    def __init__(self, message: str, *, fields: dict[str, str] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
         self.fields: dict[str, str] = dict(fields or {})

@@ -9,7 +9,7 @@
 |------|---------------|----------|
 | `AuthorityError` | Cap, preview, client risk, missing plane | Read `.hint`; attach/trust/exit preview/move field |
 | `ContinuationError` | `emit` without `follow_up` | Arm continuation in a prior action |
-| `ValidationError` | bind failure (internal) | Host usually sees morphs, not this |
+| `ValidationError` | arguments do not bind, or the action refuses the values | Show `.message` and `.fields`; the wire does |
 | `PermissionError` | Op not on stamp | `app.use` / `domain` |
 | `TypeError` | bad @action return; async on sync API | Fix return or use async_dispatch |
 | `TypeError` at class definition | a state field or action name is defined twice | Rename one, e.g. `open` and `show` |

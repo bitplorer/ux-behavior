@@ -47,4 +47,5 @@ Money-shaped client paths (``price``, ``amount``, ``qty``, …) refuse by defaul
 
 ## Validation
 
-Bad args → morph ``{action}.{field}-error`` (no exception to Host).
+Bad args → ``ValidationError``, with ``message`` and ``fields``. An action raises the same error for values it refuses.
+After attach the visitor gets a failed Result with that message and those fields.

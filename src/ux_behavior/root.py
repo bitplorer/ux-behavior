@@ -413,18 +413,18 @@ class Behavior:
                 ),
             )
 
-    def _validation_ops(self, action: str, err: ValidationError) -> list[Op]:
-        self.diagnostics.warn(
-            "VALIDATION_FAILED",
-            str(err),
-            action=action,
-            fields=dict(err.fields),
-        )
-        ops: list[Op] = []
-        for field, msg in err.fields.items():
-            target = f"{action}.{field}-error" if field != "_" else f"{action}-error"
-            ops.append(update(target, str(msg)))
-        return ops
+    @contextmanager
+    def _noting_refusal(self, action: str) -> Iterator[None]:
+        try:
+            yield
+        except ValidationError as err:
+            self.diagnostics.warn(
+                "VALIDATION_FAILED",
+                err.message,
+                action=action,
+                fields=dict(err.fields),
+            )
+            raise
 
     def _finish(
         self,
@@ -504,37 +504,31 @@ class Behavior:
                 f"{action!r} is async; use await app.async_dispatch(...)"
             )
         self._require_caps(fn, action, trusted=trusted)
-        try:
+        with self._noting_refusal(action):
             clean = bind_action_args(fn, kwargs)
-        except ValidationError as err:
-            return self._validation_ops(action, err)
-
-        token = _begin_follow_ups()
-        before = _public_state(inst)
-        try:
-            result = fn(**clean)
-        finally:
-            pending = _end_follow_ups(token)
+            token = _begin_follow_ups()
+            before = _public_state(inst)
+            try:
+                result = fn(**clean)
+            finally:
+                pending = _end_follow_ups(token)
         return self._finish(action, component_id, inst, before, result, pending, trusted=trusted)
 
     async def async_dispatch(self, action: str, /, **kwargs: Any) -> list[Op]:
         trusted = self._take_trust(kwargs)
         component_id, inst, fn = self._resolve(action)
         self._require_caps(fn, action, trusted=trusted)
-        try:
+        with self._noting_refusal(action):
             clean = bind_action_args(fn, kwargs)
-        except ValidationError as err:
-            return self._validation_ops(action, err)
-
-        token = _begin_follow_ups()
-        before = _public_state(inst)
-        try:
-            if getattr(fn, "_ux_behavior_async", False):
-                result = await fn(**clean)
-            else:
-                result = fn(**clean)
-        finally:
-            pending = _end_follow_ups(token)
+            token = _begin_follow_ups()
+            before = _public_state(inst)
+            try:
+                if getattr(fn, "_ux_behavior_async", False):
+                    result = await fn(**clean)
+                else:
+                    result = fn(**clean)
+            finally:
+                pending = _end_follow_ups(token)
         return self._finish(action, component_id, inst, before, result, pending, trusted=trusted)
 
     def _verified_payload(self, payload: dict[str, Any] | None) -> dict[str, Any]:

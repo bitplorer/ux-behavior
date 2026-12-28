@@ -109,12 +109,11 @@ docs = ["docs/reference/SECURITY.md", "docs/tutorial/05-caps-and-trust.md"]
 
 [[feature]]
 id = "payload-validation"
-purpose = "Bind posted payloads to the @action signature and type hints; failures become field-error morph Ops, not crashes."
+purpose = "Bind posted payloads to the @action signature and type hints; failures raise ValidationError, which the wire sends as a failed Result."
 modules = ["ux_behavior.validate", "ux_behavior.errors"]
 symbols = [
   "ux_behavior.validate:bind_action_args",
   "ux_behavior.errors:ValidationError",
-  "ux_behavior.root:Behavior._validation_ops",
 ]
 tests = [
   "tests/test_bind_action_args.py",

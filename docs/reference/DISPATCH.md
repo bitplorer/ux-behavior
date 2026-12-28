@@ -26,7 +26,7 @@ Reserved kwargs: `_trusted`. Only the module-private sentinel grants trust. The 
 6. bind_action_args (product signature of the @action function, not
       BoundAction.__call__(*args); Channel ``args=dict`` unpacks unless the
       action declares ``args``; VAR_POSITIONAL/VAR_KEYWORD are not kwargs)
-      on ValidationError → return error morph Ops (no raise)
+      raises ValidationError
 7. Open follow_up contextvar bucket
 8. Snapshot public state (exclude Ref names)
 9. Call action (await if async)
@@ -52,7 +52,7 @@ Uses `inspect.signature` and resolves each parameter annotation on its own (incl
 - Complex generics: treated as pass-through (not a full type checker). `list[int]` does not check its elements.
 - An annotation that cannot be resolved is skipped for that parameter only. It does not turn off checks on the other parameters.
 
-Error morph target: `{action}.{field}-error` or `{action}-error` for `_`.
+An unknown argument is a `ValidationError` with a message and no field.
 
 ## 4. Continuations
 

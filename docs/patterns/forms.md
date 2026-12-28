@@ -5,7 +5,7 @@
 ```python
 from html import escape
 
-from ux_behavior import Component, MorphState, action, submit_outcome, update
+from ux_behavior import Component, MorphState, ValidationError, action, submit_outcome
 
 class ProfileForm(Component):
     id = "profile.form"
@@ -21,13 +21,13 @@ class ProfileForm(Component):
 
     @action(caps=())
     def save(self, name: str = "", email: str = ""):
-        ops = []
+        errors = {}
         if not name.strip():
-            ops.append(update("profile.form.name-error", "Required"))
+            errors["name"] = "Required"
         if "@" not in email:
-            ops.append(update("profile.form.email-error", "Invalid email"))
-        if ops:
-            return ops
+            errors["email"] = "Invalid email"
+        if errors:
+            raise ValidationError("Check the fields", fields=errors)
         self.name = name.strip()
         self.email = email.strip()
         return submit_outcome(

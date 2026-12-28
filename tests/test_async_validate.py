@@ -9,6 +9,7 @@ from ux_behavior import (
     Behavior,
     Component,
     MorphState,
+    ValidationError,
     action,
     follow_up,
     notify,
@@ -67,13 +68,12 @@ def test_sync_rejects_async_action():
         app.dispatch("box.aset", n=1)
 
 
-def test_validation_morph():
+def test_mistyped_argument_is_refused():
     app = Behavior.boot()
     app.add(Box)
-    ops = app.dispatch("box.set_n", n="bad")  # type: ignore[arg-type]
-    assert ops
-    assert ops[0].pair == ("ui.dom", "morph")
-    assert "error" in ops[0].payload["target"]
+    with pytest.raises(ValidationError) as refused:
+        app.dispatch("box.set_n", n="bad")  # type: ignore[arg-type]
+    assert list(refused.value.fields) == ["n"]
 
 
 def test_preview_blocks_session():

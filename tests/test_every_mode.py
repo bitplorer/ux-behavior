@@ -9,6 +9,7 @@ from ux_behavior import (
     Behavior,
     Component,
     MorphState,
+    ValidationError,
     action,
     follow_up,
     notify,
@@ -112,10 +113,10 @@ def test_sync_entry_rejects_async_action():
         app.submit("demo.public_async_inc", {})
 
 
-def test_sync_validation_morph():
+def test_sync_validation_error():
     app = _app()
-    ops = app.dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
-    assert ops and "error" in ops[0].payload["target"]
+    with pytest.raises(ValidationError, match="invalid action arguments"):
+        app.dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
 
 
 # ── Async entry + sync action ──
@@ -195,10 +196,10 @@ async def test_async_emit_async_protected_continuation():
 
 
 @pytest.mark.asyncio
-async def test_async_validation_morph():
+async def test_async_validation_error():
     app = _app()
-    ops = await app.async_dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
-    assert ops and "error" in ops[0].payload["target"]
+    with pytest.raises(ValidationError, match="invalid action arguments"):
+        await app.async_dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
 
 
 # ── Misc ──

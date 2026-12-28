@@ -63,7 +63,7 @@ HINTS: dict[str, str] = {
         "The wire grants trust only after Channel accepts the Cap."
     ),
     "VALIDATION_FAILED": (
-        "Fix the posted args or show the returned {action}.{field}-error morphs."
+        "The action refused the posted values. The context has the fields."
     ),
     "STAMP_REJECT": (
         "app.use('effects'|'search'|...) or app.domain(...) to agree the pair, "

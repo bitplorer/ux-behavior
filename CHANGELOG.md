@@ -12,6 +12,12 @@
 
 ### Changed
 
+- **Breaking:** `dispatch()` raises `ValidationError` for arguments that do not
+  bind. Before, it returned morphs to `{action}.{field}-error`, an id that no page
+  had. An action raises the same error for values it refuses:
+  `raise ValidationError("Check the fields", fields={"email": "Invalid"})`. After
+  `attach()` the visitor gets a failed Result with that message and those fields.
+  The error has `.message` and no longer takes `hint=`.
 - **Breaking:** a `Component` whose state field and action share a name is
   refused with a `TypeError` when the class is defined, also when one of them
   comes from a base or mixin. Before, one silently replaced the other. The same

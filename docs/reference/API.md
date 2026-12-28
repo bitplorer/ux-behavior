@@ -92,7 +92,7 @@ follow_up(event: str, action: str, *, args_from: dict[str,str] | None = None, **
 
 ## Errors
 
-`BehaviorError(message, *, hint="")`, `AuthorityError`, `ContinuationError`, `ValidationError` (`.fields`).
+`BehaviorError(message, *, hint="")`, `AuthorityError`, `ContinuationError`, `ValidationError(message, *, fields=None)` (`.message`, `.fields`).
 
 ## StateAPI
 

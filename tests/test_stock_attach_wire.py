@@ -89,12 +89,6 @@ def test_sync_wire_warns_on_dropped_op(monkeypatch: pytest.MonkeyPatch):
     assert [e.context["ops"] for e in _dropped(app)] == [["log.append"]]
 
 
-async def test_validation_error_morph_is_reported(monkeypatch: pytest.MonkeyPatch):
-    app, _ = _attach(monkeypatch)
-    await app._dispatch(None, ux_action="shelf.add", bogus="1")  # unknown posted key
-    (warning,) = _dropped(app)
-    assert warning.context["ops"] == ["ui.dom.morph shelf.add-error"]
-
 
 async def test_strict_attach_still_repaints_and_warns(monkeypatch: pytest.MonkeyPatch):
     """strict_attach is about Channel boot; a dropped Op never fails a ran action."""

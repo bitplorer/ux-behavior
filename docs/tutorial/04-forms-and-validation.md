@@ -5,7 +5,7 @@
 ```python
 from html import escape
 
-from ux_behavior import Behavior, Component, MorphState, action
+from ux_behavior import Behavior, Component, MorphState, ValidationError, action
 
 class Profile(Component):
     id = "profile"
@@ -25,10 +25,11 @@ app.add(Profile)
 # OK
 app.dispatch("profile.save", name="Ada")
 
-# Bad type → morph error target, no exception to Host
-ops = app.dispatch("profile.save", name=123)  # type: ignore
-assert ops[0].pair == ("ui.dom", "morph")
-assert ops[0].payload["target"] == "profile.save.name-error"
+# Bad type → ValidationError, the action does not run
+try:
+    app.dispatch("profile.save", name=123)  # type: ignore
+except ValidationError as exc:
+    assert exc.fields == {"name": "expected str, got int"}
 ```
 
 ## Field-level type=

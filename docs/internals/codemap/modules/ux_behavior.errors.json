@@ -2,8 +2,15 @@
  "ux_behavior.errors": {
   "consumers": [
    "docs/examples/EVERY_MODE.md",
+   "docs/guides/PRODUCTION_APP.md",
    "docs/guides/SNIPPETS.md",
+   "docs/patterns/forms.md",
+   "docs/patterns/modal.md",
+   "docs/patterns/wizard.md",
+   "docs/tutorial/04-forms-and-validation.md",
    "tests/test_async_validate.py",
+   "tests/test_b1_annotation_scope.py",
+   "tests/test_b1_omitted_default.py",
    "tests/test_b3_trusted_payload.py",
    "tests/test_channel_cap_bypass.py",
    "tests/test_channel_planes.py",
@@ -18,6 +25,7 @@
    "tests/test_planes.py",
    "tests/test_refstate_wire.py",
    "tests/test_trust_scope.py",
+   "tests/test_unnamed_key_validation.py",
    "tests/test_verified_concurrency.py"
   ],
   "doc": "Author-facing errors — message includes next step when known.",
@@ -102,13 +110,13 @@
     "bases": [
      "BehaviorError"
     ],
-    "doc": "Action arguments failed binding or type checks.",
+    "doc": "The posted values are refused. An ``@action`` raises it before it changes state.",
     "kind": "class",
     "methods": {
      "__init__": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, message: str, *, fields: dict[str, str] | None=None, hint: str='') -> None"
+      "signature": "(self, message: str, *, fields: dict[str, str] | None=None) -> None"
      }
     },
     "public": true

@@ -133,7 +133,7 @@ await app.async_emit(event, **slots)
 | `BehaviorError` | Base; `.hint` next step |
 | `AuthorityError` | Cap / preview / client risk / plane |
 | `ContinuationError` | emit without follow_up |
-| `ValidationError` | bad args; `.fields`; dispatch returns morphs instead of raise |
+| `ValidationError` | bad args, or raised by an action; `.message`, `.fields` |
 
 ## Wire (not top-level public noise)
 
