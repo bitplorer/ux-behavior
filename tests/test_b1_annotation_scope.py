@@ -7,7 +7,9 @@ unresolvable annotation) is the hole: today the action runs.
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+import pytest
+
+from ux_behavior import Behavior, Component, ValidationError, action
 from ux_behavior.validate import _matches
 
 
@@ -40,7 +42,11 @@ def _app() -> Behavior:
 def _ran(app: Behavior, name: str, **kwargs: object) -> bool:
     box = app.get("box")
     box.got = None
-    app.dispatch(name, **kwargs)
+    try:
+        app.dispatch(name, **kwargs)
+    except ValidationError:
+        assert box.got is None
+        return False
     return box.got is not None
 
 
@@ -80,10 +86,6 @@ def test_unresolved_annotation_does_not_disable_sibling_int_check():
     app = _app()
     assert _ran(app, "box.mixed", n="not-an-int") is False
     assert app.get("box").got is None
-    ops = app.dispatch("box.mixed", n="not-an-int")
-    targets = [
-        str(op.payload.get("target", ""))
-        for op in ops
-        if getattr(op, "pair", None) == ("ui.dom", "morph")
-    ]
-    assert any("error" in target for target in targets)
+    with pytest.raises(ValidationError) as refused:
+        app.dispatch("box.mixed", n="not-an-int")
+    assert list(refused.value.fields) == ["n"]

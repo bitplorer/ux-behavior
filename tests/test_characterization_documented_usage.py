@@ -38,6 +38,7 @@ from ux_behavior import (
     Op,
     PrefState,
     RefState,
+    ValidationError,
     UiState,
     action,
     bind,
@@ -352,9 +353,9 @@ def test_tutorial_04_typed_args_submit_and_exact_field_type():
     assert inst.name == "Ada"
     assert "Ada" in str(saved[0].payload["patch"])
 
-    bad = app.dispatch("profile.save", name=123)
-    assert bad[0].pair == ("ui.dom", "morph")
-    assert bad[0].payload["target"] == "profile.save.name-error"
+    with pytest.raises(ValidationError) as bad:
+        app.dispatch("profile.save", name=123)
+    assert bad.value.fields == {"name": "expected str, got int"}
     assert inst.name == "Ada"
 
     via_submit = app.submit("profile.save", {"name": "Grace"})
@@ -804,6 +805,8 @@ def test_the_actions_of_the_examples_run(blocks):
             args = {p.name: "a" for p in params.values() if p.default is p.empty and p.name != "self"}
             try:
                 asyncio.run(app.async_dispatch(name, **args))
+            except ValidationError:
+                pass  # the action read its arguments and refused them
             except KeyError as exc:
                 assert re.search("unknown component id '(results|preview)'", str(exc)), name
 

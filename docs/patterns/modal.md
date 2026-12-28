@@ -54,14 +54,14 @@ def hide_help(self):
 ## Modal + form submit
 
 ```python
-from ux_behavior import submit_outcome
+from ux_behavior import ValidationError, submit_outcome
 
 name = MorphState("")
 
 @action(caps=())
 def submit(self, name: str = ""):
     if not name.strip():
-        return [update("modal.profile.name-error", "Required")]
+        raise ValidationError("Check the name", fields={"name": "Required"})
     self.name = name.strip()
     self.open = False
     return submit_outcome("profile.card", f"<div id='profile.card'>{escape(self.name)}</div>", message="Saved")

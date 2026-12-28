@@ -74,10 +74,11 @@ A setting can also switch a protection off. That is your app's decision:
 
 - Reads `ux_action` + args/form. The action's name counts only when the Cap signs it (`args`, as `app.control(...)` mints it). Without it the request is refused as `bad_request`.
 - Empty action in a direct call of the handler → warn, no-op.
-- On exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
+- On `ValidationError`: a failed Result, code `validation`, with its message and fields.
+- On another exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
 - Delivers only the region repaint. It carries morphs of mounted components
   (the dirty refresh). Every other returned Op is dropped: `notify`, `go`,
-  `open`/`close`/`select` kv, validation morphs to `{action}-error` / `{action}.{field}-error`
+  `open`/`close`/`select` kv
   and morphs to any other target. The first time an action drops Ops, a
   `DISPATCH_OPS_DROPPED` warning (diagnostics + log) names them; the repaint
   still runs. Return those Ops from a Host `@ch.on` (below).

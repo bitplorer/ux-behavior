@@ -73,7 +73,7 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
         bound = sig.bind_partial(**kwargs)
         bound.apply_defaults()
     except TypeError as exc:
-        raise ValidationError(str(exc), fields={"_": str(exc)}) from exc
+        raise ValidationError(str(exc)) from exc
 
     out: dict[str, Any] = {}
     errors: dict[str, str] = {}

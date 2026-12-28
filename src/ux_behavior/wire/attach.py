@@ -11,7 +11,7 @@ import warnings
 from collections.abc import Mapping
 from typing import Any, Callable, NoReturn
 
-from ux_behavior.errors import AuthorityError
+from ux_behavior.errors import AuthorityError, ValidationError
 from ux_behavior.ops import Op
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
 
@@ -33,14 +33,18 @@ log = logging.getLogger("ux_behavior")
 
 
 def _raise_client_safe(exc: Exception) -> None:
-    """A refused action reaches the client as a 401 with no field names.
+    """A refused action reaches the client as a 401 with no field names; refused values
+    as a 422 with the message and the fields of the ``ValidationError``.
 
-    The full text stays in diagnostics and logs (DISPATCH_FAILED).
+    The full text of a 401 stays in diagnostics and logs (DISPATCH_FAILED).
     """
-    if isinstance(exc, AuthorityError):
-        from ux_channel import ActionError
+    if not isinstance(exc, (AuthorityError, ValidationError)):
+        return
+    from ux_channel import ActionError
 
-        raise ActionError("unauthorized", "not authorized") from exc
+    if isinstance(exc, ValidationError):
+        raise ActionError("validation", exc.message, fields={k: [v] for k, v in exc.fields.items()}) from exc
+    raise ActionError("unauthorized", "not authorized") from exc
 
 
 def _lost_ops(behavior: Any, ops: list[Op]) -> list[str]:
@@ -376,7 +380,7 @@ def attach(
             )
             _report_lost_ops(name, ops)
         except Exception as exc:
-            if diag is not None:
+            if diag is not None and not isinstance(exc, ValidationError):
                 diag.error(
                     "DISPATCH_FAILED",
                     f"async_dispatch failed: {exc}",
@@ -417,7 +421,7 @@ def attach(
                 )
                 _report_lost_ops(name, ops)
             except Exception as err:
-                if diag is not None:
+                if diag is not None and not isinstance(err, ValidationError):
                     diag.error(
                         "DISPATCH_FAILED",
                         f"dispatch failed: {err}",

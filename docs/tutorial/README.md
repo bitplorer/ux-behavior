@@ -7,7 +7,7 @@ Progressive path. Each page is a complete, copy-pasteable story.
 | [01 — First component](01-first-component.md) | boot, Component, MorphState, dispatch |
 | [02 — States together](02-states-together.md) | Morph + Ref + session/client/store |
 | [03 — Actions & Ops](03-actions-and-ops.md) | return None vs list[Op], chrome, notify |
-| [04 — Forms & validation](04-forms-and-validation.md) | typed args, error morphs, submit_outcome |
+| [04 — Forms & validation](04-forms-and-validation.md) | typed args, ValidationError, submit_outcome |
 | [05 — Caps & trust](05-caps-and-trust.md) | public vs protected, offline tests |
 | [06 — Continuations](06-continuations.md) | follow_up, emit, args_from |
 | [07 — Async](07-async.md) | async actions under ASGI mindset |

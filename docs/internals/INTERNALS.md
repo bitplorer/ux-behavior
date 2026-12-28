@@ -60,7 +60,7 @@ RefState (plane "ref")
 1 resolve component.method
 2 reject async on sync dispatch
 3 Cap policy
-4 bind_action_args (ValidationError → morphs)
+4 bind_action_args (ValidationError → raised)
 5 begin follow_up context
 6 call action
 7 collect continuations

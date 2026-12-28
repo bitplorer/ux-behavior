@@ -12,6 +12,12 @@
 
 ### Changed
 
+- **Breaking:** `dispatch()` raises `ValidationError` for arguments that do not
+  bind. Before, it returned morphs to `{action}.{field}-error`, an id that no page
+  had. An action raises the same error for values it refuses:
+  `raise ValidationError("Check the fields", fields={"email": "Invalid"})`. After
+  `attach()` the visitor gets a failed Result with that message and those fields.
+  The error has `.message` and no longer takes `hint=`.
 - **Security, breaking:** `UX_CHANNEL_ENV` decides between production and
   development, and `DEBUG` only when it is not set. With `DEBUG=1` an app
   started as development although `UX_CHANNEL_ENV=production` was set.

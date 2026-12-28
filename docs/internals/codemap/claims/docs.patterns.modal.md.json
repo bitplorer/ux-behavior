@@ -14,6 +14,11 @@
    {
     "kind": "import",
     "resolved": true,
+    "text": "ux_behavior:ValidationError"
+   },
+   {
+    "kind": "import",
+    "resolved": true,
     "text": "ux_behavior:action"
    },
    {

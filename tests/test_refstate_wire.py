@@ -1,4 +1,4 @@
-"""A refused RefState write reaches the client as unauthorized, no field name."""
+"""What the client reads when an action refuses: a RefState write, or the posted values."""
 from __future__ import annotations
 
 import pytest
@@ -8,7 +8,7 @@ pytest.importorskip("fastapi")
 
 from fastapi import FastAPI
 
-from ux_behavior import AuthorityError, Behavior, Component, MorphState, RefState, action
+from ux_behavior import AuthorityError, Behavior, Component, MorphState, RefState, ValidationError, action
 
 
 class Login(Component):
@@ -28,6 +28,10 @@ class Login(Component):
     def set_mode(self, mode: str = "signup"):
         self.mode = mode
         return []
+
+    @action(caps=())
+    def sign_in(self, email: str = ""):
+        raise ValidationError("Check the fields", fields={"email": "No account"})
 
 
 def _attached():
@@ -80,6 +84,21 @@ async def test_no_subject_ref_write_is_unauthorized_without_field_name():
     assert "password" not in repr(result)
     assert "hunter2" not in repr(result)
     assert "password" not in vars(app.get("login"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("typed, message, fields", [
+    ({"email": "a@b.co"}, "Check the fields", {"email": ["No account"]}),
+    ({"email": 5}, "invalid action arguments", {"email": ["expected str, got int"]}),
+    ({"is_admin": "1"}, "got an unexpected keyword argument 'is_admin'", {}),
+])
+async def test_refused_values_are_a_failed_result_with_their_fields(typed, message, fields):
+    app, ch = _attached()
+    result = await _dispatch(ch, {"ux_action": "login.sign_in", **typed})
+    assert (result.ok, result.error.code, result.meta["http_status"]) == (False, "validation", 422)
+    assert (result.error.message, result.error.fields or {}) == (message, fields)
+    codes = app.diagnostics.summary()["codes"]
+    assert "VALIDATION_FAILED" in codes and "DISPATCH_FAILED" not in codes
 
 
 @pytest.mark.asyncio

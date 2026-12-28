@@ -18,13 +18,13 @@ from ux_behavior import (
     MorphState,
     RefState,
     DictBackend,
+    ValidationError,
     action,
     follow_up,
     notify,
     go,
     open,
     close,
-    update,
 )
 
 # ── Domain note ──
@@ -64,7 +64,7 @@ class Cart(Component):
     @action(caps=())
     def add(self, sku: str = ""):
         if not sku:
-            return [update("cart.add.sku-error", "sku required")]
+            raise ValidationError("Pick a product", fields={"sku": "sku required"})
         self.last_sku = sku
         self.count = int(self.count) + 1
         return None

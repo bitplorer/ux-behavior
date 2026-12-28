@@ -30,9 +30,11 @@ inbound: Channel auth → async_dispatch with the private trust sentinel
 
 ## Validation
 
-Bad / mistyped kwargs → **does not raise to Host** by default.
-Returns morph Ops targeting `{action}.{field}-error`.
-Diagnostics: `VALIDATION_FAILED` + hint.
+Bad / mistyped kwargs → `ValidationError`; the action does not run. An action raises the
+same error for values it refuses, before it changes state: nothing is rolled back.
+Attached wire: a failed Result (`validation`) with the message and the fields.
+A `once=True` action has used its Cap by then: the control needs a new paint.
+Diagnostics: `VALIDATION_FAILED` with the fields.
 
 ## Attach outcomes
 
@@ -70,7 +72,7 @@ Each event: `level`, `code`, `message`, **`hint`** (next step), `context`, `at`.
 | CAP_REQUIRED | Attach Channel or trust() / `_trusted` in tests |
 | CHANNEL_MISSING | Install ux-channel; retry attach |
 | CONTROL_OFFLINE | Attach for Caps or accept offline SSR |
-| VALIDATION_FAILED | Fix args or render error morph targets |
+| VALIDATION_FAILED | Show `exc.message` and `exc.fields` |
 | STAMP_REJECT | `app.use` / `app.domain` |
 | CONTINUATION_MISSING | `follow_up` before `emit` |
 | ATTACH_SECRET_REQUIRED | Set UX_CHANNEL_SECRET; the public dev secret is refused |

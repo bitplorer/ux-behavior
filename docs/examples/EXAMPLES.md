@@ -44,7 +44,7 @@ app = Behavior.boot(); app.add(T)
 assert app.dispatch("t.bump") == []
 ```
 
-## Typed args → error morph
+## Typed args → ValidationError
 
 ```python
 @action(caps=())
@@ -52,8 +52,10 @@ def set_n(self, n: int = 0):
     self.n = n
     return None
 
-ops = app.dispatch("c.set_n", n="bad")
-assert "error" in ops[0].payload["target"]
+try:
+    app.dispatch("c.set_n", n="bad")
+except ValidationError as exc:
+    assert list(exc.fields) == ["n"]
 ```
 
 ## Continuation

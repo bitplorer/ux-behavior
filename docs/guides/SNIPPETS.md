@@ -295,11 +295,11 @@ class Cart(Component):
 
 app = Behavior.boot("Shop", strict_caps=False)
 app.add(Cart)
-# missing required sku → ValidationError (or validation ops, depending on finish path)
+# a missing sku: the action does not run
 try:
     app.dispatch("cart.add")
-except (ValidationError, TypeError) as exc:
-    print(type(exc).__name__, exc)
+except ValidationError as exc:
+    print(exc.message, exc.fields)
 ```
 
 

@@ -15,7 +15,7 @@ Automated: `tests/test_every_mode.py`.
 | **Network** | Offline (no Channel) · Live (`attach` + Channel) |
 | **Caps** | Public `caps=()` · Protected `caps=("…",)` |
 | **Authority** | Strict default · `trust()` · wire sentinel after Cap · wire attached |
-| **Outcome** | Ops · morph error · `AuthorityError` · `TypeError` · diagnostic |
+| **Outcome** | Ops · `ValidationError` · `AuthorityError` · `TypeError` · diagnostic |
 
 ---
 
@@ -219,8 +219,8 @@ assert app.get("demo").n == 9
 ### V1 — Validation on sync and async entry
 
 ```python
-ops = app.dispatch("demo.typed", n="bad")  # morph error
-ops = await app.async_dispatch("demo.typed", n="bad")
+app.dispatch("demo.typed", n="bad")  # ValidationError
+await app.async_dispatch("demo.typed", n="bad")  # ValidationError
 ```
 
 ### C1 — control() (always sync helper; Cap offline vs live)

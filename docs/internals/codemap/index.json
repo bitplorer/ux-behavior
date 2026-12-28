@@ -25,7 +25,7 @@
    "docs/reference/WIRE.md: module `ux_behavior.dispatch`"
   ],
   "summary": {
-   "claims": 230,
+   "claims": 233,
    "docs": 88,
    "unresolved": 1
   }
@@ -453,10 +453,9 @@
     "ux_behavior.errors",
     "ux_behavior.validate"
    ],
-   "purpose": "Bind posted payloads to the @action signature and type hints; failures become field-error morph Ops, not crashes.",
+   "purpose": "Bind posted payloads to the @action signature and type hints; failures raise ValidationError, which the wire sends as a failed Result.",
    "symbols": [
     "ux_behavior.errors:ValidationError",
-    "ux_behavior.root:Behavior._validation_ops",
     "ux_behavior.validate:bind_action_args"
    ],
    "tests": [

@@ -167,6 +167,14 @@
       "kind": "function",
       "signature": "(self, trusted: bool) -> bool"
      },
+     "_noting_refusal": {
+      "decorators": [
+       "contextmanager"
+      ],
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, action: str) -> Iterator[None]"
+     },
      "_require_caps": {
       "doc": "",
       "kind": "function",
@@ -186,11 +194,6 @@
       "doc": "Trust only when ``_trusted`` is the private sentinel.",
       "kind": "function",
       "signature": "(self, kwargs: dict[str, Any]) -> bool"
-     },
-     "_validation_ops": {
-      "doc": "",
-      "kind": "function",
-      "signature": "(self, action: str, err: ValidationError) -> list[Op]"
      },
      "_verified_payload": {
       "doc": "",
