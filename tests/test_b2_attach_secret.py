@@ -120,9 +120,9 @@ def test_missing_channel_without_secret_returns_none(clean_env: pytest.MonkeyPat
 
 def test_explicit_real_secret_is_not_refused(clean_env: pytest.MonkeyPatch):
     """A caller-supplied secret is not the public constant and is not rejected."""
-    wire = Behavior.boot().attach(object(), secret="s" * 40)
+    wire = Behavior.boot().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     if wire is not None:
-        assert wire.config.secret == "s" * 40
+        assert wire.config.secret == "only-for-tests-0123456789-abcdefghijklmnop"
         assert wire.config.secret != PUBLIC_DEV_SECRET
 
 
@@ -168,7 +168,7 @@ def test_redis_url_with_explicit_secret_is_accepted(clean_env: pytest.MonkeyPatc
     clean_env.setenv("DEBUG", "1")
     clean_env.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
     try:
-        Behavior.boot().attach(object(), secret="s" * 40)
+        Behavior.boot().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     except RuntimeError as exc:
         assert "REDIS_URL" not in str(exc)
         assert "public dev secret" not in str(exc)

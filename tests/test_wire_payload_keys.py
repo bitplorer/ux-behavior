@@ -82,7 +82,7 @@ def _channel(*, reject_async: bool) -> types.ModuleType:
 
 
 def _attach(monkeypatch: pytest.MonkeyPatch, *, reject_async: bool) -> Behavior:
-    monkeypatch.setenv("UX_CHANNEL_SECRET", "s" * 40)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     monkeypatch.delenv("REDIS_URL", raising=False)
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.setitem(sys.modules, "ux_channel", _channel(reject_async=reject_async))
