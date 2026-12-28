@@ -60,3 +60,27 @@ def test_default_reads_process_env(
 def test_default_without_debug_is_falsy(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("DEBUG", raising=False)
     assert debug_requests_dev() is False
+
+
+@pytest.mark.parametrize("debug", ["1", "0"])
+def test_the_channels_own_variable_decides_over_debug(debug: str):
+    assert debug_requests_dev({"UX_CHANNEL_ENV": "Production", "DEBUG": debug}) is False
+    assert debug_requests_dev({"UX_CHANNEL_ENV": "development", "DEBUG": debug}) is True
+    assert debug_requests_dev({"UX_CHANNEL_ENV": "", "DEBUG": debug}) is (debug == "1")
+
+
+def test_a_misspelt_environment_raises():
+    with pytest.raises(ValueError, match="UX_CHANNEL_ENV must be"):
+        debug_requests_dev({"UX_CHANNEL_ENV": "prod", "DEBUG": "1"})
+
+
+def test_attach_starts_production_with_debug_on(monkeypatch: pytest.MonkeyPatch):
+    fastapi = pytest.importorskip("fastapi")
+    pytest.importorskip("ux_channel")
+    from ux_behavior import Behavior
+
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setenv("DEBUG", "1")
+    monkeypatch.setenv("UX_CHANNEL_ENV", "production")
+    channel = Behavior("env").attach(fastapi.FastAPI(), secret="Zr8-kQ2vX_1mB7tLw5cN9pYd3hJf6gSA")
+    assert channel.config.environment == "production"

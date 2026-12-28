@@ -49,6 +49,11 @@
    {
     "kind": "env",
     "resolved": true,
+    "text": "UX_CHANNEL_ENV"
+   },
+   {
+    "kind": "env",
+    "resolved": true,
     "text": "UX_CHANNEL_SECRET"
    },
    {
