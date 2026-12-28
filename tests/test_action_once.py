@@ -69,3 +69,14 @@ def test_a_cap_of_a_once_action_works_one_time(app, by):
 def test_other_caps_stay_reusable(app):
     attrs = app.control("order.look")
     assert _send(app, attrs).ok and _send(app, attrs).ok
+
+
+def test_a_cap_minted_before_the_component_is_added_works_one_time(monkeypatch):
+    monkeypatch.setattr(Order, "placed", 0)
+    app = Behavior.boot()
+    app.region(lambda: "<div></div>", uid="app.root")
+    app.attach(FastAPI(), secret="s" * 40)
+    attrs = app.control("order.place")
+    app.add(Order)
+    assert [_send(app, attrs).ok for _ in range(3)] == [True, False, False]
+    assert Order.placed == 1

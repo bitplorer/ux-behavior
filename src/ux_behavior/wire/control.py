@@ -51,8 +51,8 @@ def resolve_action_name(behavior: Any, action: Any) -> str:
 def _is_once(behavior: Any, action_name: str) -> bool:
     try:
         fn = behavior._resolve(action_name)[2]
-    except (AttributeError, KeyError, TypeError, ValueError):  # the dispatch says what is wrong
-        return False
+    except (AttributeError, KeyError, TypeError, ValueError):  # not added yet, or no such action
+        return True
     return getattr(fn, "_ux_behavior_once", False)
 
 
