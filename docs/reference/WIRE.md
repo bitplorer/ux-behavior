@@ -35,8 +35,9 @@ A setting can also switch a protection off. That is your app's decision:
 3. Import Channel → else CHANNEL_MISSING, return None (raise if strict_attach).
    A host without ux-channel gets None even when no secret is configured.
 4. Resolve secret. Outside dev, a missing secret or the public dev constant
-   raises (ATTACH_SECRET_REQUIRED). Dev is DEBUG in 1/true/yes/on after
-   strip + lower (this package has no other dev switch). The switch is
+   raises (ATTACH_SECRET_REQUIRED). Dev is UX_CHANNEL_ENV=development or,
+   when that is not set, DEBUG in 1/true/yes/on after strip + lower. The
+   switch is
    public: `from ux_behavior.wire import DEBUG_TRUTHY, debug_requests_dev`;
    `debug_requests_dev(env=None)` reads `env` or `os.environ`. In dev, a missing
    secret is one random per-process value, same shape as

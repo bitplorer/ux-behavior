@@ -81,7 +81,7 @@ def _channel_that_rejects_async() -> types.ModuleType:
 def test_sync_fallback_dispatches_with_framework_trust(
     monkeypatch: pytest.MonkeyPatch,
 ):
-    monkeypatch.setenv("UX_CHANNEL_SECRET", "s" * 40)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     monkeypatch.delenv("REDIS_URL", raising=False)
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.setitem(sys.modules, "ux_channel", _channel_that_rejects_async())

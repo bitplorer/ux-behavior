@@ -12,6 +12,11 @@
     "text": "DISPATCH_OPS_DROPPED"
    },
    {
+    "kind": "env",
+    "resolved": true,
+    "text": "UX_CHANNEL_ENV"
+   },
+   {
     "kind": "import",
     "resolved": true,
     "text": "ux_behavior.wire:client_event"
