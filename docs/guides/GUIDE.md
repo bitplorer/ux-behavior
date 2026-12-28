@@ -108,7 +108,7 @@ RefState changes never trigger auto-morph.
 
 - `@action(caps=())` — public; runs offline.
 - `@action(caps=("orders.write",))` — protected offline unless `app.trust()` or the wire has accepted a Cap. Attaching Channel does not skip the check by itself.
-- `@action(once=True)` — must not run twice from one page, such as placing an order. Each Cap minted for it works one time; the next page paint has a new one. An action that ran and then raised `ValidationError` has used its Cap too, so paint the component again before the visitor corrects the value; arguments that ux-channel itself refuses use no Cap. Raise before you change anything: nothing is rolled back. Needs Channel.
+- `@action(once=True)` — must not run twice from one page, such as placing an order. Each Cap minted for it works one time; the next page paint has a new one. After a `ValidationError` the control gets a new Cap without a paint, so the visitor can correct the value and send again; no other failure brings one. Raise before you change anything: nothing is rolled back, and the corrected call runs the action again. Needs Channel.
 - Cap **crypto** is only in **ux-channel**. Behavior only enforces **policy**.
 - Live: Channel authenticates the request; wire calls dispatch with trust.
 
