@@ -9,7 +9,7 @@ One component with **session UI**, **client prefs**, **store draft**, and **sile
 | Field API | Backend | Auto-morph on `return None`? |
 |-----------|---------|------------------------------|
 | `MorphState` | session / client / store | **Yes** if value changed |
-| `RefState` | process memory, per visitor when one is known (`shared=True`: one process-wide value) | **Never** |
+| `RefState` | process memory, per visitor when one is known (`shared=True`: one value for everyone, in the Channel's state store) | **Never** |
 
 ```python
 from html import escape
@@ -35,6 +35,7 @@ class Workspace(Component):
     # Ref — internal counters / tokens; never drive morph by themselves.
     # shared=True: one app-wide counter. render() also runs with no visitor
     # (page GET), where a per-visitor RefState write raises once attached.
+    # With a Channel each write goes to the state store: do not count paints there.
     render_ticks = RefState(0, shared=True)
 
     def render(self):

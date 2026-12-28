@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from ux_behavior.planes import MISSING, SubjectBags
+from ux_behavior.planes import MISSING, SharedValues, SubjectBags
 
 
 def channel_visitor() -> Callable[[], str | None]:
@@ -92,6 +92,7 @@ def try_install_channel_planes(behavior: Any, channel: Any) -> dict[str, str]:
     st = channel_state_fn(channel, allow=("ui.theme", "ui.density"))
     visitor = channel_visitor()
     behavior._visitor = visitor  # RefState is per visitor from here on
+    behavior._shared = SharedValues(channel.state)  # and shared=True the same for every worker
 
     if not state.is_locked("session"):
         state.use("session", ChannelSessionBackend(st), lock=False, source="channel")

@@ -44,6 +44,22 @@ class SubjectBags:
             return bag
 
 
+class SharedValues:
+    """``RefState(shared=True)`` in the Channel's state store, for every visitor and worker.
+
+    One record per component, without an end: a page reads it once for all its fields.
+    """
+
+    def __init__(self, store: Any) -> None:
+        self._store = store
+
+    def read(self, component_id: str) -> dict[str, Any]:
+        return self._store.get(f"shared/{component_id}") or {}
+
+    def write(self, component_id: str, name: str, value: Any) -> dict[str, Any]:
+        return self._store.merge(f"shared/{component_id}", {name: value})
+
+
 class PlaneBackend(Protocol):
     def get(self, key: str, default: Any = None) -> Any: ...
     def set(self, key: str, value: Any) -> None: ...

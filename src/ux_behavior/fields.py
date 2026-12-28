@@ -3,7 +3,7 @@
 * ``MorphState`` ≈ useState — may auto-morph on change + return None
 * ``RefState``   ≈ useRef   — never auto-morph; an in-process attribute,
   per visitor while a visitor (verified Cap subject) is known, else app-wide
-  (``shared=True``: always app-wide)
+  (``shared=True``: always app-wide, in the Channel's state store once attached)
 
 Storage plane on MorphState: backend="session"|"client"|"store"|PlaneBackend
 Host wires plane implementations via ``app.state.use(...)``.
@@ -79,24 +79,43 @@ class Field:
         if obj is None:
             return self
         behavior = getattr(obj, "_behavior", None)
-        if behavior is not None and not self.shared:
-            if self.plane == "ref":
+        if behavior is not None:
+            if self.shared:
+                val = behavior.shared_get(obj, self)
+            elif self.plane == "ref":
                 val = behavior.ref_get(obj, self)
             else:
                 val = behavior.plane_get(self.plane, obj, self)
             if val is not MISSING:
-                return val
+                return self._fit_read(val, obj, behavior)
         return obj.__dict__.get(self.name, self.default)
+
+    def _fit_read(self, value: Any, obj: Any, behavior: Any) -> Any:
+        """A stored value can be older than the code: one that does not fit ``type=`` gives the start value."""
+        guard, kind = self.type_guard, builtins.type(value)
+        if guard is None or kind is guard:
+            return value
+        if guard is tuple and kind is list:  # the store keeps a tuple as a list
+            return tuple(value)
+        start = behavior._start_value(obj, self)
+        # a start value may be None, and a store may keep a subclass as its base class
+        if value == start or (issubclass(guard, kind) and guard is not bool):
+            return value
+        behavior.note_misfit(obj, self)
+        return start
 
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(value)
         behavior = getattr(obj, "_behavior", None)
-        if behavior is not None and not self.shared:
-            if self.plane != "ref":
+        if behavior is not None:
+            if self.shared:
+                if behavior.shared_set(obj, self, value):
+                    return
+            elif self.plane != "ref":
                 # per visitor; never mirrored into the instance every visitor shares
                 behavior.plane_set(self.plane, obj, self, value)
                 return
-            if behavior.ref_set(obj, self, value):
+            elif behavior.ref_set(obj, self, value):
                 return
         # shortcut: process-local; use KeepState/Host DB for multi-worker
         obj.__dict__[self.name] = value
@@ -131,8 +150,11 @@ def RefState(
     Without Channel the value is app-wide; once attached, a write with no
     subject raises. Eviction resets a visitor: no security counters here.
 
-    ``shared=True``: one process-local value for every visitor. Never for
-    secrets or per-user input.
+    ``shared=True``: one value for every visitor. Once attached, it lives in the
+    Channel's state store, so every worker sees it: text, numbers, lists and
+    dicts. Assign a new value, a change in place is lost. Never for secrets or
+    personal data, as everyone sees it; counts that must be right belong in
+    the Host DB. Locks and clients belong in a module variable.
     """
     return Field(default, plane="ref", type=type, validate=validate, shared=shared)
 

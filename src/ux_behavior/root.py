@@ -31,7 +31,7 @@ from ux_behavior.events import (
 )
 from ux_behavior.fields import Field, plane_storage_key
 from ux_behavior.ops import Op, update
-from ux_behavior.planes import MISSING, SubjectBags
+from ux_behavior.planes import MISSING, SharedValues, SubjectBags
 from ux_behavior.state_api import StateAPI
 from ux_behavior.validate import bind_action_args
 
@@ -104,6 +104,8 @@ class Behavior:
         # Visitor subject source; the wire door installs Channel's verified Cap subject.
         self._visitor: Callable[[], str | None] | None = None
         self._refs = SubjectBags()
+        self._shared: SharedValues | None = None  # the wire door installs it
+        self._misfits: set[tuple[str, str]] = set()
         self._cores_available: dict[str, bool] = {
             "ux_dom": False,
             "ux_channel": False,
@@ -172,8 +174,8 @@ class Behavior:
             # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
             raise RuntimeError(
                 f"State field {fld.name!r}: its seed ({type(seed).__name__}) cannot be "
-                "deep-copied per visitor. Seeds must be deep-copyable; use "
-                "RefState(shared=True) for locks/clients."
+                "deep-copied per visitor. Seeds must be deep-copyable; keep locks "
+                "and clients in a module variable."
             ) from exc
 
     def ref_get(self, inst: Any, fld: Field) -> Any:
@@ -208,6 +210,48 @@ class Behavior:
             )
         self._refs.bag(subject)[plane_storage_key("session", inst, fld)] = value
         return True
+
+    def shared_get(self, inst: Any, fld: Field) -> Any:
+        """The value for every visitor; MISSING when none is stored or no store is attached."""
+        if self._shared is None:
+            return MISSING
+        cid = str(inst.id)
+        reads = vars(inst).get("_ux_reads")  # a host that paints on a copy sets it: one read per paint
+        if reads is None:
+            return self._shared.read(cid).get(fld.name, MISSING)
+        if cid not in reads:
+            reads[cid] = self._shared.read(cid)
+        return reads[cid].get(fld.name, MISSING)
+
+    def shared_set(self, inst: Any, fld: Field, value: Any) -> bool:
+        """Store for every visitor; False with no store (caller writes on the instance)."""
+        if self._shared is None:
+            return False
+        if self._preview:
+            raise AuthorityError(f"preview cannot write shared field {fld.name!r}")
+        cid = str(inst.id)
+        try:
+            row = self._shared.write(cid, fld.name, value)
+        except TypeError as exc:
+            # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
+            raise RuntimeError(
+                f"RefState {fld.name!r} is shared, so it lives in the state store: {exc}. "
+                "Keep anything else, such as a lock or a client, in a module variable."
+            ) from exc
+        if (reads := vars(inst).get("_ux_reads")) is not None:
+            reads[cid] = row
+        return True
+
+    def note_misfit(self, inst: Any, fld: Field) -> None:
+        """Log once that a stored value does not fit; never the value."""
+        where = (type(inst).__name__, fld.name)
+        if where not in self._misfits:
+            self._misfits.add(where)
+            log.warning(
+                "%s.%s: a stored value is no %s, so the start value is used. Did the field change its type?",
+                *where,
+                fld.type_guard.__name__,
+            )
 
     def plane_set(self, plane: str, inst: Any, fld: Field, value: Any) -> None:
         if self._preview and plane in {"session", "store"}:
@@ -342,7 +386,7 @@ class Behavior:
                     # info, not warn: kits share on purpose; warn printed every boot
                     self.diagnostics.info(
                         "REF_SHARED",
-                        f"{cid}.{name} is RefState(shared=True): one process-local "
+                        f"{cid}.{name} is RefState(shared=True): one "
                         "value for every visitor",
                         id=cid,
                         field=name,

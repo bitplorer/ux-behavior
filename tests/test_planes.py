@@ -218,7 +218,7 @@ def test_ref_seed_that_cannot_be_copied_names_field_and_fix():
             return ""
 
     _, _, inst = _subject_app(Pool)
-    with pytest.raises(RuntimeError, match=r"'conn'.*shared=True"):
+    with pytest.raises(RuntimeError, match=r"'conn'.*module variable"):
         inst.conn
 
 

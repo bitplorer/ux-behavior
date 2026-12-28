@@ -77,8 +77,8 @@ Channel is attached, a fresh page GET paints its seed (not for
 `shared=True`, which shows its shared value). Attached, a read with no
 visitor gets a deep copy of the seed, so mutating it in place there is
 dropped.
-`shared=True` keeps one process-local value for every visitor (never for
-secrets or per-user input). See [STATE.md](STATE.md).
+`shared=True` keeps one value for every visitor and, with a Channel, every
+worker (never for secrets or personal data). See [STATE.md](STATE.md).
 
 ## Ops
 

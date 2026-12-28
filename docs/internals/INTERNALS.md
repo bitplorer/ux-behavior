@@ -50,7 +50,10 @@ MorphState.__set__
 RefState (plane "ref")
   → bound + visitor: behavior.ref_get / ref_set, an in-process per-subject
     dict (SubjectBags LRU); first read deep-copies inst.__dict__ value
-  → no visitor, unbound, or shared=True: only inst.__dict__
+  → no visitor or unbound: only inst.__dict__
+  → shared=True: behavior.shared_get / shared_set, one record per component in
+    the Channel's state store (SharedValues); inst.__dict__ until attached.
+    A host that paints on a copy sets `_ux_reads = {}` on it: one read per paint
   visitor = behavior._visitor(), installed by wire/channel_planes.py
 ```
 

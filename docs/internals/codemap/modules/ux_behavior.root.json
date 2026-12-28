@@ -297,6 +297,11 @@
       "kind": "function",
       "signature": "(self) -> bool"
      },
+     "note_misfit": {
+      "doc": "Log once that a stored value does not fit; never the value.",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> None"
+     },
      "plane_get": {
       "doc": "",
       "kind": "function",
@@ -334,6 +339,16 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, render: Callable[[], Any], *, uid: str | None=None) -> 'Behavior'"
+     },
+     "shared_get": {
+      "doc": "The value for every visitor; MISSING when none is stored or no store is attached.",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> Any"
+     },
+     "shared_set": {
+      "doc": "Store for every visitor; False with no store (caller writes on the instance).",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field, value: Any) -> bool"
      },
      "stamp": {
       "decorators": [
