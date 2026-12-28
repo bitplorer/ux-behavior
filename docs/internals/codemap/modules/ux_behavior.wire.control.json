@@ -43,6 +43,12 @@
    "resolve_action_name"
   ],
   "symbols": {
+   "_is_once": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(behavior: Any, action_name: str) -> bool"
+   },
    "_offline_attrs": {
     "doc": "",
     "kind": "function",

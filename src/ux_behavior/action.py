@@ -241,6 +241,7 @@ class ActionMethod:
         fn: Callable[..., Any],
         *,
         caps: tuple[str, ...],
+        once: bool,
         is_async: bool,
         qualname: str,
     ) -> None:
@@ -251,6 +252,7 @@ class ActionMethod:
         functools.update_wrapper(self, fn)
         self._ux_behavior_action = True
         self._ux_behavior_caps = caps
+        self._ux_behavior_once = once
         self._ux_behavior_async = is_async
 
     def __get__(self, obj: Any, objtype: type | None = None) -> Any:
@@ -289,8 +291,12 @@ def action(
     fn: Callable[..., Any] | None = None,
     *,
     caps: tuple[str, ...] | list[str] = (),
+    once: bool = False,
 ) -> Any:
     """Decorator. Caps required unless ``caps=()`` (public).
+
+    ``once=True`` is for an action that must not run twice from one page, such as
+    placing an order: each Cap minted for it works one time. It needs Channel.
 
     Supports sync and async methods. Return: None | Op | list[Op].
     Nested list[Op] from chrome macros is flattened one level.
@@ -307,6 +313,7 @@ def action(
         return ActionMethod(
             f,
             caps=tuple(caps),
+            once=bool(once),
             is_async=is_async,
             qualname=qualname,
         )

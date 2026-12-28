@@ -26,6 +26,7 @@
    "docs/tutorial/08-live-channel.md",
    "docs/tutorial/09-full-shop.md",
    "examples/harbor_cart_pilot.py",
+   "tests/test_action_once.py",
    "tests/test_action_ui.py",
    "tests/test_async_validate.py",
    "tests/test_attach_secret_problem.py",

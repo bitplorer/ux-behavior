@@ -48,6 +48,14 @@ def resolve_action_name(behavior: Any, action: Any) -> str:
     raise TypeError("cannot resolve action name for control()")
 
 
+def _is_once(behavior: Any, action_name: str) -> bool:
+    try:
+        fn = behavior._resolve(action_name)[2]
+    except (AttributeError, KeyError, TypeError, ValueError):  # not added yet, or no such action
+        return True
+    return getattr(fn, "_ux_behavior_once", False)
+
+
 def _offline_attrs(action_name: str, args: dict[str, Any]) -> dict[str, str]:
     payload = {k: v for k, v in args.items() if k != UX_ACTION_KEY}
     return {
@@ -98,7 +106,8 @@ def control_attrs(
     trust: dict[str, Any] = {k: v for k, v in args.items() if k != UX_ACTION_KEY}
     trust[UX_ACTION_KEY] = action_name
     try:
-        attrs = wire.control(dispatch, trust=trust, sub=sub).as_ux_dom()
+        once = _is_once(behavior, action_name)
+        attrs = wire.control(dispatch, trust=trust, sub=sub, once=once).as_ux_dom()
         if diag is not None:
             diag.info("CONTROL_MINTED", "Cap control attrs minted", action=action_name)
         return attrs

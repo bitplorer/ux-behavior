@@ -4,6 +4,8 @@
 
 ### Added
 
+- `@action(once=True)` marks an action that must not run twice from one page,
+  such as placing an order. Each Cap that `control()` mints for it works one time.
 - `attach(asgi, rate_limit_per_minute=600, max_cap_age=1800)` sets fields of
   ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
   raises. The environment, the stores and the secrets are no settings.
