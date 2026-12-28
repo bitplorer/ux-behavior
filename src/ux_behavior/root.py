@@ -212,16 +212,17 @@ class Behavior:
         return True
 
     def shared_get(self, inst: Any, fld: Field) -> Any:
-        """The value for every visitor; MISSING when none is stored or no store is attached."""
+        """The value for every visitor, else a copy of the start value; MISSING with no store attached."""
         if self._shared is None:
             return MISSING
         cid = str(inst.id)
         reads = vars(inst).get("_ux_reads")  # a host that paints on a copy sets it: one read per paint
-        if reads is None:
-            return self._shared.read(cid).get(fld.name, MISSING)
-        if cid not in reads:
-            reads[cid] = self._shared.read(cid)
-        return reads[cid].get(fld.name, MISSING)
+        row = None if reads is None else reads.get(cid)
+        if row is None:
+            row = self._shared.read(cid)
+            if reads is not None:
+                reads[cid] = row
+        return row[fld.name] if fld.name in row else self._start_value(inst, fld)
 
     def shared_set(self, inst: Any, fld: Field, value: Any) -> bool:
         """Store for every visitor; False with no store (caller writes on the instance)."""

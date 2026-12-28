@@ -342,7 +342,7 @@
       "signature": "(self, render: Callable[[], Any], *, uid: str | None=None) -> 'Behavior'"
      },
      "shared_get": {
-      "doc": "The value for every visitor; MISSING when none is stored or no store is attached.",
+      "doc": "The value for every visitor, else a copy of the start value; MISSING with no store attached.",
       "kind": "function",
       "signature": "(self, inst: Any, fld: Field) -> Any"
      },

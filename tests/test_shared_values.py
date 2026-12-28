@@ -53,6 +53,19 @@ def test_every_worker_sees_the_value_and_a_restart_keeps_it():
     assert (one.guests, list(_worker(store).lines)) == (1, ["hello", "Ann is here"])
 
 
+def test_a_change_in_place_changes_nothing():
+    class Board(Component):
+        id = "board"
+        rows = RefState([], shared=True)
+
+    board = _worker(MemoryStateStore(), Board)
+    board.rows.append("lost")  # the start value
+    assert board.rows == []
+    board.rows = ["kept"]
+    board.rows.append("lost")
+    assert board.rows == ["kept"]
+
+
 def test_it_has_no_end():
     store = MemoryStateStore()
     ends = []
