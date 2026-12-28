@@ -32,7 +32,7 @@ class Shelf(Component):
 def env(request, monkeypatch: pytest.MonkeyPatch):
     for name in ("UX_BEHAVIOR_SECRET", "REDIS_URL", "DEBUG"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("UX_CHANNEL_SECRET", "s" * 48)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     if request.param == "dev":
         monkeypatch.setenv("DEBUG", "1")
     return request.param
@@ -70,7 +70,7 @@ def test_an_app_sets_the_life_of_its_caps(env):
 def test_settings_apply_with_redis_too():
     from ux_behavior.wire.attach import _channel_config
 
-    config = _channel_config("s" * 48, {"REDIS_URL": "redis://cache"}, max_cap_age=1800)
+    config = _channel_config("only-for-tests-0123456789-abcdefghijklmnop", {"REDIS_URL": "redis://cache"}, max_cap_age=1800)
     assert (config.max_cap_age, config.redis_url) == (1800, "redis://cache")
 
 

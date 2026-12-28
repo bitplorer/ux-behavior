@@ -76,7 +76,7 @@ def test_state_failure_raises_not_memory_fallback(monkeypatch):
 
 
 def test_attach_raises_when_planes_cannot_install(monkeypatch):
-    monkeypatch.setenv("UX_CHANNEL_SECRET", "s" * 40)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     monkeypatch.delenv("REDIS_URL", raising=False)
     monkeypatch.delenv("DEBUG", raising=False)
     # this fake Channel has no state(): the import of the plane API fails

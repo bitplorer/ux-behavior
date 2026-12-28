@@ -94,7 +94,7 @@ def test_hints_cover_emitted_codes():
 def test_strict_attach_missing_channel(monkeypatch):
     if importlib.util.find_spec("ux_channel") is not None:
         pytest.skip("ux-channel installed")
-    monkeypatch.setenv("UX_CHANNEL_SECRET", "s" * 40)
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     app = Behavior.boot(strict_attach=True)
     with pytest.raises(ImportError):
         app.attach(object())
