@@ -99,11 +99,16 @@ def attach_info(behavior: Any | None = None) -> dict[str, Any]:
 
 
 def debug_requests_dev(env: Mapping[str, str] | None = None) -> bool:
-    """True when ``DEBUG`` in ``env`` is in ``DEBUG_TRUTHY`` after strip + lower.
+    """True when ``env`` asks for development: ``UX_CHANNEL_ENV``, else ``DEBUG``.
 
-    ``env`` defaults to ``os.environ``. This package has no other dev switch.
+    ``DEBUG`` counts in ``DEBUG_TRUTHY`` after strip + lower. An unknown
+    ``UX_CHANNEL_ENV`` raises. ``env`` defaults to ``os.environ``.
     """
     source = os.environ if env is None else env
+    if name := source.get("UX_CHANNEL_ENV", "").strip().lower():
+        if name not in ("development", "production"):
+            raise ValueError(f'UX_CHANNEL_ENV must be "development" or "production", not {name!r}')
+        return name == "development"
     return source.get("DEBUG", "").strip().lower() in DEBUG_TRUTHY
 
 

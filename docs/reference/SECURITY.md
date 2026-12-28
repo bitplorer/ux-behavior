@@ -132,6 +132,7 @@ Blocks **session** and **store** plane writes. Client and Ref remain writable so
 |----------|------|
 | `UX_CHANNEL_SECRET` | Preferred Channel secret |
 | `UX_BEHAVIOR_SECRET` | Fallback |
+| `UX_CHANNEL_ENV` | `production` or `development`. When it is set, `DEBUG` does not count here. Any other name raises |
 | `DEBUG` | `1` / `true` / `yes` / `on` (strip + lower) selects ux-channel's development settings (without `REDIS_URL`), and one random per-process secret when both secrets above are unset. Read it with `ux_behavior.wire.debug_requests_dev(env=None)`; the set is `ux_behavior.wire.DEBUG_TRUTHY` |
 | public dev string | Never accepted, in production or dev, including `ChannelConfig.production` when `REDIS_URL` is set |
 
