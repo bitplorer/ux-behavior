@@ -1,7 +1,8 @@
 {
  "ux_behavior.wire.channel_planes": {
   "consumers": [
-   "tests/test_channel_planes.py"
+   "tests/test_channel_planes.py",
+   "tests/test_shared_values.py"
   ],
   "doc": "Channel-backed plane adapters — failures reported, never silent.",
   "exported_as": [],
