@@ -33,7 +33,7 @@ inbound: Channel auth → async_dispatch with the private trust sentinel
 Bad / mistyped kwargs → `ValidationError`; the action does not run. An action raises the
 same error for values it refuses, before it changes state: nothing is rolled back.
 Attached wire: a failed Result (`validation`) with the message and the fields.
-A `once=True` action has used its Cap by then: the control needs a new paint.
+A `once=True` action has used its Cap by then: the Result brings a new one, and the client puts it on the control.
 Diagnostics: `VALIDATION_FAILED` with the fields.
 
 ## Attach outcomes
