@@ -108,7 +108,7 @@ def test_dev_forged_cap_signed_with_public_constant_is_401(
     forged = attacker.mint("ux_behavior.dispatch", {"ux_action": "vault.wipe"})
     wrong = Channel.boot(
         FastAPI(),
-        config=ChannelConfig.development(secret="x" * 40, allow_memory_stores=True),
+        config=ChannelConfig.development(secret="only-for-tests-0123456789-abcdefghijklmnop", allow_memory_stores=True),
     ).mint("ux_behavior.dispatch", {"ux_action": "vault.wipe"})
 
     served = _Served(asgi)
@@ -165,7 +165,7 @@ def test_explicit_secret_rejects_forged_public_constant(
     """A real secret already rejects the constant. Keep that after the dev path changes."""
     _clear(monkeypatch)
     monkeypatch.delenv("DEBUG", raising=False)
-    real = "s" * 40
+    real = "only-for-tests-0123456789-abcdefghijklmnop"
 
     asgi = FastAPI()
     behavior = Behavior.boot(title="Victim")

@@ -35,5 +35,5 @@ def test_attach_mounts_at_the_given_path(monkeypatch, path):
 
     monkeypatch.delenv("REDIS_URL", raising=False)
     asgi = fastapi.FastAPI()
-    assert attach(Behavior.boot(title="Shop"), asgi, secret="s" * 48, path=path) is not None
+    assert attach(Behavior.boot(title="Shop"), asgi, secret="only-for-tests-0123456789-abcdefghijklmnop", path=path) is not None
     assert TestClient(asgi).get(f"{path}/health").status_code == 200

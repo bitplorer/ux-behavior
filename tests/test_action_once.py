@@ -44,7 +44,7 @@ def app(monkeypatch):
     app = Behavior.boot()
     app.add(Order)
     app.region(lambda: "<div></div>", uid="app.root")
-    app.attach(FastAPI(), secret="s" * 40)
+    app.attach(FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     app.strict_control = True
     return app
 
@@ -75,7 +75,7 @@ def test_a_cap_minted_before_the_component_is_added_works_one_time(monkeypatch):
     monkeypatch.setattr(Order, "placed", 0)
     app = Behavior.boot()
     app.region(lambda: "<div></div>", uid="app.root")
-    app.attach(FastAPI(), secret="s" * 40)
+    app.attach(FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     attrs = app.control("order.place")
     app.add(Order)
     assert [_send(app, attrs).ok for _ in range(3)] == [True, False, False]

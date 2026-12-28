@@ -25,7 +25,7 @@ HAS_CHANNEL = importlib.util.find_spec("ux_channel") is not None
 needs_channel = pytest.mark.skipif(not HAS_CHANNEL, reason="ux-channel not installed")
 
 PUBLIC_DEV = "dev-secret-key-32chars-minimum!!!!"
-STRONG = "s" * 48
+STRONG = "only-for-tests-0123456789-abcdefghijklmnop"
 SECRET_VARS = ("UX_CHANNEL_SECRET", "UX_BEHAVIOR_SECRET", "REDIS_URL", "DEBUG")
 
 # (id, env, problem expected). Policy refusals need no ux-channel.
