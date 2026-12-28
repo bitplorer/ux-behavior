@@ -64,6 +64,7 @@
    "tests/test_trust_scope.py",
    "tests/test_unnamed_key_validation.py",
    "tests/test_verified_concurrency.py",
+   "tests/test_wire_debug.py",
    "tests/test_wire_payload_keys.py"
   ],
   "doc": "Composition root — standard Channel interface for product behavior.",

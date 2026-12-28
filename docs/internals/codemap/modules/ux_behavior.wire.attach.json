@@ -140,7 +140,7 @@
     "signature": "(env: Mapping[str, str] | None=None, *, secret: str | None=None) -> str | None"
    },
    "debug_requests_dev": {
-    "doc": "True when ``DEBUG`` in ``env`` is in ``DEBUG_TRUTHY`` after strip + lower.",
+    "doc": "True when ``env`` asks for development: ``UX_CHANNEL_ENV``, else ``DEBUG``.",
     "kind": "function",
     "public": true,
     "signature": "(env: Mapping[str, str] | None=None) -> bool"

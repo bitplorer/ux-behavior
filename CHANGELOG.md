@@ -18,6 +18,9 @@
   `raise ValidationError("Check the fields", fields={"email": "Invalid"})`. After
   `attach()` the visitor gets a failed Result with that message and those fields.
   The error has `.message` and no longer takes `hint=`.
+- **Security, breaking:** `UX_CHANNEL_ENV` decides between production and
+  development, and `DEBUG` only when it is not set. With `DEBUG=1` an app
+  started as development although `UX_CHANNEL_ENV=production` was set.
 - **Breaking:** a `Component` whose state field and action share a name is
   refused with a `TypeError` when the class is defined, also when one of them
   comes from a base or mixin. Before, one silently replaced the other. The same
