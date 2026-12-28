@@ -32,14 +32,15 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `session` | UI navigation, menus | memory |
 | `client` | Theme/density prefs | memory (Channel if attached) |
 | `store` | Durable draft / Host kv: one value per app (every visitor), keyed `{component.id}.{field}` | memory (per `Behavior`) |
-| `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor or `shared=True` |
+| `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor. `shared=True`: the Channel's state store once attached |
 
-RefState is a plain in-process attribute, never written to a store. With a
+RefState without `shared=True` is a plain in-process attribute, never written to a
+store. With a
 visitor (Channel attached and an action whose verified Cap has a subject)
 each visitor gets its own value, starting from a deep copy of the instance
 value (`__init__` seed or default). Seeds must be deep-copyable: a lock or
 DB client seed raises a `RuntimeError` naming the field on a visitor's first
-read; use `RefState(shared=True)` for locks and clients. A value assigned
+read; keep locks and clients in a module variable. A value assigned
 inside an action is kept as is (no copy; in-place mutation works).
 With no visitor (a plain host, startup, timers, background tasks, a page
 GET paint) the value is the app-wide seed, but only until attach: once Channel is attached, a RefState
@@ -51,8 +52,24 @@ RefState; without `sub=` the Cap carries none. `sub=` needs the host to set
 such call fails with "capability subject requires an authenticated
 principal". ux-compose's `_bind_visitors` is a working example. Writes
 before attach seed the starting value. A timer or background task that
-means one app-wide value uses `RefState(..., shared=True)`, which is always
-app-wide: never for secrets or per-user input.
+means one app-wide value uses `RefState(..., shared=True)`.
+
+### One value for everyone: `shared=True`
+
+`RefState(..., shared=True)` is always app-wide. Once a Channel is attached it
+lives in the Channel's state store, so every worker sees it and a restart keeps
+it. Before that it is an attribute of the instance, and what was written then is
+the start value.
+
+- Everyone sees it: nothing personal and no secret in there.
+- It keeps text, numbers, `True`, `False`, `None`, lists and dicts whose keys are
+  text. A tuple comes back as a list, or as a tuple with `type=tuple`. Any
+  other value raises at the write.
+- Assign a new value: `self.lines = [*self.lines, line]`. A change in place, such as
+  `self.lines.append(line)`, is lost.
+- Two writes at the same moment: the last one wins. A count or a stock that must be
+  right belongs in the Host DB.
+- It has no end. Limit the length of a list yourself.
 
 Visitors are kept in a bounded LRU per process; an evicted visitor starts
 from the seed again. So never keep security counters (OTP attempts, rate
@@ -73,7 +90,8 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
   copy and is lost; the seed every visitor copies stays clean.
 - A RefState value survives only across actions in the same process: the
   channel worker under ux-compose `serve dev`, or a single-process
-  `serve prod`. Multi-worker hosts need sticky routing for it.
+  `serve prod`. Multi-worker hosts need sticky routing for it, but not for
+  `shared=True`.
 - Once a Channel is attached, PrefState (the client plane) also paints its
   default on a fresh page GET; the browser's signal holds the real value.
 - Anything that must show on page load or survive a reload, a restart
@@ -84,9 +102,16 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
 `Behavior.add` records each `RefState(shared=True)` as an info-level
 `REF_SHARED` entry in `app.diagnostics` (it is not printed to stderr).
 
+### A stored value from older code
+
+`type=` is checked at a write, and at a read of a stored value too: after a deploy that
+changed the type of a field, a value that does not fit gives the start value. That is
+logged once per field, without the value. `validate=` runs at a write only.
+
 Keys:
 
 - session/store: `{component.id}.{field}`
+- `shared=True`: one record per component, `shared/{component.id}`
 - client: `key=` if set, else field name
 
 ### Host wiring

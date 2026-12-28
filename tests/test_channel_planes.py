@@ -90,7 +90,7 @@ def test_attach_raises_when_planes_cannot_install(monkeypatch):
 def test_client_mirror_is_per_subject(monkeypatch):
     as_subject = _install_fake_channel(monkeypatch)
     app = Behavior.boot()
-    try_install_channel_planes(app, object())
+    try_install_channel_planes(app, SimpleNamespace(state=None))
     inst = app.add(Prefs)
 
     as_subject("alice")
@@ -106,7 +106,7 @@ def test_client_mirror_is_per_subject(monkeypatch):
 def test_install_makes_refstate_per_channel_visitor(monkeypatch):
     as_subject = _install_fake_channel(monkeypatch)
     app = Behavior.boot()
-    try_install_channel_planes(app, object())
+    try_install_channel_planes(app, SimpleNamespace(state=None))
     inst = app.add(Panel)
 
     as_subject("alice")

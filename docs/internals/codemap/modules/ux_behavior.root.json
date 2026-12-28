@@ -58,6 +58,7 @@
    "tests/test_posted_keys_dropped.py",
    "tests/test_refresh.py",
    "tests/test_refstate_wire.py",
+   "tests/test_shared_values.py",
    "tests/test_state_api.py",
    "tests/test_stock_attach_wire.py",
    "tests/test_submit_positional.py",
@@ -302,6 +303,11 @@
       "kind": "function",
       "signature": "(self) -> bool"
      },
+     "note_misfit": {
+      "doc": "Log once that a stored value does not fit; never the value.",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> None"
+     },
      "plane_get": {
       "doc": "",
       "kind": "function",
@@ -339,6 +345,16 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, render: Callable[[], Any], *, uid: str | None=None) -> 'Behavior'"
+     },
+     "shared_get": {
+      "doc": "The value for every visitor, else a copy of the start value; MISSING with no store attached.",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field) -> Any"
+     },
+     "shared_set": {
+      "doc": "Store for every visitor; False with no store (caller writes on the instance).",
+      "kind": "function",
+      "signature": "(self, inst: Any, fld: Field, value: Any) -> bool"
      },
      "stamp": {
       "decorators": [

@@ -28,6 +28,16 @@
   replaces by a plain value or method, and one named `id`, `render` or
   `bind_behavior`. A subclass can still replace an action by an action, a field
   by a field or a property, and drop either with `name = None`.
+- **Breaking:** `RefState(shared=True)` lives in the Channel's state store once a
+  Channel is attached. Before, each process had its own value: under ux-compose
+  `serve dev` a page showed the start value, with several workers each showed
+  another one, and a restart lost it. It keeps text, numbers, lists and dicts;
+  another value raises at the write. A change in place, such as
+  `self.lines.append(...)`, is lost: assign a new list. Locks and clients go into
+  a module variable.
+- A stored value that does not fit the `type=` of its field gives the start value,
+  logged once without the value. Before, a page could fail after a deploy that
+  changed the type. A field with `type=tuple` gets its tuple back, not a list.
 - **Breaking:** `self.save = ...` where `save` is an action raises
   `AttributeError`. Before, the action was gone for every visitor.
 

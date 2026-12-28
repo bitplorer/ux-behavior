@@ -38,6 +38,7 @@
    "tests/test_parity_extra.py",
    "tests/test_planes.py",
    "tests/test_refstate_wire.py",
+   "tests/test_shared_values.py",
    "tests/test_state_api.py",
    "tests/test_stock_attach_wire.py"
   ],
@@ -116,6 +117,11 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, owner: builtins.type, name: str) -> None"
+     },
+     "_fit_read": {
+      "doc": "A stored value can be older than the code: one that does not fit ``type=`` gives the start value.",
+      "kind": "function",
+      "signature": "(self, value: Any, obj: Any, behavior: Any) -> Any"
      },
      "_guard_write": {
       "doc": "",

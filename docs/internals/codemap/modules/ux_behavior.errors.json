@@ -24,6 +24,7 @@
    "tests/test_parity_extra.py",
    "tests/test_planes.py",
    "tests/test_refstate_wire.py",
+   "tests/test_shared_values.py",
    "tests/test_trust_scope.py",
    "tests/test_unnamed_key_validation.py",
    "tests/test_verified_concurrency.py"

@@ -56,6 +56,7 @@
    "MISSING",
    "MemoryPlanes",
    "PlaneBackend",
+   "SharedValues",
    "SubjectBags",
    "client_path",
    "field_key"
@@ -119,6 +120,29 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, key: str, value: Any) -> None"
+     }
+    },
+    "public": true
+   },
+   "SharedValues": {
+    "bases": [],
+    "doc": "``RefState(shared=True)`` in the Channel's state store, for every visitor and worker.",
+    "kind": "class",
+    "methods": {
+     "__init__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, store: Any) -> None"
+     },
+     "read": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, component_id: str) -> dict[str, Any]"
+     },
+     "write": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, component_id: str, name: str, value: Any) -> dict[str, Any]"
      }
     },
     "public": true
