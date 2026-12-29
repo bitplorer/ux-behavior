@@ -491,11 +491,12 @@ class Behavior:
                 action=item.action,
             )
 
-        if result is None:
-            after = _public_state(inst)
-            ops = self.refresh(component_id) if after != before else []
-        elif isinstance(result, list):
-            ops = result
+        if result is None or isinstance(result, list):
+            ops = result or []
+            # a notice says nothing about the page, so what changed is still to be painted
+            if (result is None or ops) and all(op.pair == ("log", "append") for op in ops):
+                if _public_state(inst) != before:
+                    ops = [*self.refresh(component_id), *ops]
         else:
             raise TypeError(
                 f"{action!r} returned {type(result).__name__}; expected list[Op] | None"
