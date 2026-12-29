@@ -323,7 +323,7 @@
       "decorators": [
        "contextmanager"
       ],
-      "doc": "",
+      "doc": "Refuse session, store and shared writes in this context only (contextvar, per task/thread).",
       "kind": "function",
       "signature": "(self) -> Iterator['Behavior']"
      },
