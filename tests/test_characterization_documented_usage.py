@@ -791,13 +791,16 @@ def test_the_actions_of_the_examples_run(blocks):
     app = Behavior.boot("Docs")
     # HOST_SEARCH and the components "results" and "preview" are the reader's own.
     ns: dict = {**vars(ux_behavior), "__name__": "example", "HOST_SEARCH": lambda q: [q]}
+    shown = {}  # two examples of a page may show the same component: the last one runs
     for node in ast.parse("\n".join(blocks)).body:
         if isinstance(node, (ast.ClassDef, ast.Import, ast.ImportFrom)):
             exec(compile(ast.Module([node], []), "example", "exec"), ns)
         if isinstance(node, ast.ClassDef) and issubclass(ns[node.name], Component):
             if "render" not in vars(ns[node.name]):
                 ns[node.name].render = lambda self: ""
-            app.add(ns[node.name])
+            shown[ns[node.name].id] = ns[node.name]
+    for cls in shown.values():
+        app.add(cls)
     with app.trust():
         for name in app.actions() * 2:
             component, method = name.rsplit(".", 1)
