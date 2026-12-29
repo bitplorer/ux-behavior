@@ -24,7 +24,7 @@ import uvicorn
 from fastapi import FastAPI
 from ux_channel import Channel, ChannelConfig
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 PUBLIC_DEV_SECRET = "dev-secret-key-32chars-minimum!!!!"
 _HDR = {
@@ -36,7 +36,7 @@ _HDR = {
 
 class Vault(Component):
     id = "vault"
-    wiped = False
+    wiped = RefState(False)
 
     def render(self):
         return "<div id='vault'></div>"

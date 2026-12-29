@@ -13,14 +13,14 @@ import logging
 
 import pytest
 
-from ux_behavior import AuthorityError, Behavior, Component, action, follow_up
+from ux_behavior import AuthorityError, Behavior, Component, RefState, action, follow_up
 from ux_behavior.root import _FRAMEWORK_TRUST
 from ux_behavior.wire.attach import _payload_from
 
 
 class Vault(Component):
     id = "vault"
-    wiped = False
+    wiped = RefState(False)
 
     def render(self):
         return "<div id='vault'></div>"
@@ -169,7 +169,7 @@ def test_payload_from_form_trusted_is_logged(caplog: pytest.LogCaptureFixture):
 async def test_async_plain_emit_logs_nothing(caplog: pytest.LogCaptureFixture):
     class Quiet(Component):
         id = "quiet"
-        n = 0
+        n = RefState(0)
 
         def render(self):
             return "<div id='quiet'></div>"
@@ -198,7 +198,7 @@ def test_plain_emit_logs_nothing(caplog: pytest.LogCaptureFixture):
 
     class Quiet(Component):
         id = "quiet"
-        n = 0
+        n = RefState(0)
 
         def render(self):
             return "<div id='quiet'></div>"

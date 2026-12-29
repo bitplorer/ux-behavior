@@ -6,12 +6,12 @@ it. It must not collide with the instance the descriptor passes in.
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 
 class Box(Component):
     id = "box"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='box'></div>"

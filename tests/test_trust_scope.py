@@ -5,13 +5,13 @@ import asyncio
 
 import pytest
 
-from ux_behavior import AuthorityError, Behavior, Component, action, follow_up
+from ux_behavior import AuthorityError, Behavior, Component, RefState, action, follow_up
 from ux_behavior.root import _FRAMEWORK_TRUST
 
 
 class Shop(Component):
     id = "shop"
-    refunded = 0
+    refunded = RefState(0)
 
     def render(self):
         return "<div id='shop'></div>"
