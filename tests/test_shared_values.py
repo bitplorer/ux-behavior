@@ -1,4 +1,4 @@
-"""RefState(shared=True) in the Channel's state store, and stored values that no longer fit ``type=``."""
+"""shared=True in the Channel's state store, and stored values that no longer fit ``type=``."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ pytest.importorskip("ux_channel")
 from ux_channel import Channel
 from ux_channel.host.stores import MemoryStateStore
 
-from ux_behavior import AuthorityError, Behavior, Component, MorphState, RefState
+from ux_behavior import AuthorityError, Behavior, Component, MorphState, RefState, action
 from ux_behavior.wire.channel_planes import try_install_channel_planes
 
 SECRET = "test-only-0123456789-abcdefghijklm"
@@ -142,3 +142,45 @@ def test_what_fits(kind, start, stored, read):
     form = Behavior.boot().add(Form)
     form._behavior.state.backend("session").set("form.value", stored)
     assert form.value == read and type(form.value) is type(read)
+
+
+class Wall(Component):
+    id = "wall"
+    lines = MorphState([], shared=True)
+    likes = MorphState(0, shared=True)
+    silent = RefState(0, shared=True)
+
+    def render(self):
+        return f"<p id='wall'>{self.lines} {self.likes}</p>"
+
+    @action
+    def say(self, text: str):
+        self.lines = [*self.lines, text]
+
+    @action
+    def count(self):
+        self.silent += 1
+
+
+def test_a_shared_morph_state_paints_and_every_worker_has_it():
+    store = MemoryStateStore()
+    one, two = _worker(store, Wall), _worker(store, Wall)
+    painted = one._behavior.dispatch("wall.say", text="hello")
+    assert "hello" in str(painted[0].payload)
+    assert two.lines == ["hello"]
+    assert one._behavior.dispatch("wall.count") == []  # a RefState stays silent
+    assert two.silent == 1
+
+
+def test_the_check_for_a_change_reads_the_store_once():
+    store = CountingStore()
+    wall = _worker(store, Wall)
+    wall._behavior.dispatch("wall.count")
+    assert store.reads == 3  # before, the action's own, after
+    assert "_ux_reads" not in vars(wall)
+
+
+@pytest.mark.parametrize("other", [{"backend": "client"}, {"backend": "store"}, {"key": "x"}])
+def test_shared_has_no_other_place(other):
+    with pytest.raises(TypeError, match="leave out backend= and key="):
+        MorphState(0, shared=True, **other)

@@ -134,7 +134,18 @@ def MorphState(
     key: str | None = None,
     type: Any = None,
     validate: Callable[[Any], Any] | None = None,
+    shared: bool = False,
 ) -> Field:
+    """What the page shows. A change is painted, and a reload shows it.
+
+    Each visitor has their own value. ``shared=True``: one value for every visitor, kept
+    like ``RefState(shared=True)``. The page of who changed it is painted, others see it
+    when this component is painted for them again. Never for personal data, as everyone sees it.
+    """
+    if shared:
+        if backend != "session" or key is not None:
+            raise TypeError("shared=True has its own place in the store: leave out backend= and key=")
+        return Field(default, type=type, validate=validate, shared=True)
     if isinstance(backend, str):
         return Field(
             default, plane=backend, key=key, type=type, validate=validate, backend=backend

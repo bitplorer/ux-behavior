@@ -45,7 +45,7 @@ class SubjectBags:
 
 
 class SharedValues:
-    """``RefState(shared=True)`` in the Channel's state store, for every visitor and worker.
+    """``shared=True`` fields in the Channel's state store, for every visitor and worker.
 
     One record per component, without an end: a page reads it once for all its fields.
     """
