@@ -34,6 +34,7 @@
    "tests/test_examples_matrix.py",
    "tests/test_follow_up.py",
    "tests/test_morph_ref.py",
+   "tests/test_notice_paints.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
    "tests/test_planes.py",
