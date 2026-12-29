@@ -19,6 +19,7 @@ import re
 from typing import Any, Callable
 
 from ux_behavior.ops import Op
+from ux_behavior.validate import argument_checks
 
 
 def _normalize_result(result: Any, qualname: str) -> list[Op] | None:
@@ -301,6 +302,10 @@ def action(
     Supports sync and async methods. Return: None | Op | list[Op].
     Nested list[Op] from chrome macros is flattened one level.
 
+    Each argument is checked against the type of its parameter. A parameter with
+    no type takes text, a number, a bool or None. A type that cannot be checked is
+    a ``TypeError`` here.
+
     UI binding (fail-closed)::
 
         button("+", **self.add.ui(sku="tee"))
@@ -310,6 +315,7 @@ def action(
     def deco(f: Callable[..., Any]) -> ActionMethod:
         qualname = getattr(f, "__qualname__", "action")
         is_async = inspect.iscoroutinefunction(f)
+        argument_checks(f)  # raises here, not at the first call
         return ActionMethod(
             f,
             caps=tuple(caps),

@@ -106,7 +106,8 @@
   "imports_internal": {
    "function_level": [],
    "module_level": [
-    "ux_behavior.ops"
+    "ux_behavior.ops",
+    "ux_behavior.validate"
    ],
    "type_checking": []
   },

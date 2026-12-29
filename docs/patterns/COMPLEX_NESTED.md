@@ -439,7 +439,7 @@ class Feed(Component):
         return None
 
     @action(caps=())
-    def apply_page(self, items=None, cursor=None, has_more=True, token=0):
+    def apply_page(self, items: list | None = None, cursor=None, has_more=True, token=0):
         if token and token != int(self._req or 0): return []
         self.loading = False
         self.items = tuple(self.items or ()) + tuple(items or ())
@@ -479,7 +479,7 @@ class ThreadModal(Component):
         return None  # Host loads replies
 
     @action(caps=())
-    def set_replies(self, replies=None):
+    def set_replies(self, replies: list | None = None):
         self.replies = tuple(replies or ())
         return None
 

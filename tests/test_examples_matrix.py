@@ -137,7 +137,7 @@ class Grid(Component):
         return None
 
     @action(caps=())
-    def apply_page(self, items=None, token: int = 0):
+    def apply_page(self, items: list | None = None, token: int = 0):
         if token and token != int(self._req or 0):
             return []
         self.loading = False

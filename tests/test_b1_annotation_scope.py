@@ -1,16 +1,21 @@
-"""B1: list[int] pass-through stays; one bad annotation must not blank the rest.
-
-Live script item3_behavior_b1_type_match.py. ``list[int]`` accepting non-ints
-is the documented pass-through. The sibling case (``n: int`` next to an
-unresolvable annotation) is the hole: today the action runs.
-"""
+"""Every argument of an action is checked against the type of its parameter."""
 
 from __future__ import annotations
+
+from typing import Annotated, Any, Literal, NewType, Optional
 
 import pytest
 
 from ux_behavior import Behavior, Component, ValidationError, action
-from ux_behavior.validate import _matches
+
+
+type Alias = list[str]
+type Nested = dict[str, Nested]
+UserId = NewType("UserId", str)
+
+
+class Row:
+    pass
 
 
 class Box(Component):
@@ -21,71 +26,98 @@ class Box(Component):
         return "<div id='box'></div>"
 
     @action(caps=())
-    def take(self, xs: list[int]):
-        self.got = ("take", xs)
+    def plain(self, x):
+        self.got = x
 
     @action(caps=())
-    def count(self, n: int):
-        self.got = ("count", n)
+    def anything(self, x: Any):
+        self.got = x
 
     @action(caps=())
-    def mixed(self, n: int, ref: "NotDefinedAnywhere" = None):  # noqa: F821
-        self.got = ("mixed", n)
+    def number(self, x: int):
+        self.got = x
+
+    @action(caps=())
+    def union(self, x: str | int):
+        self.got = x
+
+    @action(caps=())
+    def optional(self, x: Optional[Annotated[str, "a title"]]):
+        self.got = x
+
+    @action(caps=())
+    def choice(self, x: Literal["a", 1]):
+        self.got = x
+
+    @action(caps=())
+    def items(self, x: list[str]):
+        self.got = x
+
+    @action(caps=())
+    def alias(self, x: Alias):
+        self.got = x
+
+    @action(caps=())
+    def named(self, x: UserId):
+        self.got = x
+
+    @action(caps=())
+    def table(self, x: dict[str, list[int]]):
+        self.got = x
+
+    @action(caps=())
+    def quoted(self, x: list["Row"]):
+        self.got = x
+
+    @action(caps=())
+    def open_list(self, x: list):
+        self.got = x
+
+    @action(caps=())
+    def open_dict(self, x: dict | None):
+        self.got = x
 
 
-def _app() -> Behavior:
+ROW = Row()
+OBJECT = {"k": "v"}
+
+
+@pytest.mark.parametrize(
+    "name, good, bad",
+    [
+        ("plain", ["t", 1, 1.5, True, None], [OBJECT, ["t"], (), ROW]),
+        ("anything", ["t", None], [OBJECT, ["t"]]),
+        ("number", [3], ["3", None, OBJECT]),
+        ("union", ["t", 1], [None, 1.5, OBJECT, ["t"]]),
+        ("optional", ["t", None], [1, OBJECT, ["t"]]),
+        ("choice", ["a", 1], ["b", True, 1.0, OBJECT]),
+        ("items", [[], ["t"]], ["t", [1], ["t", OBJECT], OBJECT]),
+        ("alias", [["t"]], [[OBJECT], "t"]),
+        ("named", ["t"], [1, OBJECT]),
+        ("table", [{}, {"a": [1]}], [{"a": 1}, {"a": ["1"]}, {1: [1]}, []]),
+        ("quoted", [[ROW]], [[OBJECT], ROW]),
+        ("open_list", [[OBJECT]], [OBJECT, "t"]),
+        ("open_dict", [OBJECT, None], [[OBJECT], "t"]),
+    ],
+)
+def test_an_argument_that_does_not_fit_its_type_is_refused(name, good, bad):
     app = Behavior.boot()
-    app.add(Box)
-    return app
-
-
-def _ran(app: Behavior, name: str, **kwargs: object) -> bool:
-    box = app.get("box")
+    box = app.add(Box)
+    for value in good:
+        app.dispatch(f"box.{name}", x=value)
+        assert box.got is value
     box.got = None
-    try:
-        app.dispatch(name, **kwargs)
-    except ValidationError:
+    for value in bad:
+        with pytest.raises(ValidationError) as refused:
+            app.dispatch(f"box.{name}", x=value)
+        assert list(refused.value.fields) == ["x"]
         assert box.got is None
-        return False
-    return box.got is not None
 
 
-def test_list_int_pass_through_is_kept():
-    """Complex generics are not element-checked. Pin the live script's claim."""
-    app = _app()
-    assert _ran(app, "box.take", xs=["a"])
-    assert app.get("box").got == ("take", ["a"])
-    assert _ran(app, "box.take", xs=5)
-    assert app.get("box").got == ("take", 5)
-    assert _matches(list[int], ["a"]) is True
-    assert _matches(list[int], 5) is True
+@pytest.mark.parametrize("hint", ["NotDefined", "list[NotDefined]", "tuple[int, int]", "Nested", "'not a type'", "3"])
+def test_a_type_that_cannot_be_checked_is_refused_at_the_definition(hint):
+    def save(self, n: int, x=None): ...
 
-
-def test_plain_int_annotation_still_refuses():
-    app = _app()
-    assert _ran(app, "box.count", n="not-an-int") is False
-    assert app.get("box").got is None
-    assert _ran(app, "box.count", n=3)
-    assert app.get("box").got == ("count", 3)
-
-
-def test_unresolved_string_annotation_is_skipped():
-    """An annotation that stays a string is not a type check (today and after)."""
-    assert _matches("int", 1) is True
-    assert _matches("int", "x") is True
-
-
-def test_valid_int_still_runs_beside_unresolvable_annotation():
-    app = _app()
-    assert _ran(app, "box.mixed", n=4)
-    assert app.get("box").got == ("mixed", 4)
-
-
-def test_unresolved_annotation_does_not_disable_sibling_int_check():
-    """One unresolvable hint must not turn off ``n: int`` on the same action."""
-    app = _app()
-    assert _ran(app, "box.mixed", n="not-an-int") is False
-    assert app.get("box").got is None
-    with pytest.raises(ValidationError) as refused:
-        app.dispatch("box.mixed", n="not-an-int")
-    assert list(refused.value.fields) == ["n"]
+    save.__annotations__["x"] = hint
+    with pytest.raises(TypeError, match="save: the type of 'x' cannot be checked"):
+        action(save)

@@ -1,4 +1,4 @@
-"""Action argument binding and light type checks.
+"""Action argument binding and type checks.
 
 The product signature is the @action function (self skipped). Envelope keys
 from Channel Intent (``args=dict``) and BoundAction's ``__call__(*args, **kwargs)``
@@ -9,11 +9,12 @@ are not product parameters. ``apply_defaults`` filling VAR_POSITIONAL as
 from __future__ import annotations
 
 import inspect
-from typing import Any, ForwardRef, get_args, get_origin
+from annotationlib import Format, ForwardRef
+from typing import Annotated, Any, Callable, Literal, Union, evaluate_forward_ref, get_args, get_origin
 
 from ux_behavior.errors import ValidationError
 
-_UNRESOLVED = object()
+_PLAIN = (str, int, float, bool, type(None))
 
 
 def _bind_target(fn: Any) -> Any:
@@ -33,7 +34,7 @@ def _bind_target(fn: Any) -> Any:
 
 def _product_signature(fn: Any) -> inspect.Signature:
     """Signature authors wrote, without self/cls."""
-    sig = inspect.signature(fn)
+    sig = inspect.signature(fn, annotation_format=Format.FORWARDREF)
     params = list(sig.parameters.values())
     if params and params[0].name in ("self", "cls") and params[0].kind in (
         inspect.Parameter.POSITIONAL_ONLY,
@@ -69,6 +70,7 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
     sig = _product_signature(target)
     kwargs = _unpack_intent_args(sig, dict(kwargs))
     provided = set(kwargs)
+    checks = argument_checks(target)
     try:
         bound = sig.bind_partial(**kwargs)
         bound.apply_defaults()
@@ -91,69 +93,66 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
         out[name] = bound.arguments[name]
         if name not in provided:
             continue
-        ann = _resolve_annotation(target, param.annotation)
-        if ann is inspect.Parameter.empty:
-            continue
-        val = out[name]
-        if not _matches(ann, val):
-            errors[name] = f"expected {_ann_name(ann)}, got {type(val).__name__}"
+        if not checks[name](out[name]):
+            errors[name] = f"expected {_type_name(sig.parameters[name].annotation)}, got {type(out[name]).__name__}"
 
     if errors:
         raise ValidationError("invalid action arguments", fields=errors)
     return out
 
 
-def _ann_name(ann: Any) -> str:
-    return getattr(ann, "__name__", str(ann))
+def _type_name(ann: Any) -> str:
+    if ann is inspect.Parameter.empty:
+        return "text, a number, a bool or None"
+    if isinstance(ann, type) and get_origin(ann) is None:
+        return ann.__name__
+    return str(ann)
 
 
-def _resolve_annotation(fn: Any, ann: Any) -> Any:
-    """Resolve one parameter hint. A failure leaves the others in force."""
-    if ann is inspect.Parameter.empty or not isinstance(ann, str):
-        return ann
-    globalns = getattr(fn, "__globals__", {})
-    resolved = _evaluate_annotation(globalns, ann)
-    if resolved is _UNRESOLVED:
-        return ann
-    return resolved
-
-
-def _evaluate_annotation(globalns: dict[str, Any], expr: str) -> Any:
-    try:
-        value = ForwardRef(expr).evaluate(
-            globals=globalns,
-            locals=None,
-            type_params=None,
-        )
-    except Exception:
-        return _UNRESOLVED
-    # A quoted forward ref evaluates to a string. Resolve that name too,
-    # the same second step get_type_hints does, but only for this parameter.
-    if isinstance(value, str):
+def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
+    """One check for each parameter. ``TypeError`` for a type that has none."""
+    globalns = getattr(inspect.unwrap(fn), "__globals__", {})
+    checks = {}
+    for name, param in _product_signature(fn).parameters.items():
+        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+            continue
         try:
-            value = ForwardRef(value).evaluate(
-                globals=globalns,
-                locals=None,
-                type_params=None,
-            )
-        except Exception:
-            return _UNRESOLVED
-    return value
+            # Resolves names in quotes too, also inside a type: list["Row"].
+            ann = evaluate_forward_ref(ForwardRef("_hint"), globals=globalns, locals={"_hint": param.annotation})
+            checks[name] = _check(ann)
+        except Exception as exc:
+            raise TypeError(
+                f"@action {getattr(fn, '__qualname__', fn)}: the type of {name!r} cannot be checked "
+                f"({type(exc).__name__}: {exc}). Use a class, list[...], dict[...], Literal, "
+                "Annotated or a union of these; a name must be defined in the module, above the action."
+            ) from exc
+    return checks
 
 
-def _matches(ann: Any, value: Any) -> bool:
-    if isinstance(ann, str):
-        return True  # unresolved forward ref — skip
-    origin = get_origin(ann)
+def _check(ann: Any) -> Callable[[Any], bool]:
+    if ann in (inspect.Parameter.empty, Any, object):
+        return lambda value: isinstance(value, _PLAIN)
+    if ann is None:
+        ann = type(None)
+    origin, args = get_origin(ann), get_args(ann)
     if origin is None:
-        if ann is Any:
-            return True
-        if isinstance(ann, type):
-            return isinstance(value, ann)
-        return True
-    args = get_args(ann)
-    if type(None) in args:
-        if value is None:
-            return True
-        return any(_matches(a, value) for a in args if a is not type(None))
-    return True
+        if hasattr(ann, "__supertype__"):  # NewType
+            return _check(ann.__supertype__)
+        if hasattr(ann, "__value__"):  # type X = ...
+            return _check(ann.__value__)
+        isinstance(None, ann)  # raises for what is no class
+        return lambda value: isinstance(value, ann)
+    if origin is Annotated:
+        return _check(args[0])
+    if origin is Literal:
+        return lambda value: any(type(value) is type(choice) and value == choice for choice in args)
+    if origin is Union:
+        members = [_check(arg) for arg in args]
+        return lambda value: any(member(value) for member in members)
+    if origin is list:
+        item = _check(args[0])
+        return lambda value: isinstance(value, list) and all(map(item, value))
+    if origin is dict:
+        key, item = map(_check, args)
+        return lambda value: isinstance(value, dict) and all(map(key, value)) and all(map(item, value.values()))
+    raise TypeError(f"no check for {ann}")
