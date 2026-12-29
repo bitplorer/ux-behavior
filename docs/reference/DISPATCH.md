@@ -54,6 +54,26 @@ Uses `inspect.signature` and resolves each parameter annotation on its own (incl
 
 An unknown argument is a `ValidationError` with a message and no field.
 
+### A form as a parameter
+
+A parameter whose type is a dataclass with [ux-valio](https://github.com/bitplorer/ux-valio) fields is a form. The caller sends its fields, each under its own name; the action gets the checked form:
+
+```python
+@dataclass
+class Joining:
+    email: str = EmailValidator()
+    age: int = IntegerValidator(min_value=18)
+
+@action(caps=())
+def join(self, form: Joining):
+    self.sent_to = form.email
+```
+
+- `ux_valio.fill` checks it. Every refused field is in `ValidationError.fields` with a sentence for the visitor.
+- Other parameters stand beside a form. The same name in both is a `TypeError` at `@action`, and so is a form with a `post_set` or `task_*` hook: the check may run more than one time for one call, so saving is the work of the action.
+- `ux_behavior.validate.action_signature(fn)` is the signature that a caller sees, with the fields of the form.
+- ux-behavior does not import ux-valio. An app without forms neither needs nor loads it.
+
 ## 4. Continuations
 
 ```python

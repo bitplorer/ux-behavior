@@ -21,6 +21,7 @@
    "tests/test_every_mode.py",
    "tests/test_examples_matrix.py",
    "tests/test_follow_up.py",
+   "tests/test_form_parameter.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
    "tests/test_planes.py",

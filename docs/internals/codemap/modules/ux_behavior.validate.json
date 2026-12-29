@@ -1,7 +1,9 @@
 {
  "ux_behavior.validate": {
   "consumers": [
-   "tests/test_bind_action_args.py"
+   "docs/reference/DISPATCH.md",
+   "tests/test_bind_action_args.py",
+   "tests/test_form_parameter.py"
   ],
   "doc": "Action argument binding and type checks.",
   "exported_as": [],
@@ -22,7 +24,9 @@
     "stdlib": [
      "__future__",
      "annotationlib",
+     "functools",
      "inspect",
+     "sys",
      "typing"
     ]
    },
@@ -39,6 +43,7 @@
   "layer": "core",
   "path": "src/ux_behavior/validate.py",
   "public": [
+   "action_signature",
    "argument_checks",
    "bind_action_args"
   ],
@@ -61,6 +66,27 @@
     "public": false,
     "signature": "(fn: Any) -> inspect.Signature"
    },
+   "_read_action": {
+    "decorators": [
+     "lru_cache(maxsize=1024)"
+    ],
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(target: Any) -> tuple[inspect.Signature, dict[str, Any], dict[str, Any]]"
+   },
+   "_read_forms": {
+    "doc": "Each parameter whose type is a form: its class, and the types of its fields.",
+    "kind": "function",
+    "public": false,
+    "signature": "(fn: Any) -> dict[str, tuple[type, dict[str, Any]]]"
+   },
+   "_resolve": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(fn: Any, ann: Any) -> Any"
+   },
    "_type_name": {
     "doc": "",
     "kind": "function",
@@ -73,8 +99,14 @@
     "public": false,
     "signature": "(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[str, Any]"
    },
+   "action_signature": {
+    "doc": "What a caller sends: the parameters of the action, with the fields of a form in place of the form.",
+    "kind": "function",
+    "public": true,
+    "signature": "(fn: Any) -> inspect.Signature"
+   },
    "argument_checks": {
-    "doc": "One check for each parameter. ``TypeError`` for a type that has none.",
+    "doc": "One check for each parameter that is no form. ``TypeError`` for a type that has none.",
     "kind": "function",
     "public": true,
     "signature": "(fn: Any) -> dict[str, Callable[[Any], bool]]"

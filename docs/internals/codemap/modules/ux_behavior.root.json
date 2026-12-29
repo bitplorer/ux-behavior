@@ -47,6 +47,7 @@
    "tests/test_every_mode.py",
    "tests/test_examples_matrix.py",
    "tests/test_follow_up.py",
+   "tests/test_form_parameter.py",
    "tests/test_instance_payload.py",
    "tests/test_live_channel.py",
    "tests/test_local.py",
