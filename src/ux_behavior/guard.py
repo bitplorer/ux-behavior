@@ -38,7 +38,7 @@ def refuse_assignment(inst: Any, name: str) -> None:
     where = f"{type(inst).__name__}.{name}"
     raise AttributeError(
         f"{where} is not a state field, so an action would change it for every visitor. "
-        f"Write {name} = MorphState(...) in the class, or {name} = RefState(..., shared=True) "
+        f"Write {name} = MorphState(...) in the class, or {name} = MorphState(..., shared=True) "
         "for one value that everybody has"
     )
 
@@ -132,6 +132,6 @@ def refuse_shared_default(owner: str, name: str, value: Any) -> None:
     kind = type(value).__name__
     raise TypeError(
         f"{owner}.{name} is one {kind} for every visitor. Write {name} = MorphState({value!r}) if each "
-        f"visitor has their own, {name} = RefState({value!r}, shared=True) for one that everybody has, "
+        f"visitor has their own, {name} = MorphState({value!r}, shared=True) for one that everybody has, "
         f"or {name.upper()} for one that never changes"
     )

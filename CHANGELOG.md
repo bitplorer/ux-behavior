@@ -12,6 +12,11 @@
   ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
   raises. The environment, the stores and the secrets are no settings.
 
+### Added
+
+- `MorphState(..., shared=True)`: one value for every visitor that the page shows. Until now shared data had to be a
+  `RefState(shared=True)`, whose change is not painted. A check for "changed" reads the store once per component.
+
 ### Changed
 
 - **Security, breaking:** an action can only assign state fields. `self.last = sku` on a plain attribute was
