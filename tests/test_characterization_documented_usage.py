@@ -100,8 +100,9 @@ def test_start_here_cart_badge_dispatch_and_registry():
     app = Behavior.boot(title="Cart")
     app.add(CartBadge)
     ops = app.dispatch("cart.badge.add", sku="tee")
-    assert [op.pair for op in ops] == [("log", "append")]
-    assert ops[0].payload["message"] == "Added"
+    assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
+    assert ">1<" in str(ops[0].payload)
+    assert ops[1].payload["message"] == "Added"
     assert app.get("cart.badge").count == 1
     assert list(app.components().keys()) == ["cart.badge"]
     copied = app.components()
@@ -125,7 +126,7 @@ def test_readme_public_add_returns_notify_and_bumps_count():
     app = Behavior.boot("Shop", strict_caps=True)
     app.add(Cart)
     ops = app.dispatch("cart.add", sku="tee")
-    assert ops[0].fq == "log.append"
+    assert [op.fq for op in ops] == ["ui.dom.morph", "log.append"]
     assert app.get("cart").count == 1
     assert app.actions("cart") == ["cart.add"]
 

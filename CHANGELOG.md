@@ -15,7 +15,7 @@
 ### Changed
 
 - **Breaking:** an action that changed its state and returned only a notice, `return notify("Saved")`, paints the
-  component as well. Before, the visitor saw the notice and the old page until a reload. Any other list of ops is sent as
+  component as well. Before, the visitor saw the notice and the old page until a reload, as in the first example of the README. Any other list of ops is sent as
   it is, and `return []` still paints nothing.
 - **Security, breaking:** every argument of an action is checked against the type of
   its parameter: unions, `Annotated`, `Literal`, `NewType`, aliases and what is inside
