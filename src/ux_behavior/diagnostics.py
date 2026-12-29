@@ -95,7 +95,6 @@ HINTS: dict[str, str] = {
     "DRIVER_FAILED": "Fix Channel domain registration or omit app.use for that domain.",
     "DRIVERS_REPORT": "Domain drivers registered on Channel.",
     "REGION_EMPTY": "app.region(render) or pass region= to attach().",
-    "COMPONENT_REPLACE": "Use unique component id= to avoid overwriting.",
     "TRUST_ON": "Leave trust() ASAP; never enable in production request paths.",
     "TRUST_OFF": "strict_caps restored.",
     "PREVIEW_ON": "Writes to session/store raise until the with-block exits.",

@@ -14,6 +14,10 @@
 
 ### Changed
 
+- **Breaking:** `app.add` raises `ValueError` for a second component with an id that is taken. Before, the second one
+  replaced the first with only a diagnostic (`COMPONENT_REPLACE`, which is gone). Adding the same object again is fine.
+- **Breaking:** `bind(Dialog.ask)`, on the class, raises `TypeError`. Before, it gave a button that no component
+  answered. Bind the action of the component that was added.
 - **Security, breaking:** every argument of an action is checked against the type of
   its parameter: unions, `Annotated`, `Literal`, `NewType`, aliases and what is inside
   `list[...]` and `dict[...]`. Before, those let any value through. A parameter with no
