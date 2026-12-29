@@ -140,7 +140,7 @@ def MorphState(
 
     Each visitor has their own value. ``shared=True``: one value for every visitor, kept
     like ``RefState(shared=True)``. The page of who changed it is painted, others see it
-    at their next action or reload. Never for personal data, as everyone sees it.
+    when this component is painted for them again. Never for personal data, as everyone sees it.
     """
     if shared:
         if backend != "session" or key is not None:

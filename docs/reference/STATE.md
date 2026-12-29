@@ -105,8 +105,8 @@ lives in the Channel's state store, so every worker sees it and a restart keeps
 it. Before that it is an attribute of the instance, and what was written then is
 the start value.
 
-- A changed `MorphState(shared=True)` paints the page of the visitor who changed it. Others see it at their next
-  action or reload.
+- A changed `MorphState(shared=True)` paints the page of the visitor who changed it. Others see it when this component
+  is painted for them again: after a reload, or an action of theirs that changes it.
 - `shared=True` checks nothing: whoever may run the action may change the value for everybody.
 - Everyone sees it: nothing personal and no secret in there.
 - It keeps text, numbers, `True`, `False`, `None`, lists and dicts whose keys are
