@@ -140,8 +140,14 @@ def _check(ann: Any) -> Callable[[Any], bool]:
             return _check(ann.__supertype__)
         if hasattr(ann, "__value__"):  # type X = ...
             return _check(ann.__value__)
-        isinstance(None, ann)  # raises for what is no class
+        if not isinstance(ann, type):
+            raise TypeError(f"no check for {ann!r}")
+        isinstance(None, ann)  # raises for a Protocol or a TypedDict
+        if ann is float:  # a browser sends 3.0 as 3
+            return lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)
         return lambda value: isinstance(value, ann)
+    if not args:  # typing.List with no item type
+        return _check(origin)
     if origin is Annotated:
         return _check(args[0])
     if origin is Literal:

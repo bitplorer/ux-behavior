@@ -392,7 +392,7 @@ class Undo(Component):
     def render(self):
         return f"<div id='undo' data-open='{self.open}'>{escape(self.label)}</div>"
     @action(caps=())
-    def show(self, label: str = "", payload=None):
+    def show(self, label: str = "", payload: dict | None = None):
         self.label, self.payload, self.open = label, payload, True
         follow_up("undo.expire", "undo.hide")
         return None

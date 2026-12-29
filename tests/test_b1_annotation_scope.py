@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal, NewType, Optional
+from typing import Annotated, Any, List, Literal, NewType, Optional, TypedDict
 
 import pytest
 
@@ -16,6 +16,10 @@ UserId = NewType("UserId", str)
 
 class Row:
     pass
+
+
+class Shape(TypedDict):
+    n: int
 
 
 class Box(Component):
@@ -51,6 +55,14 @@ class Box(Component):
 
     @action(caps=())
     def items(self, x: list[str]):
+        self.got = x
+
+    @action(caps=())
+    def numbers(self, x: list[float]):
+        self.got = x
+
+    @action(caps=())
+    def old_list(self, x: List):
         self.got = x
 
     @action(caps=())
@@ -92,6 +104,8 @@ OBJECT = {"k": "v"}
         ("optional", ["t", None], [1, OBJECT, ["t"]]),
         ("choice", ["a", 1], ["b", True, 1.0, OBJECT]),
         ("items", [[], ["t"]], ["t", [1], ["t", OBJECT], OBJECT]),
+        ("numbers", [[1, 2.5]], [[True], ["1"], 1]),
+        ("old_list", [[OBJECT]], [OBJECT]),
         ("alias", [["t"]], [[OBJECT], "t"]),
         ("named", ["t"], [1, OBJECT]),
         ("table", [{}, {"a": [1]}], [{"a": 1}, {"a": ["1"]}, {1: [1]}, []]),
@@ -114,7 +128,7 @@ def test_an_argument_that_does_not_fit_its_type_is_refused(name, good, bad):
         assert box.got is None
 
 
-@pytest.mark.parametrize("hint", ["NotDefined", "list[NotDefined]", "tuple[int, int]", "Nested", "'not a type'", "3"])
+@pytest.mark.parametrize("hint", ["NotDefined", "list[NotDefined]", "tuple[int, int]", "Nested", "'not a type'", "3", "(int, str)", "Shape"])
 def test_a_type_that_cannot_be_checked_is_refused_at_the_definition(hint):
     def save(self, n: int, x=None): ...
 
