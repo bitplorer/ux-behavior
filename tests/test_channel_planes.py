@@ -45,25 +45,23 @@ def _install_fake_channel(monkeypatch, *, per_visitor=True, state=None):
     who = {"subject": None}
     ux = types.ModuleType("ux_channel")
     ux.state = state or (lambda ch, allow=(): SimpleNamespace(client=_Client()))
-    ssr = types.ModuleType("ux_channel.host.ssr_state")
-    if per_visitor:
-        ssr.NoSessionSubject = type("NoSessionSubject", (RuntimeError,), {})
-    ctx = types.ModuleType("ux_channel.host.context")
-    ctx.current_verified = lambda: (
-        SimpleNamespace(subject=who["subject"]) if who["subject"] else None
-    )
     host = types.ModuleType("ux_channel.host")
-    host.ssr_state, host.context = ssr, ctx
-    for mod in (ux, host, ssr, ctx):
+    if per_visitor:
+        host.current_verified = lambda: (
+            SimpleNamespace(subject=who["subject"]) if who["subject"] else None
+        )
+    for mod in (ux, host):
         mod.__spec__ = importlib.machinery.ModuleSpec(mod.__name__, loader=None)
         monkeypatch.setitem(sys.modules, mod.__name__, mod)
     return lambda subject: who.update(subject=subject)
 
 
-def test_refuses_channel_without_per_visitor_session(monkeypatch):
+def test_refuses_a_channel_that_cannot_say_who_acts(monkeypatch):
     _install_fake_channel(monkeypatch, per_visitor=False)
-    with pytest.raises(RuntimeError, match="NoSessionSubject"):
-        try_install_channel_planes(Behavior.boot(), object())
+    app = Behavior.boot()
+    with pytest.raises(ImportError, match="current_verified"):
+        try_install_channel_planes(app, object())
+    assert "channel" not in app.state.report.values()
 
 
 def test_state_failure_raises_not_memory_fallback(monkeypatch):

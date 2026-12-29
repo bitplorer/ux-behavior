@@ -65,7 +65,7 @@ A setting can also switch a protection off. That is your app's decision:
    `**settings` replace their defaults.
 6. Register region paint callable
 7. Register ux_behavior.dispatch handler (prefer async)
-8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `NoSessionSubject` (per-visitor session keys, #81+) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
+8. try_install_channel_planes (unlocked only). Fails closed: if ux-channel lacks `ux_channel.host.current_verified` (who the running action is for) or `state(ch)` fails, attach raises (`PLANES_INSTALL_FAILED`) instead of keeping the shared memory planes
 9. try_register_drivers for agreed domain names
 10. Set _wire, diagnostic ATTACH_OK
 ```
@@ -116,7 +116,7 @@ Host-only. Not a Behavior `Op`. Not on the frozen public surface.
 
 ```python
 from ux_behavior.wire import client_event
-from ux_channel.protocol.types import Result
+from ux_channel import Result
 
 @ch.on("cart.add")
 async def cart_add(ctx, sku: str):

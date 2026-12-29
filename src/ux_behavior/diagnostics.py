@@ -83,8 +83,8 @@ HINTS: dict[str, str] = {
         "Client mirror kept locally; fix Channel client.set or path allowlist."
     ),
     "PLANES_INSTALL_FAILED": (
-        "Attach refused: per-visitor planes need ux-channel with NoSessionSubject "
-        "(#81+) and a working state(ch). Memory planes are shared by all visitors."
+        "Attach refused: per-visitor planes need ux-channel with "
+        "ux_channel.host.current_verified and a working state(ch). Memory planes are shared by all visitors."
     ),
     "PLANES_INSTALLED": "Session/client backends now use Channel.",
     "REF_SHARED": (

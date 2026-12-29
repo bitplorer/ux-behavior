@@ -48,7 +48,7 @@ async def test_attached_untrusted_capped_async_dispatch_raises():
 
 async def _channel_dispatch(app, *, cap: str | None):
     """Real Channel path: Intent on the registry -> ux_behavior.dispatch handler."""
-    from ux_channel.protocol.types import Intent
+    from ux_channel import Intent
 
     ch = app._wire
     args = {"ux_action": "vault.wipe"}

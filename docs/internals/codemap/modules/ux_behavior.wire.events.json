@@ -17,11 +17,7 @@
    "type_checking": []
   },
   "imports_external": {
-   "function_level": {
-    "ux-channel": [
-     "ux_channel.protocol.ops"
-    ]
-   },
+   "function_level": {},
    "module_level": {
     "stdlib": [
      "__future__",
