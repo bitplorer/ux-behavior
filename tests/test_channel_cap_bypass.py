@@ -9,12 +9,12 @@ pytest.importorskip("fastapi")
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ux_behavior import AuthorityError, Behavior, Component, action
+from ux_behavior import AuthorityError, Behavior, Component, RefState, action
 
 
 class Vault(Component):
     id = "vault"
-    wiped = False
+    wiped = RefState(False, shared=True)
 
     def render(self):
         return "<div id='vault'></div>"

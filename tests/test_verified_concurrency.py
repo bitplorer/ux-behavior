@@ -11,13 +11,13 @@ import asyncio
 
 import pytest
 
-from ux_behavior import AuthorityError, Behavior, Component, action
+from ux_behavior import AuthorityError, Behavior, Component, RefState, action
 
 
 class Vault(Component):
     id = "vault"
-    wiped = False
-    plain_ran = False
+    wiped = RefState(False)
+    plain_ran = RefState(False)
     entered: asyncio.Event
     release: asyncio.Event
 

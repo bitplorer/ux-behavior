@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from ux_behavior import Behavior, Component, ValidationError, action
+from ux_behavior import Behavior, Component, RefState, ValidationError, action
 
 
 class Box:
@@ -17,7 +17,7 @@ class Box:
 
 class Demo(Component):
     id = "demo"
-    seen = "unset"
+    seen = RefState('unset')
 
     def render(self):
         return "<div id='demo'></div>"

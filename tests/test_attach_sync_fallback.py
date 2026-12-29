@@ -13,12 +13,12 @@ import types
 
 import pytest
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 
 class Vault(Component):
     id = "vault"
-    wiped = False
+    wiped = RefState(False)
 
     def render(self):
         return "<div id='vault'></div>"

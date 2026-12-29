@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 from ux_behavior.validate import bind_action_args
 
 
 class Cart(Component):
     id = "cart"
-    n: int = 0
+    n = RefState(0)
 
     def render(self):
         return str(self.n)

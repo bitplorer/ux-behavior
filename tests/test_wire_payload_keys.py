@@ -14,12 +14,12 @@ import types
 
 import pytest
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 
 class Gate(Component):
     id = "gate"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='gate'></div>"
