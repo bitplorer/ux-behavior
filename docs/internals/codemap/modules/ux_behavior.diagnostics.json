@@ -22,6 +22,7 @@
    "module_level": {
     "stdlib": [
      "__future__",
+     "collections",
      "dataclasses",
      "datetime",
      "logging",
@@ -43,6 +44,8 @@
    "Diagnostics",
    "HINTS",
    "Level",
+   "MAX_EVENTS",
+   "MAX_TEXT",
    "log"
   ],
   "symbols": {
@@ -58,7 +61,7 @@
    },
    "Diagnostics": {
     "bases": [],
-    "doc": "",
+    "doc": "Keeps the last ``MAX_EVENTS`` events; text over ``MAX_TEXT`` characters is cut.",
     "kind": "class",
     "methods": {
      "__init__": {
@@ -113,6 +116,12 @@
      }
     },
     "public": true
+   },
+   "_short": {
+    "doc": "Long text cut: a caller can put any amount of it in a message.",
+    "kind": "function",
+    "public": false,
+    "signature": "(value: Any) -> Any"
    }
   }
  }

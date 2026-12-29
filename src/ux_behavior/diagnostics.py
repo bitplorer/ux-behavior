@@ -8,6 +8,7 @@ Server logs may still record codes + safe messages.
 from __future__ import annotations
 
 import logging
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -15,6 +16,9 @@ from typing import Any, Literal
 Level = Literal["info", "warn", "error"]
 
 log = logging.getLogger("ux_behavior")
+
+MAX_EVENTS = 1000
+MAX_TEXT = 500
 
 # Developer-only next steps — never attach when developer_hints is False.
 HINTS: dict[str, str] = {
@@ -114,10 +118,24 @@ class DiagEvent:
     )
 
 
+def _short(value: Any) -> Any:
+    """Long text cut: a caller can put any amount of it in a message."""
+    if isinstance(value, str) and len(value) > MAX_TEXT:
+        return value[:MAX_TEXT] + "…"
+    if isinstance(value, dict):
+        return {_short(k): _short(v) for k, v in value.items()}
+    return value
+
+
 class Diagnostics:
+    """Keeps the last ``MAX_EVENTS`` events; text over ``MAX_TEXT`` characters is cut.
+
+    Loop over ``list(diagnostics.events)``: other threads add events meanwhile.
+    """
+
     def __init__(self, *, developer_hints: bool = False) -> None:
         self.developer_hints = developer_hints
-        self.events: list[DiagEvent] = []
+        self.events: deque[DiagEvent] = deque(maxlen=MAX_EVENTS)
 
     def _emit(
         self,
@@ -132,12 +150,13 @@ class Diagnostics:
             next_step = HINTS.get(code, "") if hint is None else hint
         else:
             next_step = ""
+        message, context = _short(message), _short(context)
         ev = DiagEvent(
             level=level,
             code=code,
             message=message,
             hint=next_step,
-            context=dict(context),
+            context=context,
         )
         self.events.append(ev)
         line = f"[{code}] {message}"
@@ -164,11 +183,11 @@ class Diagnostics:
 
     def summary(self) -> dict[str, Any]:
         counts = {"info": 0, "warn": 0, "error": 0}
-        for e in self.events:
+        for e in list(self.events):
             counts[e.level] = counts.get(e.level, 0) + 1
         return {
             "counts": counts,
-            "codes": [e.code for e in self.events],
+            "codes": [e.code for e in list(self.events)],
             "events": [
                 {
                     "level": e.level,
@@ -178,7 +197,7 @@ class Diagnostics:
                     "context": e.context if self.developer_hints else {},
                     "at": e.at,
                 }
-                for e in self.events
+                for e in list(self.events)
             ],
             "developer_hints": self.developer_hints,
         }
@@ -187,16 +206,16 @@ class Diagnostics:
         self.events.clear()
 
     def has_errors(self) -> bool:
-        return any(e.level == "error" for e in self.events)
+        return any(e.level == "error" for e in list(self.events))
 
     def has_warnings(self) -> bool:
-        return any(e.level == "warn" for e in self.events)
+        return any(e.level == "warn" for e in list(self.events))
 
     def last_hint(self) -> str:
         """Next step from the most recent warn/error, or empty when hints off."""
         if not self.developer_hints:
             return ""
-        for e in reversed(self.events):
+        for e in reversed(list(self.events)):
             if e.level in ("warn", "error") and e.hint:
                 return e.hint
         return ""

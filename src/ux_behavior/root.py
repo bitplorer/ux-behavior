@@ -75,6 +75,7 @@ def _public_state(inst: Any) -> dict[str, Any]:
 
 
 _TRUST_SCOPE: ContextVar[frozenset] = ContextVar("ux_behavior_trust_scope", default=frozenset())
+_PREVIEW_SCOPE: ContextVar[frozenset] = ContextVar("ux_behavior_preview_scope", default=frozenset())
 
 
 class Behavior:
@@ -102,7 +103,6 @@ class Behavior:
         self.domains = domains or default_table()
         self.state = StateAPI(self)
         self._continuation_scope = _ContinuationScope()
-        self._preview = False
         # Visitor subject source; the wire door installs Channel's verified Cap subject.
         self._visitor: Callable[[], str | None] | None = None
         self._refs = SubjectBags()
@@ -113,7 +113,7 @@ class Behavior:
             "ux_channel": False,
         }
         self._wire: Any = None
-        self._trust_key = object()
+        self._scope_key = object()
         self._region_render: Callable[[], Any] | None = None
         self._region_uid: str | None = None
 
@@ -230,7 +230,7 @@ class Behavior:
         """Store for every visitor; False with no store (caller writes on the instance)."""
         if self._shared is None:
             return False
-        if self._preview:
+        if self.is_preview:
             raise AuthorityError(f"preview cannot write shared field {fld.name!r}")
         cid = str(inst.id)
         try:
@@ -257,7 +257,7 @@ class Behavior:
             )
 
     def plane_set(self, plane: str, inst: Any, fld: Field, value: Any) -> None:
-        if self._preview and plane in {"session", "store"}:
+        if self.is_preview and plane in {"session", "store"}:
             raise AuthorityError(
                 f"preview cannot write {plane} field {fld.name!r}"
             )
@@ -290,17 +290,17 @@ class Behavior:
 
     @property
     def is_preview(self) -> bool:
-        return self._preview
+        return self._scope_key in _PREVIEW_SCOPE.get()
 
     @contextmanager
     def preview(self) -> Iterator["Behavior"]:
-        prev = self._preview
-        self._preview = True
+        """Refuse session, store and shared writes in this context only (contextvar, per task/thread)."""
+        token = _PREVIEW_SCOPE.set(_PREVIEW_SCOPE.get() | {self._scope_key})
         self.diagnostics.info("PREVIEW_ON", "preview mode enabled")
         try:
             yield self
         finally:
-            self._preview = prev
+            _PREVIEW_SCOPE.reset(token)
             self.diagnostics.info("PREVIEW_OFF", "preview mode disabled")
 
     @contextmanager
@@ -312,7 +312,7 @@ class Behavior:
         Never start a long-lived worker, queue consumer, or background task
         inside ``trust()``: that task keeps trust for its whole life.
         """
-        token = _TRUST_SCOPE.set(_TRUST_SCOPE.get() | {self._trust_key})
+        token = _TRUST_SCOPE.set(_TRUST_SCOPE.get() | {self._scope_key})
         self.diagnostics.warn("TRUST_ON", "Cap checks skipped in this trust() context")
         try:
             yield self
@@ -321,7 +321,7 @@ class Behavior:
             self.diagnostics.info("TRUST_OFF", "trust() context closed")
 
     def _is_trusted(self, trusted: bool) -> bool:
-        return bool(trusted) or self._trust_key in _TRUST_SCOPE.get()
+        return bool(trusted) or self._scope_key in _TRUST_SCOPE.get()
 
     def _take_trust(self, kwargs: dict[str, Any]) -> bool:
         """Trust only when ``_trusted`` is the private sentinel.
