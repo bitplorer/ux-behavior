@@ -153,7 +153,7 @@
     "signature": "(owner: str, name: str, value: Any) -> None"
    },
    "to_store": {
-    "doc": "*value* for a field: a list that an action read from another field becomes an ordinary one.",
+    "doc": "*value* for a field: a list that an action read becomes an ordinary one, also if a thread of it writes.",
     "kind": "function",
     "public": true,
     "signature": "(value: Any, inst: Any, name: str) -> Any"

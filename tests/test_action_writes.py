@@ -236,6 +236,19 @@ def test_a_loop_over_a_field_converts_it_once_and_sees_a_new_value():
     _run(do)
 
 
+def test_a_list_that_a_thread_of_the_action_assigns_is_an_ordinary_one():
+    async def do(self):
+        lines = self.lines
+        await asyncio.get_running_loop().run_in_executor(None, setattr, self, "typed", lines)
+
+    app = Behavior.boot()
+    cart = Cart()
+    cart.do = do
+    app.add(cart)
+    asyncio.run(app.async_dispatch("cart.run_async"))
+    assert type(cart.typed) is list
+
+
 def test_a_cached_property_is_refused():
     def go(self):
         return None
