@@ -20,6 +20,43 @@ token = RefState(None)
 
 Sugar: `UiState` (session), `PrefState` (client), `KeepState` (store).
 
+## What an action may write
+
+One instance of a component serves every visitor. So in an action only a state field can be
+assigned, and anything else raises at its line, in production too:
+
+```python
+class Cart(Component):
+    lines = MorphState([])
+
+    @action(caps=())
+    def add(self, sku: str = ""):
+        self.lines = [*self.lines, sku]
+        # self.lines.append(sku)   RuntimeError: a change in place is not kept
+        # self.last = sku          AttributeError: every visitor would see it
+```
+
+- `self.lines += [sku]` is an assignment and works. To sort or cut a list for yourself, copy it: `list(self.lines)`.
+- Private names (`self._last`) are no exception. For one value that everybody has, write
+  `RefState(..., shared=True)`. A cache, a lock or a client belongs in a module variable.
+- `__init__` and code at the start of the app may assign any attribute.
+- `lines = []` in the class body of a component with actions raises `TypeError` when the class is made. A constant has
+  an upper-case name: `SIZES = ["s", "m"]`.
+- A per-visitor `RefState` is an object of this process: a change in place is kept there.
+
+A `functools.cached_property` in such a class raises too: the value for the first visitor would stay for all. Write
+`@property`.
+
+The check does not see these, so avoid them in an action:
+
+- what is changed in an object that `__init__` or the start of the app put on the component: a list
+  (`self.log.append(...)`), a helper (`self.helper.last = ...`), or a component that was not added to the app, whose state
+  fields have one value for everybody as well;
+- a class attribute (`type(self).last = ...`), `vars(self)[...]` and `object.__setattr__`;
+- a `threading.Thread` or `loop.run_in_executor` that the action starts. `asyncio.to_thread` and a task are seen;
+- a set or an object of your own that is changed inside a state field;
+- a component that does not inherit `Component`.
+
 ## Dirty projection
 
 On `return None`, Behavior compares public instance state **excluding RefState fields**.

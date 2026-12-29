@@ -18,6 +18,7 @@ import json
 import re
 from typing import Any, Callable
 
+from ux_behavior.guard import acting
 from ux_behavior.ops import Op
 from ux_behavior.validate import argument_checks
 
@@ -272,12 +273,14 @@ class ActionMethod:
         if self._is_async:
 
             async def _run() -> list[Op] | None:
-                result = await self._fn(instance, *args, **kwargs)
+                with acting():
+                    result = await self._fn(instance, *args, **kwargs)
                 return _normalize_result(result, self._qualname)
 
             return _run()
 
-        result = self._fn(instance, *args, **kwargs)
+        with acting():
+            result = self._fn(instance, *args, **kwargs)
         return _normalize_result(result, self._qualname)
 
     def ui(self, **kwargs: Any) -> dict[str, str]:

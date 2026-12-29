@@ -6,8 +6,7 @@ from typing import Annotated, Any, List, Literal, NewType, Optional, TypedDict
 
 import pytest
 
-from ux_behavior import Behavior, Component, ValidationError, action
-
+from ux_behavior import Behavior, Component, RefState, ValidationError, action
 
 type Alias = list[str]
 type Nested = dict[str, Nested]
@@ -24,7 +23,7 @@ class Shape(TypedDict):
 
 class Box(Component):
     id = "box"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='box'></div>"

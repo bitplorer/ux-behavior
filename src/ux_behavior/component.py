@@ -19,6 +19,7 @@ from typing import Any, AsyncIterator, Protocol, runtime_checkable
 
 from ux_behavior.action import ActionMethod
 from ux_behavior.fields import Field
+from ux_behavior.guard import is_guarded, may_write, refuse_assignment, refuse_shared_default
 
 
 @runtime_checkable
@@ -99,6 +100,14 @@ class Component(metaclass=_ComponentMeta):
     either with ``name = None``. ``id``, ``render`` and ``bind_behavior`` are never a
     field or an action.
 
+    **What an action may write**
+
+    State fields, by assignment. The instance serves every visitor, so an action that
+    assigns anything else raises ``AttributeError``, and a list or dict of a state field
+    that it changes in place raises ``RuntimeError``. ``__init__`` and code at the start
+    of the app may assign what they like. A class with actions takes no list, dict or
+    set as a class attribute, but for constants (``NAMES = [...]``).
+
     ``bind_behavior`` is called by ``Behavior.add`` so plane-aware fields work.
 
     ``__render__`` / ``__async_render__`` are intentionally unimplemented
@@ -126,9 +135,22 @@ class Component(metaclass=_ComponentMeta):
                 # a plain default or hook in a base may become a field or action
                 if _kind(value) or klass is Component:
                     raise _clash(cls.__qualname__, name, value, winner)
+        if any(isinstance(value, ActionMethod) for value in winners.values()):
+            for name, value in winners.items():
+                refuse_shared_default(cls.__qualname__, name, value)
 
     def __init__(self) -> None:
         self._behavior: Any = None
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if is_guarded(self) and not may_write(self, name):
+            refuse_assignment(self, name)
+        super().__setattr__(name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if is_guarded(self) and not may_write(self, name, "__delete__"):
+            refuse_assignment(self, name)
+        super().__delattr__(name)
 
     def bind_behavior(self, behavior: Any) -> None:
         self._behavior = behavior

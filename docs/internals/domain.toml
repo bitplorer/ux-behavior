@@ -49,7 +49,7 @@ symbols = ["ux_behavior:Component", "ux_behavior:action", "ux_behavior:bind"]
 
 [[owns]]
 concept = "morph-state"
-modules = ["ux_behavior.fields", "ux_behavior.planes", "ux_behavior.state_api"]
+modules = ["ux_behavior.fields", "ux_behavior.guard", "ux_behavior.planes", "ux_behavior.state_api"]
 symbols = ["ux_behavior:MorphState", "ux_behavior:RefState", "ux_behavior:StateAPI"]
 
 [[owns]]
