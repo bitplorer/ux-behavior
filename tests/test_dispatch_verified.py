@@ -11,14 +11,14 @@ import asyncio
 
 import pytest
 
-from ux_behavior import AuthorityError, Behavior, Component, action
+from ux_behavior import AuthorityError, Behavior, Component, RefState, action
 
 
 class Vault(Component):
     id = "vault"
-    wiped = False
-    child_ran = False
-    task: asyncio.Task | None = None
+    wiped = RefState(False)
+    child_ran = RefState(False)
+    task = RefState(None)
 
     def render(self):
         return "<div id='vault'></div>"

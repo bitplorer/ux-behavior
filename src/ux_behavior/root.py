@@ -58,6 +58,8 @@ def _without_payload_trust(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _public_state(inst: Any) -> dict[str, Any]:
+    inst = copy.copy(inst)
+    vars(inst)["_ux_reads"] = {}  # one read of the store, for all shared fields
     out = {k: v for k, v in vars(inst).items() if not k.startswith("_")}
     cls = type(inst)
     for key in dir(cls):
@@ -236,7 +238,7 @@ class Behavior:
         except TypeError as exc:
             # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
             raise RuntimeError(
-                f"RefState {fld.name!r} is shared, so it lives in the state store: {exc}. "
+                f"State field {fld.name!r} is shared, so it lives in the state store: {exc}. "
                 "Keep anything else, such as a lock or a client, in a module variable."
             ) from exc
         if (reads := vars(inst).get("_ux_reads")) is not None:
@@ -383,11 +385,11 @@ class Behavior:
             )
         for klass in type(inst).__mro__:
             for name, fld in vars(klass).items():
-                if isinstance(fld, Field) and fld.plane == "ref" and fld.shared:
+                if isinstance(fld, Field) and fld.shared:
                     # info, not warn: kits share on purpose; warn printed every boot
                     self.diagnostics.info(
                         "REF_SHARED",
-                        f"{cid}.{name} is RefState(shared=True): one "
+                        f"{cid}.{name} is shared=True: one "
                         "value for every visitor",
                         id=cid,
                         field=name,

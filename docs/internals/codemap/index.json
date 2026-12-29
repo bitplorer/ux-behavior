@@ -159,6 +159,7 @@
    "morph-state": {
     "modules": [
      "ux_behavior.fields",
+     "ux_behavior.guard",
      "ux_behavior.planes",
      "ux_behavior.state_api"
     ],
@@ -390,6 +391,7 @@
    ],
    "modules": [
     "ux_behavior.fields",
+    "ux_behavior.guard",
     "ux_behavior.planes",
     "ux_behavior.state_api"
    ],
@@ -615,6 +617,7 @@
   "ux_behavior.errors": "core",
   "ux_behavior.events": "core",
   "ux_behavior.fields": "core",
+  "ux_behavior.guard": "core",
   "ux_behavior.isolation": "tooling",
   "ux_behavior.local": "behavior",
   "ux_behavior.ops": "core",
@@ -637,6 +640,7 @@
   "ux_behavior.errors": "core",
   "ux_behavior.events": "core",
   "ux_behavior.fields": "core",
+  "ux_behavior.guard": "core",
   "ux_behavior.isolation": "tooling",
   "ux_behavior.local": "behavior",
   "ux_behavior.ops": "core",

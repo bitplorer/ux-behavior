@@ -106,6 +106,7 @@ packages = ["ux_behavior"]
 "ux_behavior.errors" = "core"
 "ux_behavior.events" = "core"
 "ux_behavior.fields" = "core"
+"ux_behavior.guard" = "core"
 "ux_behavior.ops" = "core"
 "ux_behavior.planes" = "core"
 "ux_behavior.state_api" = "core"

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from ux_behavior import Behavior, Component, action, update
+from ux_behavior import Behavior, Component, MorphState, action, update
 from ux_behavior.local import LocalRuntime
 
 
 class Cart(Component):
     id = "cart"
+    count = MorphState(None)
 
     def __init__(self) -> None:
         self.count = 0

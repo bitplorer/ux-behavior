@@ -126,7 +126,7 @@
    },
    "SharedValues": {
     "bases": [],
-    "doc": "``RefState(shared=True)`` in the Channel's state store, for every visitor and worker.",
+    "doc": "``shared=True`` fields in the Channel's state store, for every visitor and worker.",
     "kind": "class",
     "methods": {
      "__init__": {

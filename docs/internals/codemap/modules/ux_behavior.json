@@ -32,6 +32,7 @@
    "tests/resilience/test_ownership_isolation.py",
    "tests/test_action_once.py",
    "tests/test_action_ui.py",
+   "tests/test_action_writes.py",
    "tests/test_async_validate.py",
    "tests/test_attach.py",
    "tests/test_attach_secret_problem.py",

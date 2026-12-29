@@ -16,6 +16,7 @@ from __future__ import annotations
 import builtins
 from typing import Any, Callable
 
+from ux_behavior.guard import is_guarded, read_only, to_store
 from ux_behavior.planes import MISSING, client_path, field_key
 
 _PLANE_NAMES = frozenset({"session", "client", "store"})
@@ -87,8 +88,13 @@ class Field:
             else:
                 val = behavior.plane_get(self.plane, obj, self)
             if val is not MISSING:
-                return self._fit_read(val, obj, behavior)
-        return obj.__dict__.get(self.name, self.default)
+                return self._for_action(self._fit_read(val, obj, behavior), obj)
+        return self._for_action(obj.__dict__.get(self.name, self.default), obj)
+
+    def _for_action(self, value: Any, obj: Any) -> Any:
+        # a visitor's RefState is an object of this process, so a change in place is kept
+        stored = self.shared or self.plane != "ref"
+        return read_only(value, obj, self.name) if stored and is_guarded(obj) else value
 
     def _fit_read(self, value: Any, obj: Any, behavior: Any) -> Any:
         """A stored value can be older than the code: one that does not fit ``type=`` gives the start value."""
@@ -105,7 +111,7 @@ class Field:
         return start
 
     def __set__(self, obj: Any, value: Any) -> None:
-        value = self._guard_write(value)
+        value = self._guard_write(to_store(value, obj, self.name))
         behavior = getattr(obj, "_behavior", None)
         if behavior is not None:
             if self.shared:
@@ -128,7 +134,18 @@ def MorphState(
     key: str | None = None,
     type: Any = None,
     validate: Callable[[Any], Any] | None = None,
+    shared: bool = False,
 ) -> Field:
+    """What the page shows. A change is painted, and a reload shows it.
+
+    Each visitor has their own value. ``shared=True``: one value for every visitor, kept
+    like ``RefState(shared=True)``. The page of who changed it is painted, others see it
+    when this component is painted for them again. Never for personal data, as everyone sees it.
+    """
+    if shared:
+        if backend != "session" or key is not None:
+            raise TypeError("shared=True has its own place in the store: leave out backend= and key=")
+        return Field(default, type=type, validate=validate, shared=True)
     if isinstance(backend, str):
         return Field(
             default, plane=backend, key=key, type=type, validate=validate, backend=backend

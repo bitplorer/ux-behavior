@@ -28,6 +28,7 @@
    "examples/harbor_cart_pilot.py",
    "tests/test_action_once.py",
    "tests/test_action_ui.py",
+   "tests/test_action_writes.py",
    "tests/test_async_validate.py",
    "tests/test_attach_secret_problem.py",
    "tests/test_attach_settings.py",
@@ -103,7 +104,8 @@
    "function_level": [],
    "module_level": [
     "ux_behavior.action",
-    "ux_behavior.fields"
+    "ux_behavior.fields",
+    "ux_behavior.guard"
    ],
    "type_checking": []
   },
@@ -127,6 +129,11 @@
       "kind": "async function",
       "signature": "(self, pretty: bool=False, **kw: Any) -> AsyncIterator[str]"
      },
+     "__delattr__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, name: str) -> None"
+     },
      "__init__": {
       "doc": "",
       "kind": "function",
@@ -141,6 +148,11 @@
       "doc": "Serialize live render output. Subclasses / composition must implement.",
       "kind": "function",
       "signature": "(self, pretty: bool=False, **kw: Any) -> str"
+     },
+     "__setattr__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, name: str, value: Any) -> None"
      },
      "bind_behavior": {
       "doc": "",

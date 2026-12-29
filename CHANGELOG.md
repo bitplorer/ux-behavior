@@ -12,12 +12,24 @@
   ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
   raises. The environment, the stores and the secrets are no settings.
 
+### Added
+
+- `MorphState(..., shared=True)`: one value for every visitor that the page shows. Until now shared data had to be a
+  `RefState(shared=True)`, whose change is not painted. A check for "changed" reads the store once per component.
+
 ### Changed
 
 - **Breaking:** `app.add` raises `ValueError` for a second component with an id that is taken. Before, the second one
   replaced the first with only a diagnostic (`COMPONENT_REPLACE`, which is gone). Adding the same object again is fine.
 - **Breaking:** `bind(Dialog.ask)`, on the class, raises `TypeError`. Before, it gave a button that no component
   answered. Bind the action of the component that was added.
+- **Security, breaking:** an action can only assign state fields. `self.last = sku` on a plain attribute was
+  silently one value for every visitor, and now raises `AttributeError` with the line to write.
+  `lines = []` in the class body of a component with actions raises `TypeError` when the class is made, and so does a
+  `functools.cached_property`.
+- **Breaking:** changing a list or dict of a `MorphState` or a `RefState(shared=True)` in place, such as
+  `self.lines.append(sku)`, raises `RuntimeError` in an action. Before, the visitor got a success and the
+  change was lost. `self.lines = [*self.lines, sku]` and `self.lines += [sku]` work.
 - **Security, breaking:** every argument of an action is checked against the type of
   its parameter: unions, `Annotated`, `Literal`, `NewType`, aliases and what is inside
   `list[...]` and `dict[...]`. Before, those let any value through. A parameter with no

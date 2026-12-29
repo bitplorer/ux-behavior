@@ -25,22 +25,47 @@
    "docs/tutorial/07-async.md",
    "docs/tutorial/08-live-channel.md",
    "docs/tutorial/09-full-shop.md",
+   "examples/harbor_cart_pilot.py",
+   "tests/test_action_writes.py",
    "tests/test_async_validate.py",
+   "tests/test_attach_sync_fallback.py",
+   "tests/test_b1_annotation_scope.py",
+   "tests/test_b1_omitted_default.py",
+   "tests/test_b2_attach_secret.py",
+   "tests/test_b2_forged_cap.py",
+   "tests/test_b3_trusted_payload.py",
+   "tests/test_bind_action_args.py",
+   "tests/test_bound_action_positional.py",
+   "tests/test_bound_instance_payload.py",
+   "tests/test_channel_cap_bypass.py",
    "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_client_dirty.py",
    "tests/test_component_names.py",
+   "tests/test_dispatch.py",
+   "tests/test_dispatch_verified.py",
    "tests/test_every_mode.py",
    "tests/test_examples_matrix.py",
    "tests/test_follow_up.py",
+   "tests/test_instance_payload.py",
+   "tests/test_live_channel.py",
+   "tests/test_local.py",
    "tests/test_morph_ref.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
+   "tests/test_payload_reserved_keys.py",
    "tests/test_planes.py",
+   "tests/test_posted_keys_dropped.py",
+   "tests/test_refresh.py",
    "tests/test_refstate_wire.py",
    "tests/test_shared_values.py",
    "tests/test_state_api.py",
-   "tests/test_stock_attach_wire.py"
+   "tests/test_stock_attach_wire.py",
+   "tests/test_submit_positional.py",
+   "tests/test_trust_scope.py",
+   "tests/test_unnamed_key_validation.py",
+   "tests/test_verified_concurrency.py",
+   "tests/test_wire_payload_keys.py"
   ],
   "doc": "Component field state — MorphState | RefState.",
   "exported_as": [
@@ -76,6 +101,7 @@
   "imports_internal": {
    "function_level": [],
    "module_level": [
+    "ux_behavior.guard",
     "ux_behavior.planes"
    ],
    "type_checking": []
@@ -123,6 +149,11 @@
       "kind": "function",
       "signature": "(self, value: Any, obj: Any, behavior: Any) -> Any"
      },
+     "_for_action": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, value: Any, obj: Any) -> Any"
+     },
      "_guard_write": {
       "doc": "",
       "kind": "function",
@@ -138,10 +169,10 @@
     "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
    },
    "MorphState": {
-    "doc": "",
+    "doc": "What the page shows. A change is painted, and a reload shows it.",
     "kind": "function",
     "public": true,
-    "signature": "(default: Any=None, *, backend: Any='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
+    "signature": "(default: Any=None, *, backend: Any='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, shared: bool=False) -> Field"
    },
    "PrefState": {
     "doc": "",
