@@ -128,6 +128,11 @@
       "kind": "async function",
       "signature": "(self, pretty: bool=False, **kw: Any) -> AsyncIterator[str]"
      },
+     "__delattr__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, name: str) -> None"
+     },
      "__init__": {
       "doc": "",
       "kind": "function",

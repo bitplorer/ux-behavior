@@ -21,7 +21,8 @@
 
 - **Security, breaking:** an action can only assign state fields. `self.last = sku` on a plain attribute was
   silently one value for every visitor, and now raises `AttributeError` with the line to write.
-  `lines = []` in the class body of a component with actions raises `TypeError` when the class is made.
+  `lines = []` in the class body of a component with actions raises `TypeError` when the class is made, and so does a
+  `functools.cached_property`.
 - **Breaking:** changing a list or dict of a `MorphState` or a `RefState(shared=True)` in place, such as
   `self.lines.append(sku)`, raises `RuntimeError` in an action. Before, the visitor got a success and the
   change was lost. `self.lines = [*self.lines, sku]` and `self.lines += [sku]` work.

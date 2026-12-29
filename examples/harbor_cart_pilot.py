@@ -51,9 +51,10 @@ class Cart(Component):
 
     @action(caps=())
     def add(self, id: str = "", qty: int = 1) -> list:
-        had = sum(row["qty"] for row in self.lines if row["id"] == id)
-        rest = [row for row in self.lines if row["id"] != id]
-        self.lines = [*rest, {"id": id, "qty": had + qty}]
+        if any(row["id"] == id for row in self.lines):
+            self.lines = [{**row, "qty": row["qty"] + qty} if row["id"] == id else row for row in self.lines]
+        else:
+            self.lines = [*self.lines, {"id": id, "qty": qty}]
         # Harbor: finish(open_overlay("sheet", key="cart"), message=...)
         return list(open("sheet", key="cart")) + [notify(f"Added {id}")]
 

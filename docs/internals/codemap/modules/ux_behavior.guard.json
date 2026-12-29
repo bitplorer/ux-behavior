@@ -23,6 +23,8 @@
      "collections.abc",
      "contextlib",
      "contextvars",
+     "functools",
+     "inspect",
      "operator",
      "typing"
     ]
@@ -40,6 +42,7 @@
   "public": [
    "acting",
    "is_guarded",
+   "may_write",
    "plain",
    "read_only",
    "refuse_assignment",
@@ -92,11 +95,17 @@
     },
     "public": false
    },
-   "_refusing": {
+   "_read_only": {
     "doc": "",
     "kind": "function",
     "public": false,
-    "signature": "(method: str) -> Callable[..., Any]"
+    "signature": "(value: Any, inst: Any, name: str) -> Any"
+   },
+   "_refuse": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(self: Any, *_args: Any, **_kwargs: Any) -> Any"
    },
    "acting": {
     "decorators": [
@@ -112,6 +121,12 @@
     "kind": "function",
     "public": true,
     "signature": "(inst: Any) -> bool"
+   },
+   "may_write": {
+    "doc": "A state field or a property. A slot is a plain attribute.",
+    "kind": "function",
+    "public": true,
+    "signature": "(inst: Any, name: str, how: str='__set__') -> bool"
    },
    "plain": {
     "doc": "What ``read_only`` made, as the ordinary lists and dicts again. Anything else is the same object.",
@@ -141,7 +156,7 @@
     "doc": "*value* for a field: a list that an action read from another field becomes an ordinary one.",
     "kind": "function",
     "public": true,
-    "signature": "(value: Any) -> Any"
+    "signature": "(value: Any, inst: Any, name: str) -> Any"
    }
   }
  }

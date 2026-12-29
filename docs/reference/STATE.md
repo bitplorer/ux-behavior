@@ -49,11 +49,20 @@ class Cart(Component):
 - `__init__` and code at the start of the app may assign any attribute.
 - `lines = []` in the class body of a component with actions raises `TypeError` when the class is made. A constant has
   an upper-case name: `SIZES = ["s", "m"]`.
-- A per-visitor `RefState` is an object of this process: a change in place is kept there, as before.
+- A per-visitor `RefState` is an object of this process: a change in place is kept there.
 
-Not seen: a `threading.Thread` that an action starts, a list that `__init__` put on the instance
-(`self.log = []`, then `self.log.append(...)`), a set or an object of your own inside a state field, and a
-component that does not inherit `Component`.
+A `functools.cached_property` in such a class raises too: the value for the first visitor would stay for all. Write
+`@property`.
+
+The check does not see these, so avoid them in an action:
+
+- what is changed in an object that `__init__` or the start of the app put on the component: a list
+  (`self.log.append(...)`), a helper (`self.helper.last = ...`), or a component that was not added to the app, whose state
+  fields have one value for everybody as well;
+- a class attribute (`type(self).last = ...`), `vars(self)[...]` and `object.__setattr__`;
+- a `threading.Thread` or `loop.run_in_executor` that the action starts. `asyncio.to_thread` and a task are seen;
+- a set or an object of your own that is changed inside a state field;
+- a component that does not inherit `Component`.
 
 ## Dirty projection
 
