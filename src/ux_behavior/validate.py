@@ -86,7 +86,8 @@ def action_signature(fn: Any) -> inspect.Signature:
     """What a caller sends: the parameters of the action, with the fields of a form in place of the form.
 
     A form (a dataclass with ux-valio fields) checks its values itself. ``| Any`` lets one that
-    does not fit its type through to that check, which has the words for the visitor.
+    does not fit its type through to that check, which has the words for the visitor. A missing
+    ``bool`` is ``False``: a browser sends nothing for a box that is not checked.
     """
     return _read_action(_bind_target(fn))[0]
 
@@ -96,7 +97,7 @@ def _read_action(target: Any) -> tuple[inspect.Signature, dict[str, Any], dict[s
     sig, forms = _product_signature(target), _read_forms(target)
     params = [param for name, param in sig.parameters.items() if name not in forms]
     params += [
-        inspect.Parameter(field, inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Union[ann, Any])
+        inspect.Parameter(field, inspect.Parameter.KEYWORD_ONLY, default=False if ann is bool else None, annotation=Union[ann, Any])
         for _, fields in forms.values()
         for field, ann in fields.items()
     ]
@@ -135,7 +136,8 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
     for name, (form, fields) in forms.items():
         valio = sys.modules["ux_valio"]
         try:
-            out[name] = valio.fill(form, {field: kwargs[field] for field in fields if field in kwargs})
+            sent = {field: bound.arguments[field] for field, ann in fields.items() if field in kwargs or ann is bool}
+            out[name] = valio.fill(form, sent)
         except valio.FormErrors as exc:
             errors |= exc.fields
             message = exc.message

@@ -70,6 +70,9 @@ def join(self, form: Joining):
 ```
 
 - `ux_valio.fill` checks it. Every refused field is in `ValidationError.fields` with a sentence for the visitor.
+- A `bool` that is not sent is `False`, also when the field has a default: a browser sends nothing
+  for a box that is not checked. A box that must be checked has a rule:
+  `terms: bool = BooleanValidator(in_choice=(True,), message="Accept the terms.")`.
 - Other parameters stand beside a form. The same name in both is a `TypeError` at `@action`, and so is a form with a `post_set` or `task_*` hook: the check may run more than one time for one call, so saving is the work of the action.
 - `ux_behavior.validate.action_signature(fn)` is the signature that a caller sees, with the fields of the form.
 - ux-behavior does not import ux-valio. An app without forms neither needs nor loads it.

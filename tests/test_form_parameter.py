@@ -1,7 +1,9 @@
 """A parameter whose type is a dataclass with ux-valio fields: the caller sends the fields, the action gets the form."""
 
+import gc
 import subprocess
 import sys
+import weakref
 from dataclasses import dataclass
 from typing import Any, Union
 
@@ -12,8 +14,8 @@ if not hasattr(ux_valio, "fill"):
     pytest.skip("needs an ux-valio with fill()", allow_module_level=True)
 
 from ux_behavior import Behavior, Component, ValidationError, action  # noqa: E402
-from ux_behavior.validate import action_signature  # noqa: E402
-from ux_valio import EmailValidator, IntegerValidator, StringValidator  # noqa: E402
+from ux_behavior.validate import action_signature, bind_action_args  # noqa: E402
+from ux_valio import BooleanValidator, EmailValidator, IntegerValidator, StringValidator  # noqa: E402
 
 got: list = []
 
@@ -79,6 +81,51 @@ def test_a_name_that_is_no_field_is_refused(app, name):
     with pytest.raises(ValidationError):
         app.dispatch("letter.join", **{"email": "a@example.com", name: {"email": "a@example.com"}})
     assert got == []
+
+
+def test_a_box_that_is_not_checked_is_false():
+    @dataclass
+    class Boxes:
+        news: bool = BooleanValidator()
+        sound: bool = BooleanValidator(default=True)
+        terms: bool = BooleanValidator(in_choice=(True,), message="Accept the terms.")
+        asked: bool | None = BooleanValidator()
+
+    @action(caps=())
+    def save(self, form: Boxes): ...
+
+    assert bind_action_args(save, {"terms": True})["form"] == Boxes(False, False, True, None)
+    assert bind_action_args(save, {"terms": True, "news": True})["form"].news is True
+    with pytest.raises(ValidationError) as caught:
+        bind_action_args(save, {})
+    assert caught.value.fields == {"terms": "Accept the terms."}
+
+
+def test_a_call_keeps_no_component_and_a_reloaded_action_has_its_new_rules():
+    def define(low):
+        @dataclass
+        class Age:
+            age: int = IntegerValidator(min_value=low)
+
+        class Card(Component):
+            id = "card"
+
+            def render(self):
+                return ""
+
+            @action(caps=())
+            def save(self, form: Age): ...
+
+        return Card
+
+    card = define(18)()
+    assert bind_action_args(card.save, {"age": 18})
+    gone = weakref.ref(card)
+    del card
+    gc.collect()
+    assert gone() is None
+    with pytest.raises(ValidationError):
+        bind_action_args(define(21)().save, {"age": 18})
 
 
 def test_a_caller_sees_the_fields(app):
