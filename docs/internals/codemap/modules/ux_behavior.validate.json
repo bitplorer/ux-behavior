@@ -1,10 +1,9 @@
 {
  "ux_behavior.validate": {
   "consumers": [
-   "tests/test_b1_annotation_scope.py",
    "tests/test_bind_action_args.py"
   ],
-  "doc": "Action argument binding and light type checks.",
+  "doc": "Action argument binding and type checks.",
   "exported_as": [],
   "features": [
    "payload-validation"
@@ -12,6 +11,7 @@
   "imported_by": {
    "function_level": [],
    "module_level": [
+    "ux_behavior.action",
     "ux_behavior.root"
    ],
    "type_checking": []
@@ -21,6 +21,7 @@
    "module_level": {
     "stdlib": [
      "__future__",
+     "annotationlib",
      "inspect",
      "typing"
     ]
@@ -38,32 +39,21 @@
   "layer": "core",
   "path": "src/ux_behavior/validate.py",
   "public": [
+   "argument_checks",
    "bind_action_args"
   ],
   "symbols": {
-   "_ann_name": {
-    "doc": "",
-    "kind": "function",
-    "public": false,
-    "signature": "(ann: Any) -> str"
-   },
    "_bind_target": {
     "doc": "Underlying @action function. BoundAction.__call__(*args) is not it.",
     "kind": "function",
     "public": false,
     "signature": "(fn: Any) -> Any"
    },
-   "_evaluate_annotation": {
+   "_check": {
     "doc": "",
     "kind": "function",
     "public": false,
-    "signature": "(globalns: dict[str, Any], expr: str) -> Any"
-   },
-   "_matches": {
-    "doc": "",
-    "kind": "function",
-    "public": false,
-    "signature": "(ann: Any, value: Any) -> bool"
+    "signature": "(ann: Any) -> Callable[[Any], bool]"
    },
    "_product_signature": {
     "doc": "Signature authors wrote, without self/cls.",
@@ -71,17 +61,23 @@
     "public": false,
     "signature": "(fn: Any) -> inspect.Signature"
    },
-   "_resolve_annotation": {
-    "doc": "Resolve one parameter hint. A failure leaves the others in force.",
+   "_type_name": {
+    "doc": "",
     "kind": "function",
     "public": false,
-    "signature": "(fn: Any, ann: Any) -> Any"
+    "signature": "(ann: Any) -> str"
    },
    "_unpack_intent_args": {
     "doc": "Flatten Channel-style ``args=dict`` unless the action declares ``args``.",
     "kind": "function",
     "public": false,
     "signature": "(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[str, Any]"
+   },
+   "argument_checks": {
+    "doc": "One check for each parameter. ``TypeError`` for a type that has none.",
+    "kind": "function",
+    "public": true,
+    "signature": "(fn: Any) -> dict[str, Callable[[Any], bool]]"
    },
    "bind_action_args": {
     "doc": "Bind kwargs to the action signature (method already bound — no self).",

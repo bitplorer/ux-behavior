@@ -926,7 +926,7 @@ class UndoBar(Component):
         return f"<div id='undo'>{escape(self.label)} <button>Undo</button></div>"
 
     @action(caps=())
-    def show(self, label: str = "Deleted", payload=None):
+    def show(self, label: str = "Deleted", payload: dict | None = None):
         self.label = label
         self.payload = payload
         self.open = True

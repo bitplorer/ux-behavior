@@ -48,9 +48,9 @@ Uses `inspect.signature` and resolves each parameter annotation on its own (incl
 - Missing required params → field error.
 - A default the caller did not pass is filled in and not type-checked. `b: Box = None` with `b` omitted stays accepted. A value the caller passed, including an explicit `None`, is checked.
 - Simple type mismatch → field error.
-- Union/Optional: None allowed when present in union; other branches lightly checked.
-- Complex generics: treated as pass-through (not a full type checker). `list[int]` does not check its elements.
-- An annotation that cannot be resolved is skipped for that parameter only. It does not turn off checks on the other parameters.
+- Checked with all their parts: classes, unions, `Optional`, `Annotated`, `Literal`, `NewType`, `type` aliases, `list[...]` and `dict[...]`. A plain `list` or `dict` takes any content. `float` takes a whole number too.
+- A parameter with no type, or with `Any` or `object`, takes text, a number, a bool or None. One that wants a list, a dict, an upload or another object says so in its type.
+- Any other type, and a name that is not defined in the module above the action, is a `TypeError` when the class is defined.
 
 An unknown argument is a `ValidationError` with a message and no field.
 
