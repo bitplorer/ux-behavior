@@ -56,7 +56,7 @@ Diagnostics: `VALIDATION_FAILED` with the fields.
 ## Diagnostics API
 
 ```python
-app.diagnostics.events       # DiagEvent list
+app.diagnostics.events       # the last 1000 DiagEvents; long text is cut
 app.diagnostics.summary()    # counts, codes, events with hint
 app.diagnostics.last_hint()
 app.diagnostics.has_errors()

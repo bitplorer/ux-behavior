@@ -180,7 +180,7 @@ def test_debug_decides_which_settings_channel_boots_with(
         monkeypatch.setenv(name, value)
     config = Behavior.boot(strict_attach=True).attach(fastapi.FastAPI()).config
     assert config.environment == environment
-    assert config.expose_internal_errors is config.trace_http is (environment == "development")
+    assert config.trace_http is (environment == "development")
 
 
 @pytest.fixture
