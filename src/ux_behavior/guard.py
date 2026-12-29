@@ -7,19 +7,22 @@ line that does it. A constructor, code at the start of the app and a paint on a 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import cached_property
+from inspect import getattr_static, ismemberdescriptor
 from operator import is_
 from typing import Any
 
-_acting: ContextVar[bool] = ContextVar("ux_behavior_acting", default=False)
+# In an action: what ``read_only`` made, so a loop over a field does not convert it at each step.
+_acting: ContextVar[dict[tuple[int, str], tuple[Any, Any]] | None] = ContextVar("ux_behavior_acting", default=None)
 
 
 @contextmanager
 def acting() -> Iterator[None]:
     """An action runs here. A task that it starts keeps this; a ``threading.Thread`` does not."""
-    token = _acting.set(True)
+    token = _acting.set({} if _acting.get() is None else _acting.get())
     try:
         yield
     finally:
@@ -28,27 +31,30 @@ def acting() -> Iterator[None]:
 
 def is_guarded(inst: Any) -> bool:
     """True in an action, for the instance that every visitor shares."""
-    if not _acting.get():
+    if _acting.get() is None:
         return False
     known = getattr(inst.__dict__.get("_behavior"), "_components", None)
     return known is not None and known.get(str(inst.id)) is inst
 
 
+def may_write(inst: Any, name: str, how: str = "__set__") -> bool:
+    """A state field or a property. A slot is a plain attribute."""
+    found = getattr_static(type(inst), name, None)
+    return hasattr(found, how) and not ismemberdescriptor(found)
+
+
 def refuse_assignment(inst: Any, name: str) -> None:
     where = f"{type(inst).__name__}.{name}"
     raise AttributeError(
-        f"{where} is not a state field, so an action would change it for every visitor. "
+        f"{where} is not a state field (check the spelling). An action would change it for every visitor. "
         f"Write {name} = MorphState(...) in the class, or {name} = RefState(..., shared=True) "
         "for one value that everybody has"
     )
 
 
-def _refusing(method: str) -> Callable[..., Any]:
-    def refuse(self: Any, *_args: Any, **_kwargs: Any) -> Any:
-        # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
-        raise RuntimeError(f"{self.where} is changed in place ({method}), which is not kept. Write {self.instead}")
-
-    return refuse
+def _refuse(self: Any, *_args: Any, **_kwargs: Any) -> Any:
+    # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
+    raise RuntimeError(f"{self.where} is changed in place, which is not kept. {self.instead}")
 
 
 class _StateList(list):
@@ -79,36 +85,54 @@ class _StateDict(dict):
 
 
 for _name in ("append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse", "__setitem__", "__delitem__", "__imul__"):
-    setattr(_StateList, _name, _refusing(_name))
+    setattr(_StateList, _name, _refuse)
 for _name in ("update", "pop", "popitem", "clear", "setdefault", "__setitem__", "__delitem__"):
-    setattr(_StateDict, _name, _refusing(_name))
+    setattr(_StateDict, _name, _refuse)
 
 
 def read_only(value: Any, inst: Any, name: str) -> Any:
     """*value* with every list and dict in it refusing a change in place."""
-    where = f"{type(inst).__name__}.{name}"
+    if type(value) not in (list, dict, tuple):
+        return value
+    made = _acting.get()
+    before, out = made.get((id(inst), name), (None, None))
+    if before is not value and before != value:  # a store gives a new object at each read
+        out = _read_only(value, inst, name)
+        made[id(inst), name] = value, out
+    return out
 
-    def convert(item: Any) -> Any:
+
+def _read_only(value: Any, inst: Any, name: str) -> Any:
+    inside = f"Copy it, change the copy and assign it: {name} = copy.deepcopy(self.{name}); ...; self.{name} = {name}"
+
+    def convert(item: Any, instead: str = inside) -> Any:
         kind = type(item)
         if kind is tuple:
             return tuple(map(convert, item))
-        if kind is list or kind is _StateList:
+        if kind in (list, _StateList):
             out: Any = _StateList(map(convert, item))
-            out.instead = f"self.{name} = [*self.{name}, new], or change a copy: list(self.{name})"
-        elif kind is dict or kind is _StateDict:
+        elif kind in (dict, _StateDict):
             out = _StateDict((k, convert(v)) for k, v in item.items())
-            out.instead = f"self.{name} = {{**self.{name}, key: new}}, or change a copy: dict(self.{name})"
         else:
             return item
-        out.where = where
+        out.where, out.instead = f"{type(inst).__name__}.{name}", instead
         return out
 
-    return convert(value)
+    make, new = ("dict", f"{{**self.{name}, key: new}}") if isinstance(value, dict) else ("list", f"[*self.{name}, new]")
+    return convert(
+        value,
+        f"Assign a new one: self.{name} = {new}. "
+        f"To sort or remove: {name} = {make}(self.{name}), change it, then self.{name} = {name}",
+    )
 
 
-def to_store(value: Any) -> Any:
+def to_store(value: Any, inst: Any, name: str) -> Any:
     """*value* for a field: a list that an action read from another field becomes an ordinary one."""
-    return plain(value) if _acting.get() else value
+    made = _acting.get()
+    if made is None:
+        return value
+    made.pop((id(inst), name), None)
+    return plain(value)
 
 
 def plain(value: Any) -> Any:
@@ -127,11 +151,16 @@ def plain(value: Any) -> Any:
 
 
 def refuse_shared_default(owner: str, name: str, value: Any) -> None:
+    if isinstance(value, cached_property):
+        raise TypeError(
+            f"{owner}.{name} is a cached_property, so what it gives for the first visitor would stay for all. "
+            "Write @property"
+        )
     if type(value) not in (list, dict, set) or name.startswith("__") or name.isupper():
         return  # an upper-case name is a constant
-    kind = type(value).__name__
+    start = "..." if value else repr(value)
     raise TypeError(
-        f"{owner}.{name} is one {kind} for every visitor. Write {name} = MorphState({value!r}) if each "
-        f"visitor has their own, {name} = RefState({value!r}, shared=True) for one that everybody has, "
+        f"{owner}.{name} is one {type(value).__name__} that all visitors share. Write {name} = MorphState({start}) "
+        f"if each visitor has their own, {name} = RefState({start}, shared=True) for one that everybody has, "
         f"or {name.upper()} for one that never changes"
     )

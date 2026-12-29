@@ -14,12 +14,12 @@ serialization (``__render__`` / ``__async_render__``).
 
 from __future__ import annotations
 
-from inspect import getattr_static, unwrap
+from inspect import unwrap
 from typing import Any, AsyncIterator, Protocol, runtime_checkable
 
 from ux_behavior.action import ActionMethod
 from ux_behavior.fields import Field
-from ux_behavior.guard import is_guarded, refuse_assignment, refuse_shared_default
+from ux_behavior.guard import is_guarded, may_write, refuse_assignment, refuse_shared_default
 
 
 @runtime_checkable
@@ -143,9 +143,14 @@ class Component(metaclass=_ComponentMeta):
         self._behavior: Any = None
 
     def __setattr__(self, name: str, value: Any) -> None:
-        if is_guarded(self) and not hasattr(getattr_static(type(self), name, None), "__set__"):
+        if is_guarded(self) and not may_write(self, name):
             refuse_assignment(self, name)
         super().__setattr__(name, value)
+
+    def __delattr__(self, name: str) -> None:
+        if is_guarded(self) and not may_write(self, name, "__delete__"):
+            refuse_assignment(self, name)
+        super().__delattr__(name)
 
     def bind_behavior(self, behavior: Any) -> None:
         self._behavior = behavior

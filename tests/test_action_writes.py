@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import functools
 import json
 import threading
 
@@ -17,6 +18,8 @@ class Cart(Component):
     SIZES = ["s", "m"]
     lines = MorphState([])
     counts = MorphState({"oak": [1]})
+    rows = MorphState([{"id": "a", "qty": 1}])
+    pairs = MorphState(({"qty": 1},))
     board = RefState([], shared=True)
     scratch = RefState([])
     typed = MorphState([], type=list)
@@ -59,8 +62,23 @@ def _run(do, *, also=()):
 
 @pytest.mark.parametrize("name", ["last", "label", "_private", "SIZES"])
 def test_an_action_cannot_assign_what_is_not_a_state_field(name):
-    with pytest.raises(AttributeError, match=rf"Cart\.{name} is not a state field.*MorphState\(\.\.\.\)"):
+    with pytest.raises(AttributeError, match=rf"Cart\.{name} is not a state field \(check the spelling\).*MorphState\(\.\.\.\)"):
         _run(lambda self: setattr(self, name, "ann"))
+
+
+def test_an_action_cannot_delete_it_either_nor_write_a_slot():
+    class Slotted(Cart):
+        id = "cart"
+        __slots__ = ("last",)
+
+    with pytest.raises(AttributeError, match="Cart.label is not a state field"):
+        _run(lambda self: delattr(self, "label"))
+    app = Behavior.boot()
+    cart = Slotted()
+    cart.do = lambda self: setattr(self, "last", "ann")
+    app.add(cart)
+    with pytest.raises(AttributeError, match="Slotted.last is not a state field"):
+        app.dispatch("cart.run")
 
 
 def test_nor_on_another_component():
@@ -157,13 +175,24 @@ IN_PLACE = {
     "dict clear": lambda self: self.counts.clear(),
     "dict setdefault": lambda self: self.counts.setdefault("elm", 1),
     "dict del": lambda self: self.counts.__delitem__("oak"),
+}
+INSIDE = {
     "a list in a dict": lambda self: self.counts["oak"].append(2),
+    "a dict in a list": lambda self: self.rows[0].update(qty=2),
+    "a dict in a copied list": lambda self: list(self.rows)[0].update(qty=2),
+    "a dict in a tuple": lambda self: self.pairs[0].update(qty=2),
 }
 
 
 @pytest.mark.parametrize("do", IN_PLACE.values(), ids=IN_PLACE)
 def test_a_change_in_place_raises_with_the_line_to_write(do):
-    with pytest.raises(RuntimeError, match=r"Cart\.\w+ is changed in place \(.*\), which is not kept\. Write self\.\w+ = "):
+    with pytest.raises(RuntimeError, match=r"Cart\.(\w+) is changed in place, which is not kept\. Assign a new one: self\.\1 = "):
+        _run(do)
+
+
+@pytest.mark.parametrize("do", INSIDE.values(), ids=INSIDE)
+def test_a_change_inside_of_a_value_says_how_to_copy_all_of_it(do):
+    with pytest.raises(RuntimeError, match=r"Copy it.* (\w+) = copy\.deepcopy\(self\.\1\); \.\.\.; self\.\1 = \1$"):
         _run(do)
 
 
@@ -174,6 +203,9 @@ def test_every_way_that_makes_a_new_value_works():
         self.counts |= {"elm": 1}
         self.counts = {**self.counts, "oak": [*self.counts["oak"], 2]}
         self.typed = self.lines
+        rows = copy.deepcopy(self.rows)
+        rows[0]["qty"] = 2
+        self.rows = rows
         own = list(self.lines)
         own.sort()
         assert sorted(self.lines) == own == ["a", "b", "c"]
@@ -185,9 +217,32 @@ def test_every_way_that_makes_a_new_value_works():
 
     cart = _run(do)
     assert cart.lines == cart.typed == ["b", "a", "c"]
+    assert cart.rows == [{"id": "a", "qty": 2}]
     assert cart.scratch == ["kept", "in this process"]
     kept = [cart.lines, cart.typed, cart.counts, cart.counts["oak"]]
     assert {type(value) for value in kept} == {list, dict}  # what is stored is ordinary
+
+
+def test_a_loop_over_a_field_converts_it_once_and_sees_a_new_value():
+    def do(self):
+        assert self.rows is self.rows
+        self.lines = [1]
+        assert self.lines == [1] and type(self.lines[0]) is int
+        self.lines = [True]
+        assert self.lines[0] is True
+        self.lines = []
+        assert self.lines == []
+
+    _run(do)
+
+
+def test_a_cached_property_is_refused():
+    def go(self):
+        return None
+
+    body = {"render": lambda self: "", "go": action(go), "total": functools.cached_property(lambda self: 1)}
+    with pytest.raises(TypeError, match=r"Bag\.total is a cached_property.*@property"):
+        type(Component)("Bag", (Component,), body)
 
 
 def test_a_value_is_stored_as_the_object_that_was_given():
@@ -201,7 +256,7 @@ def test_a_class_with_actions_takes_no_list_as_an_attribute(value):
         return None
 
     body = {"render": lambda self: "", "go": action(go)}
-    with pytest.raises(TypeError, match=r"Bag\.items is one \w+ for every visitor.*MorphState"):
+    with pytest.raises(TypeError, match=r"Bag\.items is one \w+ that all visitors share.*MorphState"):
         type(Component)("Bag", (Component,), {**body, "items": value})
     type(Component)("Bag", (Component,), {**body, "ITEMS": value, "_SEAMS": value})
     type(Component)("Plain", (Component,), {"render": lambda self: "", "items": value})

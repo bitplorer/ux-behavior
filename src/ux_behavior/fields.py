@@ -111,7 +111,7 @@ class Field:
         return start
 
     def __set__(self, obj: Any, value: Any) -> None:
-        value = self._guard_write(to_store(value))
+        value = self._guard_write(to_store(value, obj, self.name))
         behavior = getattr(obj, "_behavior", None)
         if behavior is not None:
             if self.shared:
