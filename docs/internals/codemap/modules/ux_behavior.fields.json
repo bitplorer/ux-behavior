@@ -169,10 +169,10 @@
     "signature": "(default: Any=None, *, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
    },
    "MorphState": {
-    "doc": "",
+    "doc": "What the page shows. A change is painted, and a reload shows it.",
     "kind": "function",
     "public": true,
-    "signature": "(default: Any=None, *, backend: Any='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None) -> Field"
+    "signature": "(default: Any=None, *, backend: Any='session', key: str | None=None, type: Any=None, validate: Callable[[Any], Any] | None=None, shared: bool=False) -> Field"
    },
    "PrefState": {
     "doc": "",
