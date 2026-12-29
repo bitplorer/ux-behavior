@@ -1,0 +1,148 @@
+{
+ "ux_behavior.guard": {
+  "consumers": [],
+  "doc": "What an action may write on a component: its state fields, by assignment.",
+  "exported_as": [],
+  "features": [
+   "field-state"
+  ],
+  "imported_by": {
+   "function_level": [],
+   "module_level": [
+    "ux_behavior.action",
+    "ux_behavior.component",
+    "ux_behavior.fields"
+   ],
+   "type_checking": []
+  },
+  "imports_external": {
+   "function_level": {},
+   "module_level": {
+    "stdlib": [
+     "__future__",
+     "collections.abc",
+     "contextlib",
+     "contextvars",
+     "operator",
+     "typing"
+    ]
+   },
+   "type_checking": {}
+  },
+  "imports_internal": {
+   "function_level": [],
+   "module_level": [],
+   "type_checking": []
+  },
+  "is_public": true,
+  "layer": "core",
+  "path": "src/ux_behavior/guard.py",
+  "public": [
+   "acting",
+   "is_guarded",
+   "plain",
+   "read_only",
+   "refuse_assignment",
+   "refuse_shared_default",
+   "to_store"
+  ],
+  "symbols": {
+   "_StateDict": {
+    "bases": [
+     "dict"
+    ],
+    "doc": "A dict from a state field, in an action. Everything but a change in place works.",
+    "kind": "class",
+    "methods": {
+     "__ior__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, other: Any) -> Any"
+     },
+     "__reduce_ex__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, protocol: Any) -> Any"
+     }
+    },
+    "public": false
+   },
+   "_StateList": {
+    "bases": [
+     "list"
+    ],
+    "doc": "A list from a state field, in an action. Everything but a change in place works.",
+    "kind": "class",
+    "methods": {
+     "__iadd__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, other: Any) -> Any"
+     },
+     "__reduce_ex__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self, protocol: Any) -> Any"
+     },
+     "copy": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self) -> list[Any]"
+     }
+    },
+    "public": false
+   },
+   "_refusing": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(method: str) -> Callable[..., Any]"
+   },
+   "acting": {
+    "decorators": [
+     "contextmanager"
+    ],
+    "doc": "An action runs here. A task that it starts keeps this; a ``threading.Thread`` does not.",
+    "kind": "function",
+    "public": true,
+    "signature": "() -> Iterator[None]"
+   },
+   "is_guarded": {
+    "doc": "True in an action, for the instance that every visitor shares.",
+    "kind": "function",
+    "public": true,
+    "signature": "(inst: Any) -> bool"
+   },
+   "plain": {
+    "doc": "What ``read_only`` made, as the ordinary lists and dicts again. Anything else is the same object.",
+    "kind": "function",
+    "public": true,
+    "signature": "(value: Any) -> Any"
+   },
+   "read_only": {
+    "doc": "*value* with every list and dict in it refusing a change in place.",
+    "kind": "function",
+    "public": true,
+    "signature": "(value: Any, inst: Any, name: str) -> Any"
+   },
+   "refuse_assignment": {
+    "doc": "",
+    "kind": "function",
+    "public": true,
+    "signature": "(inst: Any, name: str) -> None"
+   },
+   "refuse_shared_default": {
+    "doc": "",
+    "kind": "function",
+    "public": true,
+    "signature": "(owner: str, name: str, value: Any) -> None"
+   },
+   "to_store": {
+    "doc": "*value* for a field: a list that an action read from another field becomes an ordinary one.",
+    "kind": "function",
+    "public": true,
+    "signature": "(value: Any) -> Any"
+   }
+  }
+ }
+}

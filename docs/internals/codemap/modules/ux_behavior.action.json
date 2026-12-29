@@ -29,6 +29,7 @@
    "examples/harbor_cart_pilot.py",
    "tests/test_action_once.py",
    "tests/test_action_ui.py",
+   "tests/test_action_writes.py",
    "tests/test_async_validate.py",
    "tests/test_attach_secret_problem.py",
    "tests/test_attach_settings.py",
@@ -106,6 +107,7 @@
   "imports_internal": {
    "function_level": [],
    "module_level": [
+    "ux_behavior.guard",
     "ux_behavior.ops",
     "ux_behavior.validate"
    ],
