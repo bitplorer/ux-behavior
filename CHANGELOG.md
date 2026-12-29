@@ -4,6 +4,8 @@
 
 ### Added
 
+- Needs an ux-channel that exports `ux_channel.host.current_verified`; with an older one `attach()`
+  raises. ux-behavior now uses only public names of ux-channel (ux-compose#272).
 - `@action(once=True)` marks an action that must not run twice from one page,
   such as placing an order. Each Cap that `control()` mints for it works one time.
 - `attach(asgi, rate_limit_per_minute=600, max_cap_age=1800)` sets fields of

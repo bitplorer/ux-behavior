@@ -42,8 +42,7 @@ def _attached():
 
 
 async def _dispatch(ch, args, sub=None):
-    from ux_channel import Principal
-    from ux_channel.protocol.types import Intent
+    from ux_channel import Intent, Principal
 
     if sub is None:
         cap = ch.mint("ux_behavior.dispatch", args)  # what app.control() mints: no sub=
@@ -58,7 +57,7 @@ async def _dispatch(ch, args, sub=None):
 @pytest.mark.asyncio
 async def test_page_get_paints_the_refstate_seed_after_the_visitor_wrote():
     """Contract (docs/reference/STATE.md): a fresh page GET shows the seed."""
-    from ux_channel.host.ssr_state import reading_as
+    from ux_channel.host import reading_as
 
     app, ch = _attached()
     login = app.get("login")

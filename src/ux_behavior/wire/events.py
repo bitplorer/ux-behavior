@@ -21,17 +21,10 @@ def client_event(
     name = str(name or "").strip()
     if not name:
         raise ValueError("client_event name must be non-empty")
-    try:
-        from ux_channel.protocol.ops import dispatch
-    except ImportError:
-        body: dict[str, Any] = {
-            "op": "dispatch",
-            "name": name,
-            "bubbles": bubbles,
-        }
-        if target is not None:
-            body["target"] = target
-        if detail is not None:
-            body["detail"] = detail
-        return body
-    return dispatch(name, target=target, detail=detail, bubbles=bubbles)
+    # Wire format: ux-channel, SPEC/intent-result-ops.md.
+    body: dict[str, Any] = {"op": "dispatch", "name": name, "bubbles": bubbles}
+    if target is not None:
+        body["target"] = target
+    if detail is not None:
+        body["detail"] = detail
+    return body

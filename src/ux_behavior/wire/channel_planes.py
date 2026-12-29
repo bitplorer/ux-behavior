@@ -14,7 +14,7 @@ def channel_visitor() -> Callable[[], str | None]:
     the process that ran the action, so a fresh page paints their seed or
     default in every mode (see docs/reference/STATE.md).
     """
-    from ux_channel.host.context import current_verified
+    from ux_channel.host import current_verified
 
     def subject() -> str | None:
         return getattr(current_verified(), "subject", None)
@@ -77,20 +77,12 @@ def try_install_channel_planes(behavior: Any, channel: Any) -> dict[str, str]:
     to them would let every visitor read every other visitor's values.
     """
     from ux_channel import state as channel_state_fn
-    from ux_channel.host import ssr_state
-
-    # ux-channel #81+ keys session values per verified Cap subject.
-    if not hasattr(ssr_state, "NoSessionSubject"):
-        raise RuntimeError(
-            "ux-channel has no per-visitor session keys (NoSessionSubject); "
-            "upgrade ux-channel"
-        )
 
     state = behavior.state
     diag = getattr(behavior, "diagnostics", None)
     report: dict[str, str] = dict(state.report)
     st = channel_state_fn(channel, allow=("ui.theme", "ui.density"))
-    visitor = channel_visitor()
+    visitor = channel_visitor()  # an ux-channel too old to say who acts raises here
     behavior._visitor = visitor  # RefState is per visitor from here on
     behavior._shared = SharedValues(channel.state)  # and shared=True the same for every worker
 

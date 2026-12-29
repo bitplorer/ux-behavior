@@ -129,7 +129,5 @@ names = [
   "ux_channel:ChannelConfig",
   "ux_channel:Result",
   "ux_channel:state",
-  "ux_channel.host:ssr_state",
-  "ux_channel.host.context:current_verified",
-  "ux_channel.protocol.ops:dispatch",
+  "ux_channel.host:current_verified",
 ]
