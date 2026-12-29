@@ -29,7 +29,7 @@ button(**app.control(cart.add, sku="x"))
 @action(caps=("orders.write",))  # protected offline
 
 with app.trust(): ...
-with app.preview(): ...       # blocks session/store writes
+with app.preview(): ...       # blocks session/store writes in this request or task
 ```
 
 ## Continuations
