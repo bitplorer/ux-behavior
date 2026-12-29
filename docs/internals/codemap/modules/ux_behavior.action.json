@@ -58,6 +58,7 @@
    "tests/test_live_channel.py",
    "tests/test_local.py",
    "tests/test_morph_ref.py",
+   "tests/test_notice_paints.py",
    "tests/test_one_id_one_component.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",

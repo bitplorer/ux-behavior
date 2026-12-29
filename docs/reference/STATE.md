@@ -66,7 +66,7 @@ The check does not see these, so avoid them in an action:
 
 ## Dirty projection
 
-On `return None`, Behavior compares public instance state **excluding RefState fields**.
+On `return None`, or if the action returns only notices, Behavior compares public instance state **excluding RefState fields**.
 If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 
 ## Storage planes
