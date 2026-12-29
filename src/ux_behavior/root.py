@@ -377,11 +377,11 @@ class Behavior:
         cid = str(cid)
         if not cid:
             raise ValueError("component id must be a non-empty string")
-        if cid in self._components:
-            self.diagnostics.warn(
-                "COMPONENT_REPLACE",
-                f"replacing existing component id {cid!r}",
-                id=cid,
+        first = self._components.get(cid, inst)
+        if first is not inst:
+            raise ValueError(
+                f"two components have the id {cid!r}: {type(first).__name__} and {type(inst).__name__}. "
+                "An update could reach only one of them, so give one of them another id"
             )
         for klass in type(inst).__mro__:
             for name, fld in vars(klass).items():

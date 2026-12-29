@@ -60,7 +60,6 @@ def test_hints_cover_emitted_codes():
         "CAP_REQUIRED",
         "CHANNEL_MISSING",
         "CLIENT_PLANE_PUSH_FAILED",
-        "COMPONENT_REPLACE",
         "CONTINUATION_ARMED",
         "CONTINUATION_MISSING",
         "CONTROL_FALLBACK_OFFLINE",

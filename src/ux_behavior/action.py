@@ -176,6 +176,12 @@ def action_ui_attrs(
     _require_ui_arg_names(kwargs)
     fn = _unwrap_action_fn(action_obj)
     instance = _instance if _instance is not None else _action_instance(action_obj)
+    if instance is None and isinstance(action_obj, ActionMethod) and "." in action_obj._qualname:
+        raise TypeError(
+            f"{action_obj._qualname} is the action of a class, so no component would answer. "
+            f"Bind it on the component that you added: x = {action_obj._qualname.split('.')[-2]}(), app.add(x), "
+            f"then bind(x.{action_obj.__name__})"
+        )
     _validate_ui_kwargs(fn, kwargs)
     verb = _action_verb_name(fn, instance)
     attrs: dict[str, str] = {
