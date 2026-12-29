@@ -115,3 +115,18 @@ def test_long_text_is_cut_in_the_event_and_in_the_log(caplog):
     cut = "x" * 500 + "…"
     assert (ev.message, ev.context) == (cut, {"fields": {cut: cut}, "n": 1})
     assert long not in caplog.text
+
+
+@pytest.mark.parametrize("read", ["summary", "has_errors", "has_warnings", "last_hint"])
+def test_reading_while_another_event_arrives(read):
+    d = Diagnostics()
+
+    class Busy:
+        """Adds an event when it is read, as another thread could."""
+
+        def __getattr__(self, name):
+            d.info("PROBE", "from elsewhere")
+            return ""
+
+    d.events.extend([Busy(), Busy()])
+    getattr(d, read)()

@@ -129,7 +129,10 @@ def _short(value: Any) -> Any:
 
 
 class Diagnostics:
-    """Keeps the last ``MAX_EVENTS`` events; text over ``MAX_TEXT`` characters is cut."""
+    """Keeps the last ``MAX_EVENTS`` events; text over ``MAX_TEXT`` characters is cut.
+
+    Loop over ``list(diagnostics.events)``: other threads add events meanwhile.
+    """
 
     def __init__(self, *, developer_hints: bool = False) -> None:
         self.developer_hints = developer_hints
@@ -181,11 +184,11 @@ class Diagnostics:
 
     def summary(self) -> dict[str, Any]:
         counts = {"info": 0, "warn": 0, "error": 0}
-        for e in self.events:
+        for e in list(self.events):
             counts[e.level] = counts.get(e.level, 0) + 1
         return {
             "counts": counts,
-            "codes": [e.code for e in self.events],
+            "codes": [e.code for e in list(self.events)],
             "events": [
                 {
                     "level": e.level,
@@ -195,7 +198,7 @@ class Diagnostics:
                     "context": e.context if self.developer_hints else {},
                     "at": e.at,
                 }
-                for e in self.events
+                for e in list(self.events)
             ],
             "developer_hints": self.developer_hints,
         }
@@ -204,16 +207,16 @@ class Diagnostics:
         self.events.clear()
 
     def has_errors(self) -> bool:
-        return any(e.level == "error" for e in self.events)
+        return any(e.level == "error" for e in list(self.events))
 
     def has_warnings(self) -> bool:
-        return any(e.level == "warn" for e in self.events)
+        return any(e.level == "warn" for e in list(self.events))
 
     def last_hint(self) -> str:
         """Next step from the most recent warn/error, or empty when hints off."""
         if not self.developer_hints:
             return ""
-        for e in reversed(self.events):
+        for e in reversed(list(self.events)):
             if e.level in ("warn", "error") and e.hint:
                 return e.hint
         return ""
