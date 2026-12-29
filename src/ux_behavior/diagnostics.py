@@ -8,6 +8,7 @@ Server logs may still record codes + safe messages.
 from __future__ import annotations
 
 import logging
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -15,6 +16,9 @@ from typing import Any, Literal
 Level = Literal["info", "warn", "error"]
 
 log = logging.getLogger("ux_behavior")
+
+MAX_EVENTS = 1000
+MAX_TEXT = 500
 
 # Developer-only next steps — never attach when developer_hints is False.
 HINTS: dict[str, str] = {
@@ -115,10 +119,21 @@ class DiagEvent:
     )
 
 
+def _short(value: Any) -> Any:
+    """Long text cut: a caller can put any amount of it in a message."""
+    if isinstance(value, str) and len(value) > MAX_TEXT:
+        return value[:MAX_TEXT] + "…"
+    if isinstance(value, dict):
+        return {_short(k): _short(v) for k, v in value.items()}
+    return value
+
+
 class Diagnostics:
+    """Keeps the last ``MAX_EVENTS`` events; text over ``MAX_TEXT`` characters is cut."""
+
     def __init__(self, *, developer_hints: bool = False) -> None:
         self.developer_hints = developer_hints
-        self.events: list[DiagEvent] = []
+        self.events: deque[DiagEvent] = deque(maxlen=MAX_EVENTS)
 
     def _emit(
         self,
@@ -133,12 +148,13 @@ class Diagnostics:
             next_step = HINTS.get(code, "") if hint is None else hint
         else:
             next_step = ""
+        message, context = _short(message), _short(context)
         ev = DiagEvent(
             level=level,
             code=code,
             message=message,
             hint=next_step,
-            context=dict(context),
+            context=context,
         )
         self.events.append(ev)
         line = f"[{code}] {message}"
