@@ -96,7 +96,7 @@ def read_only(value: Any, inst: Any, name: str) -> Any:
         return value
     made = _acting.get()
     before, out = made.get((id(inst), name), (None, None))
-    if before is not value and before != value:  # a store gives a new object at each read
+    if before is not value and before != value:  # equal is enough: a store gives a new object at each read
         out = _read_only(value, inst, name)
         made[id(inst), name] = value, out
     return out
@@ -127,11 +127,8 @@ def _read_only(value: Any, inst: Any, name: str) -> Any:
 
 
 def to_store(value: Any, inst: Any, name: str) -> Any:
-    """*value* for a field: a list that an action read from another field becomes an ordinary one."""
-    made = _acting.get()
-    if made is None:
-        return value
-    made.pop((id(inst), name), None)
+    """*value* for a field: a list that an action read becomes an ordinary one, also if a thread of it writes."""
+    (_acting.get() or {}).pop((id(inst), name), None)
     return plain(value)
 
 
