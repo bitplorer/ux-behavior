@@ -250,6 +250,7 @@ class ActionMethod:
         *,
         caps: tuple[str, ...],
         once: bool,
+        uploads: Any,
         is_async: bool,
         qualname: str,
     ) -> None:
@@ -261,6 +262,7 @@ class ActionMethod:
         self._ux_behavior_action = True
         self._ux_behavior_caps = caps
         self._ux_behavior_once = once
+        self._ux_behavior_uploads = uploads
         self._ux_behavior_async = is_async
 
     def __get__(self, obj: Any, objtype: type | None = None) -> Any:
@@ -302,11 +304,16 @@ def action(
     *,
     caps: tuple[str, ...] | list[str] = (),
     once: bool = False,
+    uploads: Any = None,
 ) -> Any:
     """Decorator. Caps required unless ``caps=()`` (public).
 
     ``once=True`` is for an action that must not run twice from one page, such as
     placing an order: each Cap minted for it works one time. It needs Channel.
+
+    ``uploads=`` says which files the action takes: ``Uploads`` of ux-channel, or a function that
+    gets the component and returns one. It is only kept here, and the host that registers the
+    action, such as ux-compose, applies it. ``attach()`` does not, so there a file is refused.
 
     Supports sync and async methods. Return: None | Op | list[Op].
     Nested list[Op] from chrome macros is flattened one level.
@@ -329,6 +336,7 @@ def action(
             f,
             caps=tuple(caps),
             once=bool(once),
+            uploads=uploads,
             is_async=is_async,
             qualname=qualname,
         )
