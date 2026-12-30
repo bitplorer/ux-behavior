@@ -23,7 +23,9 @@ MAX_TEXT = 500
 # Developer-only next steps — never attach when developer_hints is False.
 HINTS: dict[str, str] = {
     "CORE_CHANNEL_ABSENT": (
-        "pip install ux-channel (or ux-behavior[channel]) then app.attach(asgi)."
+        'pip install "ux-channel[asgi] @ '
+        'git+https://github.com/bitplorer/ux-channel.git#subdirectory=python" '
+        "then app.attach(asgi)."
     ),
     "CHANNEL_MISSING": "Install ux-channel before attach if live Caps are required.",
     "ATTACH_FAILED": "Inspect Channel ASGI factory; check version compatibility.",
