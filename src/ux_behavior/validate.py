@@ -9,7 +9,9 @@ are not product parameters. ``apply_defaults`` filling VAR_POSITIONAL as
 from __future__ import annotations
 
 import inspect
+import sys
 from annotationlib import Format, ForwardRef
+from functools import lru_cache
 from typing import Annotated, Any, Callable, Literal, Union, evaluate_forward_ref, get_args, get_origin
 
 from ux_behavior.errors import ValidationError
@@ -64,13 +66,56 @@ def _unpack_intent_args(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[
     return out
 
 
+class _FormInside(TypeError):
+    """A form inside another type: the caller sends its fields, so nobody can send this."""
+
+
+def _is_form(ann: Any) -> bool:
+    valio = sys.modules.get("ux_valio")  # a class with its fields has loaded it
+    return hasattr(valio, "is_form") and valio.is_form(ann)  # an older one has no forms
+
+
+def _read_forms(fn: Any) -> dict[str, tuple[type, dict[str, Any]]]:
+    """Each parameter whose type is a form: its class, and the types of its fields."""
+    forms = {}
+    for name, param in _product_signature(fn).parameters.items():
+        try:
+            ann = _resolve(fn, param.annotation)
+        except Exception:
+            continue  # argument_checks tells it
+        if _is_form(ann):
+            forms[name] = ann, sys.modules["ux_valio"].read_fields(ann)
+    return forms
+
+
+def action_signature(fn: Any) -> inspect.Signature:
+    """What a caller sends: the parameters of the action, with the fields of a form in place of the form.
+
+    A form (a dataclass with ux-valio fields) checks its values itself. ``| Any`` lets one that
+    does not fit its type through to that check, which has the words for the visitor. A missing
+    ``bool`` is ``False``: a browser sends nothing for a box that is not checked.
+    """
+    return _read_action(_bind_target(fn))[0]
+
+
+@lru_cache(maxsize=1024)  # every call of an action needs it
+def _read_action(target: Any) -> tuple[inspect.Signature, dict[str, Any], dict[str, Any]]:
+    sig, forms = _product_signature(target), _read_forms(target)
+    params = [param for name, param in sig.parameters.items() if name not in forms]
+    params += [
+        inspect.Parameter(field, inspect.Parameter.KEYWORD_ONLY, default=False if ann is bool else None, annotation=Union[ann, Any])
+        for _, fields in forms.values()
+        for field, ann in fields.items()
+    ]
+    flat = sig.replace(parameters=sorted(params, key=lambda param: param.kind))
+    return flat, argument_checks(target), forms
+
+
 def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
     """Bind kwargs to the action signature (method already bound — no self)."""
-    target = _bind_target(fn)
-    sig = _product_signature(target)
+    sig, checks, forms = _read_action(_bind_target(fn))
     kwargs = _unpack_intent_args(sig, dict(kwargs))
     provided = set(kwargs)
-    checks = argument_checks(target)
     try:
         bound = sig.bind_partial(**kwargs)
         bound.apply_defaults()
@@ -81,10 +126,7 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
     errors: dict[str, str] = {}
 
     for name, param in sig.parameters.items():
-        if param.kind in (
-            inspect.Parameter.VAR_POSITIONAL,
-            inspect.Parameter.VAR_KEYWORD,
-        ):
+        if name not in checks:  # *args, **kwargs, or a field of a form
             continue
         if name not in bound.arguments:
             if param.default is inspect.Parameter.empty:
@@ -96,8 +138,18 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
         if not checks[name](out[name]):
             errors[name] = f"expected {_type_name(sig.parameters[name].annotation)}, got {type(out[name]).__name__}"
 
-    if errors:
-        raise ValidationError("invalid action arguments", fields=errors)
+    message = "invalid action arguments" if errors else ""
+    for name, (form, fields) in forms.items():
+        valio = sys.modules["ux_valio"]
+        try:
+            sent = {field: bound.arguments[field] for field in fields if field in kwargs}
+            sent |= {field: False for field, ann in fields.items() if ann is bool and sent.get(field) is None}
+            out[name] = valio.fill(form, sent)
+        except valio.FormErrors as exc:
+            errors |= exc.fields
+            message = exc.message or "Check the form."  # empty would let the call through
+    if message:
+        raise ValidationError(message, fields=errors)
     return out
 
 
@@ -109,17 +161,32 @@ def _type_name(ann: Any) -> str:
     return str(ann)
 
 
-def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
-    """One check for each parameter. ``TypeError`` for a type that has none."""
+def _resolve(fn: Any, ann: Any) -> Any:
+    # Resolves names in quotes too, also inside a type: list["Row"].
     globalns = getattr(inspect.unwrap(fn), "__globals__", {})
-    checks = {}
+    return evaluate_forward_ref(ForwardRef("_hint"), globals=globalns, locals={"_hint": ann})
+
+
+def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
+    """One check for each parameter that is no form. ``TypeError`` for a type that has none."""
+    checks: dict[str, Callable[[Any], bool]] = {}
+    forms = _read_forms(fn)
+    names = [field for _, fields in forms.values() for field in fields]
+    names += [name for name in _product_signature(fn).parameters if name not in forms]
+    if twice := {name for name in names if names.count(name) > 1}:
+        raise TypeError(f"@action {getattr(fn, '__qualname__', fn)}: a form and the action both have {sorted(twice)}")
     for name, param in _product_signature(fn).parameters.items():
         if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
             continue
+        if name in forms:
+            continue
         try:
-            # Resolves names in quotes too, also inside a type: list["Row"].
-            ann = evaluate_forward_ref(ForwardRef("_hint"), globals=globalns, locals={"_hint": param.annotation})
-            checks[name] = _check(ann)
+            checks[name] = _check(_resolve(fn, param.annotation))
+        except _FormInside as exc:
+            raise TypeError(
+                f"@action {getattr(fn, '__qualname__', fn)}: {name!r} has the form {exc} inside another type, "
+                f"which no call can fill. Write {name}: {exc}"
+            ) from None
         except Exception as exc:
             raise TypeError(
                 f"@action {getattr(fn, '__qualname__', fn)}: the type of {name!r} cannot be checked "
@@ -142,6 +209,8 @@ def _check(ann: Any) -> Callable[[Any], bool]:
             return _check(ann.__value__)
         if not isinstance(ann, type):
             raise TypeError(f"no check for {ann!r}")
+        if _is_form(ann):
+            raise _FormInside(ann.__name__)
         isinstance(None, ann)  # raises for a Protocol or a TypedDict
         if ann is float:  # a browser sends 3.0 as 3
             return lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)

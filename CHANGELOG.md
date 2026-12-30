@@ -4,6 +4,9 @@
 
 ### Added
 
+- A form as a parameter: `def join(self, form: Joining)`, where `Joining` is a dataclass with
+  ux-valio fields. The caller sends its fields. A refusal names every field with a sentence for
+  the visitor. The types of an action are read one time, not at every call.
 - Needs an ux-channel that exports `ux_channel.host.current_verified`; with an older one `attach()`
   raises. ux-behavior now uses only public names of ux-channel (ux-compose#272).
 - `@action(once=True)` marks an action that must not run twice from one page,
