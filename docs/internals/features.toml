@@ -119,6 +119,7 @@ symbols = [
 tests = [
   "tests/test_bind_action_args.py",
   "tests/test_form_parameter.py",
+  "tests/test_names_for_the_server.py",
   "tests/test_b1_annotation_scope.py",
   "tests/test_b1_omitted_default.py",
   "tests/test_unnamed_key_validation.py",

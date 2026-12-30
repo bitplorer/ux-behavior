@@ -14,6 +14,7 @@ from typing import Any, Callable, NoReturn
 from ux_behavior.errors import AuthorityError, ValidationError
 from ux_behavior.ops import Op
 from ux_behavior.root import _FRAMEWORK_TRUST, _IGNORED_TRUST_LOG
+from ux_behavior.validate import is_server_name
 
 DEFAULT_REGION_UID = "app.root"
 UX_ACTION_KEY = "ux_action"
@@ -340,9 +341,15 @@ def attach(
         return str(tree)
 
     @ch.before
-    def _cap_names_the_action(intent: Any, _args: Any) -> Any:
-        # intent.args is what the Cap signs. Channel adds form fields to it later.
-        if intent.action == "ux_behavior.dispatch" and not intent.args.get(UX_ACTION_KEY):
+    def _cap_names_the_action(intent: Any, args: dict[str, Any]) -> Any:
+        if intent.action != "ux_behavior.dispatch":
+            return None
+        # intent.args is what the Cap signs. ``args`` has the form fields too, and the handler gets it.
+        signed = intent.args if intent.cap else {}
+        for name in [name for name in args if is_server_name(name) and name not in signed]:
+            if name != "_trusted":  # _payload_from drops it, with a warning in the log
+                del args[name]
+        if not intent.args.get(UX_ACTION_KEY):
             from ux_channel import Result
 
             return Result.failure(

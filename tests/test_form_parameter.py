@@ -181,7 +181,7 @@ def test_a_form_that_saves_or_shares_a_name_is_refused_where_it_is_written():
         def join(self, form: Joining, email: str = ""): ...
 
 
-@pytest.mark.parametrize("name", ["principal", "ctx", "_note"])
+@pytest.mark.parametrize("name", ["principal", "ctx", "_note", "ux_action"])
 def test_a_field_that_no_caller_can_fill_is_refused_where_it_is_written(name):
     form = make_dataclass("Asking", [("email", str, EmailValidator()), (name, str, StringValidator())])
 

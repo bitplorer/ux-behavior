@@ -14,7 +14,8 @@
    "function_level": [],
    "module_level": [
     "ux_behavior.action",
-    "ux_behavior.root"
+    "ux_behavior.root",
+    "ux_behavior.wire.attach"
    ],
    "type_checking": []
   },
@@ -45,7 +46,8 @@
   "public": [
    "action_signature",
    "argument_checks",
-   "bind_action_args"
+   "bind_action_args",
+   "is_server_name"
   ],
   "symbols": {
    "_FormInside": {
@@ -131,6 +133,12 @@
     "kind": "function",
     "public": true,
     "signature": "(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]"
+   },
+   "is_server_name": {
+    "doc": "A name that only the server fills, by the rule of ux-channel. What a visitor sent under it is dropped.",
+    "kind": "function",
+    "public": true,
+    "signature": "(name: str) -> bool"
    }
   }
  }

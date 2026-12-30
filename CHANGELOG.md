@@ -6,8 +6,8 @@
 
 - A form as a parameter: `def join(self, form: Joining)`, where `Joining` is a dataclass with
   ux-valio fields. The caller sends its fields. A refusal names every field with a sentence for
-  the visitor. The types of an action are read one time, not at every call. A field called `ctx` or `principal`,
-  or one that starts with `_`, is a `TypeError` at `@action`: no caller can fill it.
+  the visitor. The types of an action are read one time, not at every call. A field called `ctx`, `principal` or
+  `ux_action`, or one that starts with `_`, is a `TypeError` at `@action`: no caller can fill it.
 - Needs an ux-channel that exports `ux_channel.host.current_verified`; with an older one `attach()`
   raises. ux-behavior now uses only public names of ux-channel (ux-compose#272).
 - `@action(once=True)` marks an action that must not run twice from one page,
@@ -23,6 +23,9 @@
 
 ### Changed
 
+- **Breaking:** `attach()` drops `ctx`, `principal` and names that start with `_` from what a visitor sends, as
+  ux-channel does for its own handlers. The same names in `dispatch(name, args={...})` are dropped too. What the app
+  itself puts into `app.control(...)` still arrives.
 - **Breaking:** an action that changed its state and returned only a notice, `return notify("Saved")`, paints the
   component as well. Before, the visitor saw the notice and the old page until a reload, as in the first example of
   the README. Any other list of ops is sent as it is, and `return []` still paints nothing.

@@ -46,8 +46,16 @@ def _product_signature(fn: Any) -> inspect.Signature:
     return sig
 
 
+def is_server_name(name: str) -> bool:
+    """A name that only the server fills, by the rule of ux-channel. What a visitor sent under it is dropped."""
+    return name in ("ctx", "principal") or name.startswith("_")
+
+
 def _unpack_intent_args(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[str, Any]:
-    """Flatten Channel-style ``args=dict`` unless the action declares ``args``."""
+    """Flatten Channel-style ``args=dict`` unless the action declares ``args``.
+
+    The dict is what a visitor sent, so the names of the server in it are dropped.
+    """
     packed = kwargs.get("args")
     if not isinstance(packed, dict):
         return dict(kwargs)
@@ -58,7 +66,7 @@ def _unpack_intent_args(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[
             inspect.Parameter.VAR_KEYWORD,
         ):
             return dict(kwargs)
-    out = dict(packed)
+    out = {key: value for key, value in packed.items() if not is_server_name(str(key))}
     for key, value in kwargs.items():
         if key == "args":
             continue
@@ -172,11 +180,11 @@ def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
     checks: dict[str, Callable[[Any], bool]] = {}
     forms = _read_forms(fn)
     for form, fields in forms.values():
-        # ux-channel never fills these from what a visitor sent.
-        if kept := [field for field in fields if field in ("ctx", "principal") or field.startswith("_")]:
+        # attach() keeps ``ux_action`` for the name of the action.
+        if kept := [field for field in fields if is_server_name(field) or field == "ux_action"]:
             raise TypeError(
                 f"@action {getattr(fn, '__qualname__', fn)}: the form {form.__name__} has the field {kept[0]!r}, which no "
-                "caller can fill: ctx, principal and names that start with _ are for the server. Give it another name"
+                "caller can fill: ctx, principal, ux_action and names that start with _ are for the server. Give it another name"
             )
     names = [field for _, fields in forms.values() for field in fields]
     names += [name for name in _product_signature(fn).parameters if name not in forms]

@@ -58,7 +58,8 @@
    "module_level": [
     "ux_behavior.errors",
     "ux_behavior.ops",
-    "ux_behavior.root"
+    "ux_behavior.root",
+    "ux_behavior.validate"
    ],
    "type_checking": []
   },

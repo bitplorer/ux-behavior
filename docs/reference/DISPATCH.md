@@ -25,7 +25,8 @@ Reserved kwargs: `_trusted`. Only the module-private sentinel grants trust. The 
 5. Cap policy (_require_caps)
 6. bind_action_args (product signature of the @action function, not
       BoundAction.__call__(*args); Channel ``args=dict`` unpacks unless the
-      action declares ``args``; VAR_POSITIONAL/VAR_KEYWORD are not kwargs)
+      action declares ``args``, without ctx, principal and names that start
+      with _; VAR_POSITIONAL/VAR_KEYWORD are not kwargs)
       raises ValidationError
 7. Open follow_up contextvar bucket
 8. Snapshot public state (exclude Ref names)
@@ -74,7 +75,7 @@ def join(self, form: Joining):
   for a box that is not checked. A box that must be checked has a rule:
   `terms: bool = BooleanValidator(in_choice=(True,), message="Accept the terms.")`.
 - Other parameters stand beside a form. The same name in both is a `TypeError` at `@action`, and so is a form with a `post_set` or `task_*` hook: the check may run more than one time for one call, so saving is the work of the action.
-- A field cannot be called `ctx` or `principal` or start with `_`: ux-channel never fills those from what a caller sent. That is a `TypeError` at `@action` too.
+- A field cannot be called `ctx`, `principal` or `ux_action` or start with `_`: those are never filled from what a caller sent. That is a `TypeError` at `@action` too.
 - `ux_behavior.validate.action_signature(fn)` is the signature that a caller sees, with the fields of the form.
 - ux-behavior does not import ux-valio. An app without forms neither needs nor loads it.
 
