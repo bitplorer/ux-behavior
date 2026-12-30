@@ -45,6 +45,10 @@ class Box(Component):
         self.got = x
 
     @action(caps=())
+    def flag(self, x: bool | int):
+        self.got = x
+
+    @action(caps=())
     def optional(self, x: Optional[Annotated[str, "a title"]]):
         self.got = x
 
@@ -98,8 +102,9 @@ OBJECT = {"k": "v"}
     [
         ("plain", ["t", 1, 1.5, True, None], [OBJECT, ["t"], (), ROW]),
         ("anything", ["t", None], [OBJECT, ["t"]]),
-        ("number", [3], ["3", None, OBJECT]),
-        ("union", ["t", 1], [None, 1.5, OBJECT, ["t"]]),
+        ("number", [3], ["3", None, True, False, OBJECT]),
+        ("union", ["t", 1], [None, 1.5, True, OBJECT, ["t"]]),
+        ("flag", [True, False, 1], ["t", 1.5]),
         ("optional", ["t", None], [1, OBJECT, ["t"]]),
         ("choice", ["a", 1], ["b", True, 1.0, OBJECT]),
         ("items", [[], ["t"]], ["t", [1], ["t", OBJECT], OBJECT]),
@@ -107,7 +112,7 @@ OBJECT = {"k": "v"}
         ("old_list", [[OBJECT]], [OBJECT]),
         ("alias", [["t"]], [[OBJECT], "t"]),
         ("named", ["t"], [1, OBJECT]),
-        ("table", [{}, {"a": [1]}], [{"a": 1}, {"a": ["1"]}, {1: [1]}, []]),
+        ("table", [{}, {"a": [1]}], [{"a": 1}, {"a": ["1"]}, {"a": [1, True]}, {1: [1]}, []]),
         ("quoted", [[ROW]], [[OBJECT], ROW]),
         ("open_list", [[OBJECT]], [OBJECT, "t"]),
         ("open_dict", [OBJECT, None], [[OBJECT], "t"]),
