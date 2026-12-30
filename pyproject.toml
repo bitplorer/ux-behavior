@@ -23,8 +23,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
-# Not on PyPI yet, so the address is GitHub.
-channel = ["ux-channel @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"]
+# Not on PyPI yet, so the address is GitHub. PyPI refuses an address here: change it before a release there.
+channel = ["ux-channel[asgi] @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"]
 
 [project.scripts]
 uxbehavior = "ux_behavior.cli:main"

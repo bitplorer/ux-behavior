@@ -15,7 +15,8 @@
 - `attach(asgi, rate_limit_per_minute=600, max_cap_age=1800)` sets fields of
   ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
   raises. The environment, the stores and the secrets are no settings.
-- The extra `channel` takes ux-channel from GitHub, because it is not on PyPI yet.
+- The extra `channel` takes ux-channel, with its `asgi` extra, from GitHub, because it is not on PyPI yet. The hint for a
+  missing ux-channel names that address too.
 
 ### Added
 
