@@ -9,6 +9,7 @@
    "docs/patterns/wizard.md",
    "docs/tutorial/04-forms-and-validation.md",
    "tests/test_action_once.py",
+   "tests/test_action_uploads.py",
    "tests/test_async_validate.py",
    "tests/test_b1_annotation_scope.py",
    "tests/test_b1_omitted_default.py",
