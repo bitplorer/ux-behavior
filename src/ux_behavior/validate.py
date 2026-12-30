@@ -69,7 +69,7 @@ def _unpack_intent_args(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[
 def _read_forms(fn: Any) -> dict[str, tuple[type, dict[str, Any]]]:
     """Each parameter whose type is a form: its class, and the types of its fields."""
     valio = sys.modules.get("ux_valio")  # a class with its fields has loaded it
-    if valio is None:
+    if not hasattr(valio, "is_form"):  # not loaded, or from before it had forms
         return {}
     forms = {}
     for name, param in _product_signature(fn).parameters.items():
@@ -136,11 +136,12 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
     for name, (form, fields) in forms.items():
         valio = sys.modules["ux_valio"]
         try:
-            sent = {field: bound.arguments[field] for field, ann in fields.items() if field in kwargs or ann is bool}
+            sent = {field: bound.arguments[field] for field in fields if field in kwargs}
+            sent |= {field: False for field, ann in fields.items() if ann is bool and sent.get(field) is None}
             out[name] = valio.fill(form, sent)
         except valio.FormErrors as exc:
             errors |= exc.fields
-            message = exc.message
+            message = exc.message or "Check the form."  # empty would let the call through
     if message:
         raise ValidationError(message, fields=errors)
     return out

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import weakref
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any, Union
 
 import pytest
@@ -13,7 +14,7 @@ pytest.importorskip("ux_valio")  # CI installs it; ux-behavior does not need it
 
 from ux_behavior import Behavior, Component, ValidationError, action  # noqa: E402
 from ux_behavior.validate import action_signature, bind_action_args  # noqa: E402
-from ux_valio import BooleanValidator, EmailValidator, IntegerValidator, StringValidator  # noqa: E402
+from ux_valio import BooleanValidator, EmailValidator, FieldError, IntegerValidator, StringValidator  # noqa: E402
 
 got: list = []
 
@@ -93,10 +94,27 @@ def test_a_box_that_is_not_checked_is_false():
     def save(self, form: Boxes): ...
 
     assert bind_action_args(save, {"terms": True})["form"] == Boxes(False, False, True, None)
+    assert bind_action_args(save, {"terms": True, "sound": None})["form"].sound is False
     assert bind_action_args(save, {"terms": True, "news": True})["form"].news is True
     with pytest.raises(ValidationError) as caught:
         bind_action_args(save, {})
     assert caught.value.fields == {"terms": "Accept the terms."}
+
+
+def test_a_refusal_without_a_text_is_still_a_refusal():
+    @dataclass
+    class Pair:
+        one: str = StringValidator()
+
+        def __post_init__(self):
+            raise FieldError
+
+    @action(caps=())
+    def keep(self, form: Pair = None, source: str = "page"): ...
+
+    with pytest.raises(ValidationError) as caught:
+        bind_action_args(keep, {"one": "b", "source": 5})
+    assert str(caught.value) and set(caught.value.fields) == {"source"}
 
 
 def test_a_call_keeps_no_component_and_a_reloaded_action_has_its_new_rules():
@@ -151,3 +169,12 @@ def test_a_form_that_saves_or_shares_a_name_is_refused_where_it_is_written():
 def test_ux_behavior_does_not_load_ux_valio():
     code = "import sys, ux_behavior; from ux_behavior import action\n@action\ndef a(self, n: int = 0): ...\nassert 'ux_valio' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_an_older_ux_valio_without_forms_changes_nothing(monkeypatch):
+    monkeypatch.setitem(sys.modules, "ux_valio", ModuleType("ux_valio"))
+
+    @action
+    def count(self, n: int = 0): ...
+
+    assert bind_action_args(count, {"n": 2}) == {"n": 2}
