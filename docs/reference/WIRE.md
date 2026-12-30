@@ -73,6 +73,7 @@ A setting can also switch a protection off. That is your app's decision:
 ## 3. Inbound dispatch handler
 
 - Reads `ux_action` + args/form. The action's name counts only when the Cap signs it (`args`, as `app.control(...)` mints it). Without it the request is refused as `bad_request`.
+- `ctx`, `principal` and names that start with `_` are for the server, as in ux-channel: what a visitor sends under them is dropped. What the app puts into `app.control(...)` is signed and arrives. This handler fills none of them itself, so `principal` keeps its default; take it in a Host `@ch.on` handler (below).
 - Empty action in a direct call of the handler → warn, no-op.
 - On `ValidationError`: a failed Result, code `validation`, with its message and fields.
 - On another exception: `DISPATCH_FAILED` + **re-raise** (not swallowed).
