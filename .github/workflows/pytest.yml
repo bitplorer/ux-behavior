@@ -21,7 +21,7 @@ jobs:
       - name: Install
         run: |
           pip install -e ".[dev]"
-          pip install "ux-valio @ git+https://github.com/bitplorer/ux-valio.git@d83e682b79572868318c4640ee37a6fde98b8122"
+          pip install "ux-valio @ git+https://github.com/bitplorer/ux-valio.git@6f9b7d4bd1f7b72208450d4dfa5e25cdf58a4286"
       - name: Check code map is fresh
         run: python scripts/codemap.py --check
       - name: Test
