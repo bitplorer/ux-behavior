@@ -212,8 +212,9 @@ def _check(ann: Any) -> Callable[[Any], bool]:
         if _is_form(ann):
             raise _FormInside(ann.__name__)
         isinstance(None, ann)  # raises for a Protocol or a TypedDict
-        if ann is float:  # a browser sends 3.0 as 3
-            return lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)
+        if ann in (int, float):  # True is no number, and a browser sends 3.0 as 3
+            numbers = int if ann is int else (int, float)
+            return lambda value: isinstance(value, numbers) and not isinstance(value, bool)
         return lambda value: isinstance(value, ann)
     if not args:  # typing.List with no item type
         return _check(origin)

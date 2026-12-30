@@ -22,6 +22,8 @@
 
 ### Changed
 
+- **Breaking:** an argument of type `int` refuses `True` and `False`, as `float` did, and as ux-channel does. Write
+  `bool | int` for both.
 - **Breaking:** an action that changed its state and returned only a notice, `return notify("Saved")`, paints the
   component as well. Before, the visitor saw the notice and the old page until a reload, as in the first example of
   the README. Any other list of ops is sent as it is, and `return []` still paints nothing.
