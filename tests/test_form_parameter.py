@@ -4,7 +4,7 @@ import gc
 import subprocess
 import sys
 import weakref
-from dataclasses import dataclass
+from dataclasses import dataclass, make_dataclass
 from types import ModuleType
 from typing import Any, Union
 
@@ -179,6 +179,18 @@ def test_a_form_that_saves_or_shares_a_name_is_refused_where_it_is_written():
     with pytest.raises(TypeError, match=r"both have \['email'\]"):
         @action
         def join(self, form: Joining, email: str = ""): ...
+
+
+@pytest.mark.parametrize("name", ["principal", "ctx", "_note"])
+def test_a_field_that_no_caller_can_fill_is_refused_where_it_is_written(name):
+    form = make_dataclass("Asking", [("email", str, EmailValidator()), (name, str, StringValidator())])
+
+    with pytest.raises(TypeError, match=rf"join: the form Asking has the field {name!r}.* Give it another name"):
+        @action
+        def join(self, form: form): ...
+
+    @action  # beside a form the name keeps its meaning
+    def ask(self, form: Joining, principal: Any = None, ctx: Any = None): ...
 
 
 def test_ux_behavior_does_not_load_ux_valio():

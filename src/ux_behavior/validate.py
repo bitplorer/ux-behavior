@@ -171,6 +171,13 @@ def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
     """One check for each parameter that is no form. ``TypeError`` for a type that has none."""
     checks: dict[str, Callable[[Any], bool]] = {}
     forms = _read_forms(fn)
+    for form, fields in forms.values():
+        # ux-channel never fills these from what a visitor sent.
+        if kept := [field for field in fields if field in ("ctx", "principal") or field.startswith("_")]:
+            raise TypeError(
+                f"@action {getattr(fn, '__qualname__', fn)}: the form {form.__name__} has the field {kept[0]!r}, which no "
+                "caller can fill: ctx, principal and names that start with _ are for the server. Give it another name"
+            )
     names = [field for _, fields in forms.values() for field in fields]
     names += [name for name in _product_signature(fn).parameters if name not in forms]
     if twice := {name for name in names if names.count(name) > 1}:

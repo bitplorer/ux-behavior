@@ -74,6 +74,7 @@ def join(self, form: Joining):
   for a box that is not checked. A box that must be checked has a rule:
   `terms: bool = BooleanValidator(in_choice=(True,), message="Accept the terms.")`.
 - Other parameters stand beside a form. The same name in both is a `TypeError` at `@action`, and so is a form with a `post_set` or `task_*` hook: the check may run more than one time for one call, so saving is the work of the action.
+- A field cannot be called `ctx` or `principal` or start with `_`: ux-channel never fills those from what a caller sent. That is a `TypeError` at `@action` too.
 - `ux_behavior.validate.action_signature(fn)` is the signature that a caller sees, with the fields of the form.
 - ux-behavior does not import ux-valio. An app without forms neither needs nor loads it.
 
