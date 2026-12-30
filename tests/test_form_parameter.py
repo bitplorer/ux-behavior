@@ -9,9 +9,7 @@ from typing import Any, Union
 
 import pytest
 
-ux_valio = pytest.importorskip("ux_valio")
-if not hasattr(ux_valio, "fill"):
-    pytest.skip("needs an ux-valio with fill()", allow_module_level=True)
+pytest.importorskip("ux_valio")  # CI installs it; ux-behavior does not need it
 
 from ux_behavior import Behavior, Component, ValidationError, action  # noqa: E402
 from ux_behavior.validate import action_signature, bind_action_args  # noqa: E402

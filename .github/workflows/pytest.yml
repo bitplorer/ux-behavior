@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install
-        run: pip install -e ".[dev]"
+        run: |
+          pip install -e ".[dev]"
+          pip install "ux-valio @ git+https://github.com/bitplorer/ux-valio.git@42f603d767ab12d0468f0244d1144a1853c8d5bc"
       - name: Check code map is fresh
         run: python scripts/codemap.py --check
       - name: Test
