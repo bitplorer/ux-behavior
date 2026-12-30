@@ -46,7 +46,7 @@ docs = ["docs/reference/REFERENCE.md", "docs/tutorial/03-actions-and-ops.md"]
 [[feature]]
 id = "field-state"
 purpose = "MorphState (must repaint) and RefState (silent) descriptors, stored on memory or Host planes through app.state."
-modules = ["ux_behavior.fields", "ux_behavior.planes", "ux_behavior.state_api"]
+modules = ["ux_behavior.fields", "ux_behavior.guard", "ux_behavior.planes", "ux_behavior.state_api"]
 symbols = [
   "ux_behavior.fields:MorphState",
   "ux_behavior.fields:RefState",

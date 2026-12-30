@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import os
 import subprocess
 import sys
@@ -409,3 +410,20 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
     assert badge.name == "Oak"
     badge.tags.append("one visitor's")
     assert badge.tags == ["oak"]  # every visitor starts from it
+
+
+def test_previews_of_two_requests_do_not_touch_each_other():
+    app = Behavior.boot()
+    inst = app.add(Panel)
+    one, two = contextvars.copy_context(), contextvars.copy_context()
+    first, second = app.preview(), app.preview()
+    one.run(first.__enter__)
+    two.run(second.__enter__)
+    inst.step = 2  # a request with no preview
+    one.run(first.__exit__, None, None, None)
+    with pytest.raises(AuthorityError, match="preview"):
+        two.run(setattr, inst, "step", 3)
+    two.run(second.__exit__, None, None, None)
+    two.run(setattr, inst, "step", 4)
+    assert inst.step == 4
+    assert app.is_preview is False

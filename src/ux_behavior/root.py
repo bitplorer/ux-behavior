@@ -58,6 +58,8 @@ def _without_payload_trust(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _public_state(inst: Any) -> dict[str, Any]:
+    inst = copy.copy(inst)
+    vars(inst)["_ux_reads"] = {}  # one read of the store, for all shared fields
     out = {k: v for k, v in vars(inst).items() if not k.startswith("_")}
     cls = type(inst)
     for key in dir(cls):
@@ -73,6 +75,7 @@ def _public_state(inst: Any) -> dict[str, Any]:
 
 
 _TRUST_SCOPE: ContextVar[frozenset] = ContextVar("ux_behavior_trust_scope", default=frozenset())
+_PREVIEW_SCOPE: ContextVar[frozenset] = ContextVar("ux_behavior_preview_scope", default=frozenset())
 
 
 class Behavior:
@@ -100,7 +103,6 @@ class Behavior:
         self.domains = domains or default_table()
         self.state = StateAPI(self)
         self._continuation_scope = _ContinuationScope()
-        self._preview = False
         # Visitor subject source; the wire door installs Channel's verified Cap subject.
         self._visitor: Callable[[], str | None] | None = None
         self._refs = SubjectBags()
@@ -111,7 +113,7 @@ class Behavior:
             "ux_channel": False,
         }
         self._wire: Any = None
-        self._trust_key = object()
+        self._scope_key = object()
         self._region_render: Callable[[], Any] | None = None
         self._region_uid: str | None = None
 
@@ -228,7 +230,7 @@ class Behavior:
         """Store for every visitor; False with no store (caller writes on the instance)."""
         if self._shared is None:
             return False
-        if self._preview:
+        if self.is_preview:
             raise AuthorityError(f"preview cannot write shared field {fld.name!r}")
         cid = str(inst.id)
         try:
@@ -236,7 +238,7 @@ class Behavior:
         except TypeError as exc:
             # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
             raise RuntimeError(
-                f"RefState {fld.name!r} is shared, so it lives in the state store: {exc}. "
+                f"State field {fld.name!r} is shared, so it lives in the state store: {exc}. "
                 "Keep anything else, such as a lock or a client, in a module variable."
             ) from exc
         if (reads := vars(inst).get("_ux_reads")) is not None:
@@ -255,7 +257,7 @@ class Behavior:
             )
 
     def plane_set(self, plane: str, inst: Any, fld: Field, value: Any) -> None:
-        if self._preview and plane in {"session", "store"}:
+        if self.is_preview and plane in {"session", "store"}:
             raise AuthorityError(
                 f"preview cannot write {plane} field {fld.name!r}"
             )
@@ -288,17 +290,17 @@ class Behavior:
 
     @property
     def is_preview(self) -> bool:
-        return self._preview
+        return self._scope_key in _PREVIEW_SCOPE.get()
 
     @contextmanager
     def preview(self) -> Iterator["Behavior"]:
-        prev = self._preview
-        self._preview = True
+        """Refuse session, store and shared writes in this context only (contextvar, per task/thread)."""
+        token = _PREVIEW_SCOPE.set(_PREVIEW_SCOPE.get() | {self._scope_key})
         self.diagnostics.info("PREVIEW_ON", "preview mode enabled")
         try:
             yield self
         finally:
-            self._preview = prev
+            _PREVIEW_SCOPE.reset(token)
             self.diagnostics.info("PREVIEW_OFF", "preview mode disabled")
 
     @contextmanager
@@ -310,7 +312,7 @@ class Behavior:
         Never start a long-lived worker, queue consumer, or background task
         inside ``trust()``: that task keeps trust for its whole life.
         """
-        token = _TRUST_SCOPE.set(_TRUST_SCOPE.get() | {self._trust_key})
+        token = _TRUST_SCOPE.set(_TRUST_SCOPE.get() | {self._scope_key})
         self.diagnostics.warn("TRUST_ON", "Cap checks skipped in this trust() context")
         try:
             yield self
@@ -319,7 +321,7 @@ class Behavior:
             self.diagnostics.info("TRUST_OFF", "trust() context closed")
 
     def _is_trusted(self, trusted: bool) -> bool:
-        return bool(trusted) or self._trust_key in _TRUST_SCOPE.get()
+        return bool(trusted) or self._scope_key in _TRUST_SCOPE.get()
 
     def _take_trust(self, kwargs: dict[str, Any]) -> bool:
         """Trust only when ``_trusted`` is the private sentinel.
@@ -375,19 +377,19 @@ class Behavior:
         cid = str(cid)
         if not cid:
             raise ValueError("component id must be a non-empty string")
-        if cid in self._components:
-            self.diagnostics.warn(
-                "COMPONENT_REPLACE",
-                f"replacing existing component id {cid!r}",
-                id=cid,
+        first = self._components.get(cid, inst)
+        if first is not inst:
+            raise ValueError(
+                f"two components have the id {cid!r}: {type(first).__name__} and {type(inst).__name__}. "
+                "An update could reach only one of them, so give one of them another id"
             )
         for klass in type(inst).__mro__:
             for name, fld in vars(klass).items():
-                if isinstance(fld, Field) and fld.plane == "ref" and fld.shared:
+                if isinstance(fld, Field) and fld.shared:
                     # info, not warn: kits share on purpose; warn printed every boot
                     self.diagnostics.info(
                         "REF_SHARED",
-                        f"{cid}.{name} is RefState(shared=True): one "
+                        f"{cid}.{name} is shared=True: one "
                         "value for every visitor",
                         id=cid,
                         field=name,
@@ -491,11 +493,12 @@ class Behavior:
                 action=item.action,
             )
 
-        if result is None:
-            after = _public_state(inst)
-            ops = self.refresh(component_id) if after != before else []
-        elif isinstance(result, list):
-            ops = result
+        if result is None or isinstance(result, list):
+            ops = result or []
+            # a notice says nothing about the page, so what changed is still to be painted
+            if (result is None or ops) and all(op.pair == ("log", "append") for op in ops):
+                if _public_state(inst) != before:
+                    ops = [*self.refresh(component_id), *ops]
         else:
             raise TypeError(
                 f"{action!r} returned {type(result).__name__}; expected list[Op] | None"

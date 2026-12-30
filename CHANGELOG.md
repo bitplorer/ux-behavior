@@ -15,8 +15,27 @@
   ux-channel's `ChannelConfig` (ux-compose#211). A name or value it refuses
   raises. The environment, the stores and the secrets are no settings.
 
+### Added
+
+- `MorphState(..., shared=True)`: one value for every visitor that the page shows. Until now shared data had to be a
+  `RefState(shared=True)`, whose change is not painted. A check for "changed" reads the store once per component.
+
 ### Changed
 
+- **Breaking:** an action that changed its state and returned only a notice, `return notify("Saved")`, paints the
+  component as well. Before, the visitor saw the notice and the old page until a reload, as in the first example of
+  the README. Any other list of ops is sent as it is, and `return []` still paints nothing.
+- **Breaking:** `app.add` raises `ValueError` for a second component with an id that is taken. Before, the second one
+  replaced the first with only a diagnostic (`COMPONENT_REPLACE`, which is gone). Adding the same object again is fine.
+- **Breaking:** `bind(Dialog.ask)`, on the class, raises `TypeError`. Before, it gave a button that no component
+  answered. Bind the action of the component that was added.
+- **Security, breaking:** an action can only assign state fields. `self.last = sku` on a plain attribute was
+  silently one value for every visitor, and now raises `AttributeError` with the line to write.
+  `lines = []` in the class body of a component with actions raises `TypeError` when the class is made, and so does a
+  `functools.cached_property`.
+- **Breaking:** changing a list or dict of a `MorphState` or a `RefState(shared=True)` in place, such as
+  `self.lines.append(sku)`, raises `RuntimeError` in an action. Before, the visitor got a success and the
+  change was lost. `self.lines = [*self.lines, sku]` and `self.lines += [sku]` work.
 - **Security, breaking:** every argument of an action is checked against the type of
   its parameter: unions, `Annotated`, `Literal`, `NewType`, aliases and what is inside
   `list[...]` and `dict[...]`. Before, those let any value through. A parameter with no
@@ -28,9 +47,14 @@
   `raise ValidationError("Check the fields", fields={"email": "Invalid"})`. After
   `attach()` the visitor gets a failed Result with that message and those fields.
   The error has `.message` and no longer takes `hint=`.
+- **Security:** `app.diagnostics.events` keeps the last 1000 events and cuts text over
+  500 characters, also in the log. Before, it kept everything until the process ended.
 - **Security, breaking:** `UX_CHANNEL_ENV` decides between production and
   development, and `DEBUG` only when it is not set. With `DEBUG=1` an app
   started as development although `UX_CHANNEL_ENV=production` was set.
+- **Security:** `app.preview()` covers the calls made in its own request or task, as
+  `trust()` does. Before, it was one switch for the whole app, so two previews at the
+  same time could end each other's or leave it on.
 - **Breaking:** a `Component` whose state field and action share a name is
   refused with a `TypeError` when the class is defined, also when one of them
   comes from a base or mixin. Before, one silently replaced the other. The same

@@ -7,12 +7,12 @@ call raises (a 500 or bad_request at the bridge).
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 
 class Box(Component):
     id = "box"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='box'></div>"

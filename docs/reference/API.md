@@ -68,6 +68,7 @@ MorphState(
     key: str | None = None,
     type: type | None = None,
     validate: Callable[[Any], Any] | None = None,
+    shared: bool = False,
 )
 RefState(default=None, *, type=None, validate=None, shared=False)
 ```
@@ -77,7 +78,7 @@ Channel is attached, a fresh page GET paints its seed (not for
 `shared=True`, which shows its shared value). Attached, a read with no
 visitor gets a deep copy of the seed, so mutating it in place there is
 dropped.
-`shared=True` keeps one value for every visitor and, with a Channel, every
+`shared=True`, on either of the two, keeps one value for every visitor and, with a Channel, every
 worker (never for secrets or personal data). See [STATE.md](STATE.md).
 
 ## Ops

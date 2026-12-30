@@ -22,6 +22,7 @@
    "examples/harbor_cart_pilot.py",
    "tests/test_action_once.py",
    "tests/test_action_ui.py",
+   "tests/test_action_writes.py",
    "tests/test_async_validate.py",
    "tests/test_attach.py",
    "tests/test_attach_secret_problem.py",
@@ -52,6 +53,8 @@
    "tests/test_live_channel.py",
    "tests/test_local.py",
    "tests/test_morph_ref.py",
+   "tests/test_notice_paints.py",
+   "tests/test_one_id_one_component.py",
    "tests/test_online_matrix.py",
    "tests/test_parity_extra.py",
    "tests/test_payload_reserved_keys.py",
@@ -323,7 +326,7 @@
       "decorators": [
        "contextmanager"
       ],
-      "doc": "",
+      "doc": "Refuse session, store and shared writes in this context only (contextvar, per task/thread).",
       "kind": "function",
       "signature": "(self) -> Iterator['Behavior']"
      },

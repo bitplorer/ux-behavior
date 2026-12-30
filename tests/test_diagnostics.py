@@ -7,7 +7,7 @@ import importlib.util
 import pytest
 
 from ux_behavior import AuthorityError, Behavior, Component, action
-from ux_behavior.diagnostics import HINTS
+from ux_behavior.diagnostics import HINTS, Diagnostics
 
 
 class Orders(Component):
@@ -60,7 +60,6 @@ def test_hints_cover_emitted_codes():
         "CAP_REQUIRED",
         "CHANNEL_MISSING",
         "CLIENT_PLANE_PUSH_FAILED",
-        "COMPONENT_REPLACE",
         "CONTINUATION_ARMED",
         "CONTINUATION_MISSING",
         "CONTROL_FALLBACK_OFFLINE",
@@ -98,3 +97,35 @@ def test_strict_attach_missing_channel(monkeypatch):
     app = Behavior.boot(strict_attach=True)
     with pytest.raises(ImportError):
         app.attach(object())
+
+
+def test_only_the_last_events_are_kept():
+    d = Diagnostics()
+    for n in range(1005):
+        d.info("PROBE", str(n))
+    assert len(d.events) == 1000
+    assert (d.events[0].message, d.events[-1].message) == ("5", "1004")
+
+
+def test_long_text_is_cut_in_the_event_and_in_the_log(caplog):
+    long = "x" * 501
+    with caplog.at_level("INFO", logger="ux_behavior"):
+        ev = Diagnostics(developer_hints=True).info("PROBE", long, fields={long: long}, n=1)
+    cut = "x" * 500 + "…"
+    assert (ev.message, ev.context) == (cut, {"fields": {cut: cut}, "n": 1})
+    assert long not in caplog.text
+
+
+@pytest.mark.parametrize("read", ["summary", "has_errors", "has_warnings", "last_hint"])
+def test_reading_while_another_event_arrives(read):
+    d = Diagnostics()
+
+    class Busy:
+        """Adds an event when it is read, as another thread could."""
+
+        def __getattr__(self, name):
+            d.info("PROBE", "from elsewhere")
+            return ""
+
+    d.events.extend([Busy(), Busy()])
+    getattr(d, read)()

@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import pytest
 
-from ux_behavior import Behavior, Component, ValidationError, action
+from ux_behavior import Behavior, Component, RefState, ValidationError, action
 
 
 class Login(Component):
     id = "login"
-    seen = None
+    seen = RefState(None)
 
     def render(self):
         return "<form id='login'></form>"

@@ -22,6 +22,7 @@ from html import escape
 from ux_behavior import (
     Behavior,
     Component,
+    RefState,
     action,
     open,
     notify,
@@ -36,9 +37,9 @@ class Cart(Component):
 
     id = "cart"
 
-    def __init__(self) -> None:
-        self.lines: list[dict] = []
-        self.promo: str = ""
+    # Each visitor has their own. RefState, because every action here says itself what to paint.
+    lines = RefState(())
+    promo = RefState("")
 
     def render(self) -> str:
         if not self.lines:
@@ -50,12 +51,10 @@ class Cart(Component):
 
     @action(caps=())
     def add(self, id: str = "", qty: int = 1) -> list:
-        for row in self.lines:
-            if row["id"] == id:
-                row["qty"] += qty
-                break
+        if any(row["id"] == id for row in self.lines):
+            self.lines = [{**row, "qty": row["qty"] + qty} if row["id"] == id else row for row in self.lines]
         else:
-            self.lines.append({"id": id, "qty": qty})
+            self.lines = [*self.lines, {"id": id, "qty": qty}]
         # Harbor: finish(open_overlay("sheet", key="cart"), message=...)
         return list(open("sheet", key="cart")) + [notify(f"Added {id}")]
 

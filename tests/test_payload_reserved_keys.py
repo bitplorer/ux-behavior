@@ -6,12 +6,12 @@ parameter, so it is not passed into ``**extra``.
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action, follow_up
+from ux_behavior import Behavior, Component, RefState, action, follow_up
 
 
 class Boxy(Component):
     id = "boxy"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='boxy'></div>"
@@ -85,7 +85,7 @@ async def test_async_dispatch_verified_payload_action_binds_and_self_is_not_pass
 
 class Plain(Component):
     id = "plain"
-    got = None
+    got = RefState(None)
 
     def render(self):
         return "<div id='plain'></div>"

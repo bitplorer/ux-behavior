@@ -6,12 +6,12 @@ A login-style ``**kwargs`` used to receive ``is_admin`` and ``role`` because
 
 from __future__ import annotations
 
-from ux_behavior import Behavior, Component, action
+from ux_behavior import Behavior, Component, RefState, action
 
 
 class Login(Component):
     id = "login"
-    seen = None
+    seen = RefState(None)
 
     def render(self):
         return "<form id='login'></form>"

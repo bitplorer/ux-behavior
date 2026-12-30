@@ -19,7 +19,7 @@ pytest.importorskip("fastapi")
 
 from fastapi import FastAPI
 
-from ux_behavior import Behavior, Component, action, notify, open, update
+from ux_behavior import Behavior, Component, MorphState, action, notify, open, update
 from ux_behavior.ops import Op
 from ux_behavior.wire import Result, attach, attach_info, present, probe
 from ux_behavior.wire.compose import Conflict
@@ -27,6 +27,7 @@ from ux_behavior.wire.compose import Conflict
 
 class Counter(Component):
     id = "counter"
+    n = MorphState(0, backend="store")  # no visitor here
 
     def __init__(self) -> None:
         self.n = 0

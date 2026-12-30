@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from ux_behavior import Behavior, Component, action, update
+from ux_behavior import Behavior, Component, MorphState, action, update
 
 
 class CartBadge(Component):
     id = "cart.badge"
-    count: int = 0
+    count = MorphState(0)
 
     def __init__(self) -> None:
         self.count = 0

@@ -48,12 +48,16 @@ assert app.get("product.tabs").tab == "specs"
 ```python
 from urllib.parse import urlencode
 
-from ux_behavior import go
+from ux_behavior import Component, MorphState, action, go
 
-@action(caps=())
-def select(self, tab: str = "overview"):
-    self.tab = tab
-    return [go("/product?" + urlencode({"tab": tab}))]
+class LinkedTabs(Component):
+    id = "linked"
+    tab = MorphState("overview")
+
+    @action(caps=())
+    def select(self, tab: str = "overview"):
+        self.tab = tab
+        return [go("/product?" + urlencode({"tab": tab}))]
 ```
 
 ## Vertical / pill / controlled from parent

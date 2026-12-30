@@ -56,7 +56,7 @@ async def test_async_dispatch_and_submit():
     app.add(Box)
     ops = await app.async_dispatch("box.aset", n=3)
     assert app.get("box").n == 3
-    assert ops[0].pair == ("log", "append")
+    assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
     await app.async_submit("box.aset", {"n": 4})
     assert app.get("box").n == 4
 

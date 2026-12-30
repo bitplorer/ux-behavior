@@ -10,6 +10,13 @@
 | **MorphState** | Change may auto-morph when action returns `None` | `useState` |
 | **RefState** | Remember only; never auto-morph | `useRef` |
 
+Two questions choose the field. Both have the same two answers:
+
+| | It is the visitor's own | It is everybody's |
+|---|---|---|
+| **The page shows it** | `MorphState(start)` | `MorphState(start, shared=True)` |
+| **The page does not show it** | `RefState(start)` | `RefState(start, shared=True)` |
+
 ```python
 page  = MorphState("home")                                  # session
 theme = MorphState("system", backend="client", key="ui.theme")
@@ -20,9 +27,46 @@ token = RefState(None)
 
 Sugar: `UiState` (session), `PrefState` (client), `KeepState` (store).
 
+## What an action may write
+
+One instance of a component serves every visitor. So in an action only a state field can be
+assigned, and anything else raises at its line, in production too:
+
+```python
+class Cart(Component):
+    lines = MorphState([])
+
+    @action(caps=())
+    def add(self, sku: str = ""):
+        self.lines = [*self.lines, sku]
+        # self.lines.append(sku)   RuntimeError: a change in place is not kept
+        # self.last = sku          AttributeError: every visitor would see it
+```
+
+- `self.lines += [sku]` is an assignment and works. To sort or cut a list for yourself, copy it: `list(self.lines)`.
+- Private names (`self._last`) are no exception. For one value that everybody has, write
+  `shared=True`. A cache, a lock or a client belongs in a module variable.
+- `__init__` and code at the start of the app may assign any attribute.
+- `lines = []` in the class body of a component with actions raises `TypeError` when the class is made. A constant has
+  an upper-case name: `SIZES = ["s", "m"]`.
+- A per-visitor `RefState` is an object of this process: a change in place is kept there.
+
+A `functools.cached_property` in such a class raises too: the value for the first visitor would stay for all. Write
+`@property`.
+
+The check does not see these, so avoid them in an action:
+
+- what is changed in an object that `__init__` or the start of the app put on the component: a list
+  (`self.log.append(...)`), a helper (`self.helper.last = ...`), or a component that was not added to the app, whose state
+  fields have one value for everybody as well;
+- a class attribute (`type(self).last = ...`), `vars(self)[...]` and `object.__setattr__`;
+- a `threading.Thread` or `loop.run_in_executor` that the action starts. `asyncio.to_thread` and a task are seen;
+- a set or an object of your own that is changed inside a state field;
+- a component that does not inherit `Component`.
+
 ## Dirty projection
 
-On `return None`, Behavior compares public instance state **excluding RefState fields**.
+On `return None`, or if the action returns only notices, Behavior compares public instance state **excluding RefState fields**.
 If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 
 ## Storage planes
@@ -56,11 +100,14 @@ means one app-wide value uses `RefState(..., shared=True)`.
 
 ### One value for everyone: `shared=True`
 
-`RefState(..., shared=True)` is always app-wide. Once a Channel is attached it
+`MorphState(..., shared=True)` and `RefState(..., shared=True)` are always app-wide. Once a Channel is attached it
 lives in the Channel's state store, so every worker sees it and a restart keeps
 it. Before that it is an attribute of the instance, and what was written then is
 the start value.
 
+- A changed `MorphState(shared=True)` paints the page of the visitor who changed it. Others see it when this component
+  is painted for them again: after a reload, or an action of theirs that changes it.
+- `shared=True` checks nothing: whoever may run the action may change the value for everybody.
 - Everyone sees it: nothing personal and no secret in there.
 - It keeps text, numbers, `True`, `False`, `None`, lists and dicts whose keys are
   text. A tuple comes back as a list, or as a tuple with `type=tuple`. Any
@@ -99,7 +146,7 @@ limits, lockouts) in RefState: eviction resets them. Use a Host DB.
   Its store (memory, sqlite or Redis) is picked by the Channel.
 - Never keep raw secrets in any state; pass them as the action argument.
 
-`Behavior.add` records each `RefState(shared=True)` as an info-level
+`Behavior.add` records each `shared=True` field as an info-level
 `REF_SHARED` entry in `app.diagnostics` (it is not printed to stderr).
 
 ### A stored value from older code

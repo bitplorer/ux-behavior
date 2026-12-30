@@ -100,8 +100,9 @@ def test_start_here_cart_badge_dispatch_and_registry():
     app = Behavior.boot(title="Cart")
     app.add(CartBadge)
     ops = app.dispatch("cart.badge.add", sku="tee")
-    assert [op.pair for op in ops] == [("log", "append")]
-    assert ops[0].payload["message"] == "Added"
+    assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
+    assert ">1<" in str(ops[0].payload)
+    assert ops[1].payload["message"] == "Added"
     assert app.get("cart.badge").count == 1
     assert list(app.components().keys()) == ["cart.badge"]
     copied = app.components()
@@ -125,7 +126,7 @@ def test_readme_public_add_returns_notify_and_bumps_count():
     app = Behavior.boot("Shop", strict_caps=True)
     app.add(Cart)
     ops = app.dispatch("cart.add", sku="tee")
-    assert ops[0].fq == "log.append"
+    assert [op.fq for op in ops] == ["ui.dom.morph", "log.append"]
     assert app.get("cart").count == 1
     assert app.actions("cart") == ["cart.add"]
 
@@ -791,13 +792,16 @@ def test_the_actions_of_the_examples_run(blocks):
     app = Behavior.boot("Docs")
     # HOST_SEARCH and the components "results" and "preview" are the reader's own.
     ns: dict = {**vars(ux_behavior), "__name__": "example", "HOST_SEARCH": lambda q: [q]}
+    shown = {}  # two examples of a page may show the same component: the last one runs
     for node in ast.parse("\n".join(blocks)).body:
         if isinstance(node, (ast.ClassDef, ast.Import, ast.ImportFrom)):
             exec(compile(ast.Module([node], []), "example", "exec"), ns)
         if isinstance(node, ast.ClassDef) and issubclass(ns[node.name], Component):
             if "render" not in vars(ns[node.name]):
                 ns[node.name].render = lambda self: ""
-            app.add(ns[node.name])
+            shown[ns[node.name].id] = ns[node.name]
+    for cls in shown.values():
+        app.add(cls)
     with app.trust():
         for name in app.actions() * 2:
             component, method = name.rsplit(".", 1)
