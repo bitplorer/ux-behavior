@@ -16,7 +16,7 @@ Raw HTML construction and wire codecs.
 
 ## Install
 
-pip install ux-behavior. Import ux_behavior. CLI uxbehavior.
+pip install "ux-behavior @ git+https://github.com/bitplorer/ux-behavior.git". Import ux_behavior. CLI uxbehavior.
 
 ## Doors
 

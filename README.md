@@ -49,9 +49,11 @@ ops = app.dispatch("cart.add", sku="tee")   # public
 
 ## Install
 
+Install from GitHub: the packages are not on PyPI yet.
+
 ```bash
-pip install ux-behavior
-pip install "ux-behavior[channel]"   # optional live Caps
+pip install "ux-behavior @ git+https://github.com/bitplorer/ux-behavior.git"
+pip install "ux-channel[asgi] @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"   # optional live Caps
 uxbehavior doctor --fail
 ```
 

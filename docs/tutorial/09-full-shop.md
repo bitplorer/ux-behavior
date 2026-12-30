@@ -82,4 +82,4 @@ if __name__ == "__main__":
     print("ok", app.get("chrome").page, app.diagnostics.summary()["counts"])
 ```
 
-Run: `python path/to/this_snippet.py` after `pip install ux-behavior`.
+Run: `python path/to/this_snippet.py` after you installed ux-behavior ([how](../guides/GUIDE.md#install)).
