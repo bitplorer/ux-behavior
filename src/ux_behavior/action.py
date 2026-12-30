@@ -20,7 +20,7 @@ from typing import Any, Callable
 
 from ux_behavior.guard import acting
 from ux_behavior.ops import Op
-from ux_behavior.validate import argument_checks
+from ux_behavior.validate import action_signature, argument_checks
 
 
 def _normalize_result(result: Any, qualname: str) -> list[Op] | None:
@@ -110,7 +110,7 @@ def _action_verb_name(fn: Callable[..., Any], instance: Any | None) -> str:
 def _validate_ui_kwargs(fn: Callable[..., Any], kwargs: dict[str, Any]) -> None:
     """Fail closed: kwargs must be parameters of the action (excluding self/cls)."""
     try:
-        sig = inspect.signature(fn)
+        sig = action_signature(fn)
     except (TypeError, ValueError):
         return
     params = sig.parameters

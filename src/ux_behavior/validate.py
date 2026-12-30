@@ -66,19 +66,25 @@ def _unpack_intent_args(sig: inspect.Signature, kwargs: dict[str, Any]) -> dict[
     return out
 
 
+class _FormInside(TypeError):
+    """A form inside another type: the caller sends its fields, so nobody can send this."""
+
+
+def _is_form(ann: Any) -> bool:
+    valio = sys.modules.get("ux_valio")  # a class with its fields has loaded it
+    return hasattr(valio, "is_form") and valio.is_form(ann)  # an older one has no forms
+
+
 def _read_forms(fn: Any) -> dict[str, tuple[type, dict[str, Any]]]:
     """Each parameter whose type is a form: its class, and the types of its fields."""
-    valio = sys.modules.get("ux_valio")  # a class with its fields has loaded it
-    if not hasattr(valio, "is_form"):  # not loaded, or from before it had forms
-        return {}
     forms = {}
     for name, param in _product_signature(fn).parameters.items():
         try:
             ann = _resolve(fn, param.annotation)
         except Exception:
             continue  # argument_checks tells it
-        if valio.is_form(ann):
-            forms[name] = ann, valio.read_fields(ann)
+        if _is_form(ann):
+            forms[name] = ann, sys.modules["ux_valio"].read_fields(ann)
     return forms
 
 
@@ -176,6 +182,11 @@ def argument_checks(fn: Any) -> dict[str, Callable[[Any], bool]]:
             continue
         try:
             checks[name] = _check(_resolve(fn, param.annotation))
+        except _FormInside as exc:
+            raise TypeError(
+                f"@action {getattr(fn, '__qualname__', fn)}: {name!r} has the form {exc} inside another type, "
+                f"which no call can fill. Write {name}: {exc}"
+            ) from None
         except Exception as exc:
             raise TypeError(
                 f"@action {getattr(fn, '__qualname__', fn)}: the type of {name!r} cannot be checked "
@@ -198,6 +209,8 @@ def _check(ann: Any) -> Callable[[Any], bool]:
             return _check(ann.__value__)
         if not isinstance(ann, type):
             raise TypeError(f"no check for {ann!r}")
+        if _is_form(ann):
+            raise _FormInside(ann.__name__)
         isinstance(None, ann)  # raises for a Protocol or a TypedDict
         if ann is float:  # a browser sends 3.0 as 3
             return lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)

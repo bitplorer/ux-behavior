@@ -48,6 +48,15 @@
    "bind_action_args"
   ],
   "symbols": {
+   "_FormInside": {
+    "bases": [
+     "TypeError"
+    ],
+    "doc": "A form inside another type: the caller sends its fields, so nobody can send this.",
+    "kind": "class",
+    "methods": {},
+    "public": false
+   },
    "_bind_target": {
     "doc": "Underlying @action function. BoundAction.__call__(*args) is not it.",
     "kind": "function",
@@ -59,6 +68,12 @@
     "kind": "function",
     "public": false,
     "signature": "(ann: Any) -> Callable[[Any], bool]"
+   },
+   "_is_form": {
+    "doc": "",
+    "kind": "function",
+    "public": false,
+    "signature": "(ann: Any) -> bool"
    },
    "_product_signature": {
     "doc": "Signature authors wrote, without self/cls.",

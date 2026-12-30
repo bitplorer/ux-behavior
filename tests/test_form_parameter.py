@@ -150,6 +150,21 @@ def test_a_caller_sees_the_fields(app):
     assert params["age"].annotation == Union[int, Any]
 
 
+def test_a_button_carries_a_field_and_not_the_form(app):
+    letter = app.get("letter")
+    assert "a@example.com" in str(letter.join.ui(email="a@example.com"))
+    with pytest.raises(TypeError, match="form"):
+        letter.join.ui(form="x")
+
+
+@pytest.mark.parametrize("ann", [Joining | None, list[Joining]])
+def test_a_form_inside_another_type_is_refused_where_it_is_written(ann):
+    def join(self, form: ann): ...
+
+    with pytest.raises(TypeError, match=r"join: 'form' has the form Joining .* Write form: Joining$"):
+        action(join)
+
+
 def test_a_form_that_saves_or_shares_a_name_is_refused_where_it_is_written():
     @dataclass
     class Saving:
