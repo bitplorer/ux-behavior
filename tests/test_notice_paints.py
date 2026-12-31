@@ -24,8 +24,9 @@ class Box(Component):
         return self.answer
 
     @action
-    async def run_async(self):
-        self.n = 1
+    async def run_async(self, change: str = "n"):
+        if change:
+            setattr(self, change, 1)
         return self.answer
 
 
@@ -48,9 +49,35 @@ def test_a_changed_state_is_painted_with_the_notice(answer):
     assert _pairs(asyncio.run(_box(answer).async_dispatch("box.run_async"))) == paint + _pairs(notices)
 
 
-@pytest.mark.parametrize("change", ["", "seen"])
-def test_nothing_to_show_is_not_painted(change):
-    assert _pairs(_box(notify("Saved")).dispatch("box.run", change=change)) == [("log", "append")]
+@pytest.mark.parametrize("answer", [None, notify("Saved")], ids=["none", "notice"])
+def test_a_ref_state_alone_is_not_painted(answer):
+    assert _pairs(_box(answer).dispatch("box.run", change="seen")) == _pairs([answer] if answer else [])
+
+
+@pytest.mark.parametrize("answer", [None, notify("Saved")], ids=["none", "notice"])
+def test_no_changed_state_is_painted_as_the_app_may_have_new_data(answer):
+    paint = [("ui.dom", "morph")]
+    told = _pairs([answer] if answer else [])
+    assert _pairs(_box(answer).dispatch("box.run", change="")) == paint + told
+    assert _pairs(asyncio.run(_box(answer).async_dispatch("box.run_async", change=""))) == paint + told
+
+
+@pytest.mark.parametrize(("change", "painted"), [("", False), ("n", True)])
+def test_one_that_an_action_cannot_paint_asks_for_it_only_with_a_changed_state(monkeypatch, change, painted):
+    app = _box(None)
+    monkeypatch.setattr(type(app.get("box")), "paints_after_action", lambda self: False)
+    assert bool(app.dispatch("box.run", change=change)) is painted
+
+
+def test_a_component_without_a_render_has_nothing_to_paint():
+    class Job(Component):
+        @action(caps=())
+        def run(self):
+            pass
+
+    app = Behavior("job")
+    app.add(Job)
+    assert app.dispatch("job.run") == []
 
 
 @pytest.mark.parametrize(

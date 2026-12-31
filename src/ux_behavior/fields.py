@@ -1,7 +1,7 @@
 """Component field state — MorphState | RefState.
 
-* ``MorphState`` ≈ useState — may auto-morph on change + return None
-* ``RefState``   ≈ useRef   — never auto-morph; an in-process attribute,
+* ``MorphState`` ≈ useState — a change paints the component
+* ``RefState``   ≈ useRef   — a change alone does not; an in-process attribute,
   per visitor while a visitor (verified Cap subject) is known, else app-wide
   (``shared=True``: always app-wide, in the Channel's state store once attached)
 
@@ -16,7 +16,7 @@ from __future__ import annotations
 import builtins
 from typing import Any, Callable
 
-from ux_behavior.guard import is_guarded, read_only, to_store
+from ux_behavior.guard import is_guarded, read_only, remembered, to_store
 from ux_behavior.planes import MISSING, client_path, field_key
 
 _PLANE_NAMES = frozenset({"session", "client", "store"})
@@ -112,6 +112,8 @@ class Field:
 
     def __set__(self, obj: Any, value: Any) -> None:
         value = self._guard_write(to_store(value, obj, self.name))
+        if (self.plane == "ref" or self.name[:1] == "_") and (noted := remembered.get()) is not None:
+            noted.add(str(obj.id))
         behavior = getattr(obj, "_behavior", None)
         if behavior is not None:
             if self.shared:

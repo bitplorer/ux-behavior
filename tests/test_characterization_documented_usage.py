@@ -396,11 +396,11 @@ def test_tutorial_05_protected_action_needs_trust_door():
 
     with app.trust():
         trusted = app.dispatch("orders.place", sku="x")
-    assert trusted[0].payload["message"] == "placed"
+    assert trusted[-1].payload["message"] == "placed"
     assert app.strict_caps is True
 
     again = app.dispatch("orders.place", sku="y", _trusted=_FRAMEWORK_TRUST)
-    assert again[0].fq == "log.append"
+    assert again[-1].fq == "log.append"
 
 
 def test_tutorial_06_follow_up_emit_with_fixed_args():
@@ -702,8 +702,8 @@ def test_single_op_return_is_normalized_to_a_list():
 
     app = Behavior.boot()
     app.add(Box)
-    ops = app.dispatch("box.ping")
-    assert ops == [notify("hi")]
+    paint, *ops = app.dispatch("box.ping")
+    assert paint.pair == ("ui.dom", "morph") and ops == [notify("hi")]
 
 
 def test_the_button_of_the_bind_snippet_keeps_its_args_in_a_browser():

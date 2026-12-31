@@ -18,6 +18,9 @@ from typing import Any
 # In an action: what ``read_only`` made, so a loop over a field does not convert it at each step.
 _acting: ContextVar[dict[tuple[int, str], tuple[Any, Any]] | None] = ContextVar("ux_behavior_acting", default=None)
 
+# While ``dispatch`` runs an action: the id of each component that assigned a ``RefState``, or a field with a name of its own (``_x``).
+remembered: ContextVar[set[str] | None] = ContextVar("ux_behavior_remembered", default=None)
+
 
 @contextmanager
 def acting() -> Iterator[None]:

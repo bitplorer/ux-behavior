@@ -47,7 +47,7 @@ def test_follow_up_emit():
     app = Behavior.boot()
     app.add(Orders)
     ops = app.dispatch("orders.start")
-    assert ops and ops[0].pair == ("log", "append")
+    assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
     assert "paid" in app.continuations
     ops2 = app.emit("paid")
     assert app.get("orders").last == "ok:1"

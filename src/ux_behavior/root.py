@@ -30,6 +30,7 @@ from ux_behavior.events import (
     _end_follow_ups,
 )
 from ux_behavior.fields import Field, plane_storage_key
+from ux_behavior.guard import remembered
 from ux_behavior.ops import Op, update
 from ux_behavior.planes import MISSING, SharedValues, SubjectBags
 from ux_behavior.state_api import StateAPI
@@ -481,6 +482,7 @@ class Behavior:
         before: dict[str, Any],
         result: Any,
         pending: list[Continuation],
+        noted: set[str],
         *,
         trusted: bool = False,
     ) -> list[Op]:
@@ -497,7 +499,9 @@ class Behavior:
             ops = result or []
             # a notice says nothing about the page, so what changed is still to be painted
             if (result is None or ops) and all(op.pair == ("log", "append") for op in ops):
-                if _public_state(inst) != before:
+                # No state changed: the action may have changed the app's data, so paint. A RefState alone says "not now".
+                quiet = component_id in noted or not getattr(inst, "paints_after_action", lambda: hasattr(inst, "render"))()
+                if not quiet or _public_state(inst) != before:
                     ops = [*self.refresh(component_id), *ops]
         else:
             raise TypeError(
@@ -556,11 +560,14 @@ class Behavior:
             clean = bind_action_args(fn, kwargs)
             token = _begin_follow_ups()
             before = _public_state(inst)
+            noted: set[str] = set()
+            noting = remembered.set(noted)
             try:
                 result = fn(**clean)
             finally:
+                remembered.reset(noting)
                 pending = _end_follow_ups(token)
-        return self._finish(action, component_id, inst, before, result, pending, trusted=trusted)
+        return self._finish(action, component_id, inst, before, result, pending, noted, trusted=trusted)
 
     async def async_dispatch(self, action: str, /, **kwargs: Any) -> list[Op]:
         trusted = self._take_trust(kwargs)
@@ -570,14 +577,17 @@ class Behavior:
             clean = bind_action_args(fn, kwargs)
             token = _begin_follow_ups()
             before = _public_state(inst)
+            noted: set[str] = set()
+            noting = remembered.set(noted)
             try:
                 if getattr(fn, "_ux_behavior_async", False):
                     result = await fn(**clean)
                 else:
                     result = fn(**clean)
             finally:
+                remembered.reset(noting)
                 pending = _end_follow_ups(token)
-        return self._finish(action, component_id, inst, before, result, pending, trusted=trusted)
+        return self._finish(action, component_id, inst, before, result, pending, noted, trusted=trusted)
 
     def _verified_payload(self, payload: dict[str, Any] | None) -> dict[str, Any]:
         clean = _without_payload_trust(dict(payload or {}))

@@ -97,12 +97,16 @@ Calling `dispatch` on an async action raises `TypeError` with a next-step hint.
 
 | Return | Meaning |
 |--------|--------|
-| `None` | OK. If MorphState (public) fields changed → auto `update` morph |
+| `None` | OK. The component is painted again, also if only the app's own data changed |
+| `notify(...)` | The same, with a notice |
+| `[]` | Nothing is painted |
 | `Op` | Normalized to `[Op]` |
 | `list[Op]` | Used as-is (stamp-checked) |
 | anything else | `TypeError` |
 
-RefState changes never trigger auto-morph.
+An action that assigns a `RefState` and changes no `MorphState` is not painted: the value shows with the next paint.
+`paints_after_action()` returning `False` says that an action cannot paint this component; then only a changed
+`MorphState` asks for it.
 
 ## Caps in one paragraph
 
