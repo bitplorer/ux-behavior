@@ -163,6 +163,11 @@
       "kind": "function",
       "signature": "(self, obj: Any, value: Any) -> None"
      },
+     "__str__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self) -> str"
+     },
      "ui": {
       "doc": "Unbound UI attrs (verb from qualname; prefer bound ``.ui``).",
       "kind": "function",

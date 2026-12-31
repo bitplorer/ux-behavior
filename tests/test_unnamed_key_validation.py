@@ -84,3 +84,16 @@ def test_an_action_as_text_says_how_to_write_it():
     with pytest.raises(TypeError, match=r"\*\*bind\(self.submit\)"):
         f"<button onclick='{Login().submit}'>"
     assert "submit" in repr(Login().submit)  # logs and tracebacks still show it
+
+
+@action(caps=())
+def refresh_all():
+    return []
+
+
+@pytest.mark.parametrize("taken, says", [(Login.submit, "Login.submit is not text: .*bind(self.submit), or .*bind(x.submit)"),
+                                         (refresh_all, "refresh_all is not text: .*bind(refresh_all)$")])
+def test_an_action_without_its_component_as_text_says_it_too(taken, says):
+    with pytest.raises(TypeError, match=says.replace("(", r"\(").replace(")", r"\)")):
+        f"<button onclick='{taken}'>"
+    assert taken.__name__ in repr(taken)
