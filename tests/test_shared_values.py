@@ -39,7 +39,7 @@ def _worker(store, cls=Room):
     """One process of an app: its own Behavior, the store that all of them have."""
     app = Behavior.boot()
     app.add(cls)
-    try_install_channel_planes(app, Channel.boot(secret=SECRET, state=store))
+    try_install_channel_planes(app, Channel(secret=SECRET, state=store))
     return app.get(cls.id)
 
 
@@ -95,7 +95,7 @@ def test_a_value_from_before_attach_is_the_start_value():
     app = Behavior.boot()
     room = app.add(Room)
     room.guests = 7
-    try_install_channel_planes(app, Channel.boot(secret=SECRET, state=MemoryStateStore()))
+    try_install_channel_planes(app, Channel(secret=SECRET, state=MemoryStateStore()))
     assert room.guests == 7
 
 

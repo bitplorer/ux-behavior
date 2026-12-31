@@ -71,7 +71,16 @@ def test_settings_apply_with_redis_too():
     from ux_behavior.wire.attach import _channel_config
 
     config = _channel_config("only-for-tests-0123456789-abcdefghijklmnop", {"REDIS_URL": "redis://cache"}, max_cap_age=1800)
-    assert (config.max_cap_age, config.redis_url) == (1800, "redis://cache")
+    assert (config.max_cap_age, config.environment) == (1800, "production")
+
+
+def test_two_stores_in_the_environment_are_refused(env, monkeypatch, tmp_path):
+    monkeypatch.setenv("REDIS_URL", "redis://cache")
+    monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
+    monkeypatch.setenv("UX_CHANNEL_STATE_FILE", str(tmp_path / "state.sqlite"))
+    app = Behavior.boot(strict_attach=True)
+    with pytest.raises(ValueError, match="REDIS_URL and UX_CHANNEL_STATE_FILE"):
+        app.attach(fastapi.FastAPI())
 
 
 # Without strict_attach a failed boot returns None; a wrong setting raises there too.
@@ -85,7 +94,7 @@ def test_settings_apply_with_redis_too():
         ({"environment": "development"}, TypeError),
         ({"previous_secrets": ("old",)}, TypeError),
         ({"session_ttl_s": -1}, ValueError),
-        # ChannelConfig takes it; Channel.boot does not.
+        # ChannelConfig takes it; Channel(...) does not.
         ({"rate_limit_per_minute": "600"}, TypeError),
     ],
     ids=lambda value: next(iter(value)) if isinstance(value, dict) else "",

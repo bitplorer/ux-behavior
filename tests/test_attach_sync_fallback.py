@@ -37,9 +37,6 @@ def _channel_that_rejects_async() -> types.ModuleType:
         def __init__(self, secret: str) -> None:
             self.secret = secret
 
-        def with_redis(self, url: str) -> "_Config":
-            return self
-
     class ChannelConfig:
         @staticmethod
         def development(secret: str = "", path: str = "", allow_memory_stores: bool = True) -> _Config:
@@ -50,9 +47,8 @@ def _channel_that_rejects_async() -> types.ModuleType:
             return _Config(secret)
 
     class Channel:
-        @staticmethod
-        def boot(asgi: object, config: object = None, path: str = "/ux-channel") -> "Channel":
-            return Channel()
+        def __init__(self, asgi: object, config: object = None) -> None:
+            pass
 
         def before(self, hook):
             return hook

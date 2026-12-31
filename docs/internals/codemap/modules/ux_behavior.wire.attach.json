@@ -81,7 +81,7 @@
   ],
   "symbols": {
    "_attach_secret": {
-    "doc": "(secret, problem, dev) for Channel.boot. ``problem`` is None when accepted.",
+    "doc": "(secret, problem, dev) for Channel(...). ``problem`` is None when accepted.",
     "kind": "function",
     "public": false,
     "signature": "(explicit: str | None, env: Mapping[str, str] | None, *, store_dev: bool) -> tuple[str, str | None, bool]"
