@@ -400,7 +400,7 @@ def test_tutorial_05_protected_action_needs_trust_door():
     assert app.strict_caps is True
 
     again = app.dispatch("orders.place", sku="y", _trusted=_FRAMEWORK_TRUST)
-    assert again[0].fq == "log.append"
+    assert again[-1].fq == "log.append"
 
 
 def test_tutorial_06_follow_up_emit_with_fixed_args():
