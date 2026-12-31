@@ -32,8 +32,8 @@
 - **Breaking:** `Behavior("Shop", ...)` makes a Behavior; `Behavior.boot(...)` is gone. The arguments are the same.
 - What the visitor reads when values do not fit an action is a sentence (`Write a whole number.`), not a text for the
   author such as `expected int, got str`. That text is in the log and in `ValidationError.detail`.
-- An action as text, such as `onclick=self.go` or `f"{self.go}"`, is a `TypeError` that says `**bind(self.go)`. Until
-  now it gave a button that did nothing.
+- An action as text, such as `onclick=self.go`, `onclick=Cart.go` or `f"{self.go}"`, is a `TypeError` that says
+  `**bind(self.go)`. Until now it gave a button that did nothing.
 - **Breaking:** `attach()` drops `ctx`, `principal` and names that start with `_` from what a visitor sends, as
   ux-channel does for its own handlers. The same names in `dispatch(name, args={...})` are dropped too. What the app
   itself puts into `app.control(...)` still arrives.

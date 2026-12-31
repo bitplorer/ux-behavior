@@ -311,6 +311,12 @@ class ActionMethod:
     def __repr__(self) -> str:
         return f"<ActionMethod {self._qualname}>"
 
+    def __str__(self) -> str:
+        # As for BoundAction: onclick=Cart.go would be a button that does nothing.
+        name = self.__name__
+        how = f"**bind(self.{name}), or **bind(x.{name}) for a component x" if "." in self._qualname else f"**bind({name})"
+        raise TypeError(f"the action {self._qualname} is not text: a button or form takes it as {how}")
+
 
 def action(
     fn: Callable[..., Any] | None = None,
