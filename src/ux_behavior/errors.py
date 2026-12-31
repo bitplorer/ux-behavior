@@ -27,9 +27,11 @@ class ValidationError(BehaviorError):
 
     The visitor reads ``message`` and ``fields`` (field name → text), so neither
     says more than the visitor may know. The wire answers with a failed Result.
+    ``detail`` is for the author: the log has it, the visitor never sees it.
     """
 
-    def __init__(self, message: str, *, fields: dict[str, str] | None = None) -> None:
+    def __init__(self, message: str, *, fields: dict[str, str] | None = None, detail: str = "") -> None:
         super().__init__(message)
         self.message = message
+        self.detail = detail
         self.fields: dict[str, str] = dict(fields or {})

@@ -17,6 +17,7 @@ from typing import Annotated, Any, Callable, Literal, Union, evaluate_forward_re
 from ux_behavior.errors import ValidationError
 
 _PLAIN = (str, int, float, bool, type(None))
+_WRONG_TYPE = {"int": "Write a whole number.", "float": "Write a number."}  # what the visitor reads
 
 
 def _bind_target(fn: Any) -> Any:
@@ -128,25 +129,30 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
         bound = sig.bind_partial(**kwargs)
         bound.apply_defaults()
     except TypeError as exc:
-        raise ValidationError(str(exc)) from exc
+        takes = ", ".join(sig.parameters) or "nothing"
+        raise ValidationError("This did not work. Load the page again.", detail=f"{exc}. It takes: {takes}") from exc
 
     out: dict[str, Any] = {}
     errors: dict[str, str] = {}
+    details: list[str] = []
 
     for name, param in sig.parameters.items():
         if name not in checks:  # *args, **kwargs, or a field of a form
             continue
         if name not in bound.arguments:
             if param.default is inspect.Parameter.empty:
-                errors[name] = "required"
+                errors[name] = "Fill this in."
+                details.append(f"{name!r} is missing")
             continue
         out[name] = bound.arguments[name]
         if name not in provided:
             continue
         if not checks[name](out[name]):
-            errors[name] = f"expected {_type_name(sig.parameters[name].annotation)}, got {type(out[name]).__name__}"
+            wanted = _type_name(sig.parameters[name].annotation)
+            errors[name] = _WRONG_TYPE.get(wanted, "Check this value.")
+            details.append(f"{name!r}: expected {wanted}, got {type(out[name]).__name__}")
 
-    message = "invalid action arguments" if errors else ""
+    message = "Check what you entered." if errors else ""
     for name, (form, fields) in forms.items():
         valio = sys.modules["ux_valio"]
         try:
@@ -157,7 +163,7 @@ def bind_action_args(fn: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
             errors |= exc.fields
             message = exc.message or "Check the form."  # empty would let the call through
     if message:
-        raise ValidationError(message, fields=errors)
+        raise ValidationError(message, fields=errors, detail="; ".join(details))
     return out
 
 

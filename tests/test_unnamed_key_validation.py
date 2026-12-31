@@ -31,7 +31,7 @@ def _app() -> Behavior:
 
 def test_unnamed_key_without_kwargs_is_a_validation_error():
     app = _app()
-    with pytest.raises(ValidationError, match="unexpected keyword"):
+    with pytest.raises(ValidationError, match="Load the page again"):
         app.dispatch(
             "login.submit",
             email="ada@atelier.test",
@@ -45,10 +45,42 @@ def test_unnamed_key_without_kwargs_is_a_validation_error():
 
 async def test_async_unnamed_key_without_kwargs_is_a_validation_error():
     app = _app()
-    with pytest.raises(ValidationError, match="unexpected keyword.*is_admin"):
+    with pytest.raises(ValidationError, match="Load the page again"):
         await app.async_dispatch(
             "login.submit",
             email="ada@atelier.test",
             is_admin=True,
         )
     assert app.get("login").seen is None
+
+
+def test_the_visitor_reads_a_sentence_and_the_log_says_what_was_wrong():
+    class Order(Component):
+        id = "order"
+
+        @action
+        def place(self, count: int, price: float = 1.0, note: str = ""):
+            return []
+
+    app = Behavior.boot()
+    app.add(Order)
+
+    def refused(**sent):
+        with pytest.raises(ValidationError) as caught:
+            app.dispatch("order.place", **sent)
+        return caught.value, app.diagnostics.events[-1].message
+
+    err, logged = refused(count=1, mail="x")
+    assert str(err) == "This did not work. Load the page again."
+    assert "order.place: " in logged and "'mail'. It takes: count, price, note" in logged
+    err, logged = refused(count="x", price="y", note=3)
+    assert err.fields == {"count": "Write a whole number.", "price": "Write a number.", "note": "Check this value."}
+    assert "'count': expected int, got str; 'price': expected float, got str" in logged
+    err, logged = refused()
+    assert err.fields == {"count": "Fill this in."} and "'count' is missing" in logged
+
+
+def test_an_action_as_text_says_how_to_write_it():
+    with pytest.raises(TypeError, match=r"\*\*bind\(self.submit\)"):
+        f"<button onclick='{Login().submit}'>"
+    assert "submit" in repr(Login().submit)  # logs and tracebacks still show it
