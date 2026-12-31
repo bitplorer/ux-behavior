@@ -88,8 +88,8 @@ async def test_no_subject_ref_write_is_unauthorized_without_field_name():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("typed, message, fields", [
     ({"email": "a@b.co"}, "Check the fields", {"email": ["No account"]}),
-    ({"email": 5}, "invalid action arguments", {"email": ["expected str, got int"]}),
-    ({"is_admin": "1"}, "got an unexpected keyword argument 'is_admin'", {}),
+    ({"email": 5}, "Check what you entered.", {"email": ["Check this value."]}),
+    ({"is_admin": "1"}, "This did not work. Load the page again.", {}),
 ])
 async def test_refused_values_are_a_failed_result_with_their_fields(typed, message, fields):
     app, ch = _attached()

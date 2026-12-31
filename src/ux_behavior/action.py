@@ -234,6 +234,11 @@ class BoundAction:
     def __repr__(self) -> str:
         return f"<BoundAction {self._action._qualname} of {self._instance!r}>"
 
+    def __str__(self) -> str:
+        # As an attribute, onclick=self.go, it would be a button that does nothing.
+        name = self._action.__name__
+        raise TypeError(f"the action self.{name} is not text: a button or form takes it as **bind(self.{name})")
+
     def __getattr__(self, name: str) -> Any:
         # Expose markers for registry introspection
         if name.startswith("_ux_behavior_"):

@@ -209,6 +209,11 @@
       "kind": "function",
       "signature": "(self) -> Any"
      },
+     "__str__": {
+      "doc": "",
+      "kind": "function",
+      "signature": "(self) -> str"
+     },
      "ui": {
       "doc": "DOM-ready progressive attrs for this action + args.",
       "kind": "function",

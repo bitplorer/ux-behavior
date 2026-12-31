@@ -29,7 +29,8 @@ app.dispatch("profile.save", name="Ada")
 try:
     app.dispatch("profile.save", name=123)  # type: ignore
 except ValidationError as exc:
-    assert exc.fields == {"name": "expected str, got int"}
+    assert exc.fields == {"name": "Check this value."}   # the visitor reads this
+    assert exc.detail == "'name': expected str, got int"  # the log has this
 ```
 
 ## Field-level type=

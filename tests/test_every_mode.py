@@ -115,7 +115,7 @@ def test_sync_entry_rejects_async_action():
 
 def test_sync_validation_error():
     app = _app()
-    with pytest.raises(ValidationError, match="invalid action arguments"):
+    with pytest.raises(ValidationError, match="Check what you entered."):
         app.dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
 
 
@@ -198,7 +198,7 @@ async def test_async_emit_async_protected_continuation():
 @pytest.mark.asyncio
 async def test_async_validation_error():
     app = _app()
-    with pytest.raises(ValidationError, match="invalid action arguments"):
+    with pytest.raises(ValidationError, match="Check what you entered."):
         await app.async_dispatch("demo.typed", n="bad")  # type: ignore[arg-type]
 
 

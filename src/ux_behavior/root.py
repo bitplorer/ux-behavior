@@ -467,7 +467,7 @@ class Behavior:
         except ValidationError as err:
             self.diagnostics.warn(
                 "VALIDATION_FAILED",
-                err.message,
+                f"{action}: {err.detail or err.message}",
                 action=action,
                 fields=dict(err.fields),
             )

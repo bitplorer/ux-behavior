@@ -356,7 +356,7 @@ def test_tutorial_04_typed_args_submit_and_exact_field_type():
 
     with pytest.raises(ValidationError) as bad:
         app.dispatch("profile.save", name=123)
-    assert bad.value.fields == {"name": "expected str, got int"}
+    assert bad.value.fields == {"name": "Check this value."}
     assert inst.name == "Ada"
 
     via_submit = app.submit("profile.save", {"name": "Grace"})
