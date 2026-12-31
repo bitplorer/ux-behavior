@@ -40,6 +40,7 @@
    "tests/test_b2_attach_secret.py",
    "tests/test_b2_forged_cap.py",
    "tests/test_b3_trusted_payload.py",
+   "tests/test_before_action.py",
    "tests/test_bind_action_args.py",
    "tests/test_bound_action_positional.py",
    "tests/test_bound_instance_payload.py",
@@ -240,6 +241,12 @@
     "kind": "function",
     "public": false,
     "signature": "(result: Any, qualname: str) -> list[Op] | None"
+   },
+   "_nothing": {
+    "doc": "A class that is no Component can have actions too.",
+    "kind": "function",
+    "public": false,
+    "signature": "() -> None"
    },
    "_require_ui_arg_names": {
     "doc": "Reject argument names that cannot safely be attribute-name suffixes.",

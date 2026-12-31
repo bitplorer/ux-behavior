@@ -14,6 +14,7 @@
    "tests/test_b1_annotation_scope.py",
    "tests/test_b1_omitted_default.py",
    "tests/test_b3_trusted_payload.py",
+   "tests/test_before_action.py",
    "tests/test_channel_cap_bypass.py",
    "tests/test_channel_planes.py",
    "tests/test_characterization_documented_usage.py",

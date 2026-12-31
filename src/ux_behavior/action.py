@@ -241,6 +241,10 @@ class BoundAction:
         raise AttributeError(name)
 
 
+def _nothing() -> None:
+    """A class that is no Component can have actions too."""
+
+
 class ActionMethod:
     """Descriptor returned by @action: supports invoke + ``.ui``."""
 
@@ -282,12 +286,14 @@ class ActionMethod:
 
             async def _run() -> list[Op] | None:
                 with acting():
+                    getattr(instance, "_before_action", _nothing)()
                     result = await self._fn(instance, *args, **kwargs)
                 return _normalize_result(result, self._qualname)
 
             return _run()
 
         with acting():
+            getattr(instance, "_before_action", _nothing)()
             result = self._fn(instance, *args, **kwargs)
         return _normalize_result(result, self._qualname)
 

@@ -155,6 +155,9 @@ class Component(metaclass=_ComponentMeta):
     def bind_behavior(self, behavior: Any) -> None:
         self._behavior = behavior
 
+    def _before_action(self) -> None:
+        """For a host such as ux-compose: runs before every action, however it starts. What it raises refuses the action."""
+
     def render(self) -> Any:
         """Return markup for this unit. Subclasses must implement."""
         raise NotImplementedError(f"{type(self).__name__}.render() is required")
