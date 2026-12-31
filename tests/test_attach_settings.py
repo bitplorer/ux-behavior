@@ -78,7 +78,7 @@ def test_two_stores_in_the_environment_are_refused(env, monkeypatch, tmp_path):
     monkeypatch.setenv("REDIS_URL", "redis://cache")
     monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
     monkeypatch.setenv("UX_CHANNEL_STATE_FILE", str(tmp_path / "state.sqlite"))
-    app = Behavior.boot(strict_attach=True)
+    app = Behavior(strict_attach=True)
     with pytest.raises(ValueError, match="REDIS_URL and UX_CHANNEL_STATE_FILE"):
         app.attach(fastapi.FastAPI())
 
