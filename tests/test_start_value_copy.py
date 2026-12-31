@@ -52,6 +52,13 @@ def test_the_next_visitor_gets_the_start_value(kind, given, monkeypatch):
     assert page.found == {"rows": ["oak"]}
 
 
+@pytest.mark.parametrize("given", ["class", "constructor"])
+@pytest.mark.parametrize("kind", [kind for kind in KINDS if kind != "ref"])  # that one is for the whole app here
+def test_without_a_channel_the_next_page_gets_the_start_value(kind, given):
+    page = Behavior().add(_page(kind, given))
+    page.found["rows"].append("of the first page")
+    assert page.found == {"rows": ["oak"]}
+
 @pytest.mark.parametrize("bound", [False, True], ids=["no app", "no channel"])
 @pytest.mark.parametrize("kind", KINDS)
 def test_the_class_keeps_its_start_value(kind, bound):
