@@ -33,7 +33,7 @@ class Cart(Component):
 
 
 def test_local_call_dirty_projection():
-    rt = LocalRuntime.bind(Behavior.boot())
+    rt = LocalRuntime.bind(Behavior())
     rt.behavior.add(Cart)
     ops = rt.call("cart", "add", n=2)
     assert len(ops) == 1
@@ -42,20 +42,20 @@ def test_local_call_dirty_projection():
 
 
 def test_local_rejects_non_action():
-    rt = LocalRuntime.bind(Behavior.boot())
+    rt = LocalRuntime.bind(Behavior())
     rt.behavior.add(Cart)
     with pytest.raises(TypeError, match="@action"):
         rt.call("cart", "not_action")
 
 
 def test_local_actions_list():
-    rt = LocalRuntime.bind(Behavior.boot())
+    rt = LocalRuntime.bind(Behavior())
     rt.behavior.add(Cart)
     assert "cart.add" in rt.actions("cart")
 
 
 def test_local_refresh():
-    rt = LocalRuntime.bind(Behavior.boot())
+    rt = LocalRuntime.bind(Behavior())
     rt.behavior.add(Cart)
     ops = rt.refresh("cart")
     assert ops[0].payload["target"] == "cart"

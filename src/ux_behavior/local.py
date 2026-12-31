@@ -24,7 +24,7 @@ class LocalRuntime:
     """
 
     def __init__(self, behavior: Behavior | None = None) -> None:
-        self.behavior = behavior or Behavior.boot()
+        self.behavior = behavior or Behavior()
 
     @classmethod
     def bind(cls, behavior: Behavior | None = None) -> "LocalRuntime":

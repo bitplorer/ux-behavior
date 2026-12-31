@@ -20,7 +20,7 @@ class Slide(Component):
 
 
 def test_bind_emits_channel_action():
-    Behavior.boot("BindTriad", strict_caps=False).add(Slide)
+    Behavior("BindTriad", strict_caps=False).add(Slide)
     inst = Slide()
     attrs = inst.next.ui()
     assert attrs["data-ux-action"] == "carousel.next"
@@ -29,7 +29,7 @@ def test_bind_emits_channel_action():
 
 
 def test_bind_emits_channel_args():
-    Behavior.boot("BindTriadArgs", strict_caps=False).add(Slide)
+    Behavior("BindTriadArgs", strict_caps=False).add(Slide)
     inst = Slide()
     attrs = inst.goto.ui(key="oak")
     assert attrs["data-channel-action"] == "carousel.goto"
@@ -59,7 +59,7 @@ _UNSAFE_ARG_NAMES = [
 
 @pytest.mark.parametrize("name", _UNSAFE_ARG_NAMES)
 def test_ui_and_action_ui_attrs_reject_unsafe_arg_names(name: str):
-    Behavior.boot("UnsafeArg", strict_caps=False).add(Open)
+    Behavior("UnsafeArg", strict_caps=False).add(Open)
     inst = Open()
     kwargs = {name: "1"}
     with pytest.raises(ValueError, match="not a safe attribute name"):

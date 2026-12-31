@@ -52,7 +52,7 @@ class Box(Component):
 
 @pytest.mark.asyncio
 async def test_async_dispatch_and_submit():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     ops = await app.async_dispatch("box.aset", n=3)
     assert app.get("box").n == 3
@@ -62,14 +62,14 @@ async def test_async_dispatch_and_submit():
 
 
 def test_sync_rejects_async_action():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     with pytest.raises(TypeError, match="async"):
         app.dispatch("box.aset", n=1)
 
 
 def test_mistyped_argument_is_refused():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     with pytest.raises(ValidationError) as refused:
         app.dispatch("box.set_n", n="bad")  # type: ignore[arg-type]
@@ -77,7 +77,7 @@ def test_mistyped_argument_is_refused():
 
 
 def test_preview_blocks_session():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Box)
     with app.preview():
         with pytest.raises(AuthorityError):
@@ -85,7 +85,7 @@ def test_preview_blocks_session():
 
 
 def test_trust_context():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     with pytest.raises(AuthorityError):
         app.dispatch("box.secure")
@@ -94,7 +94,7 @@ def test_trust_context():
 
 
 def test_client_risk():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Box)
     inst.theme = "dark"  # safe
     with pytest.raises(AuthorityError):
@@ -102,7 +102,7 @@ def test_client_risk():
 
 
 def test_emit_sync():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     app.dispatch("box.start")
     app.emit("done")
@@ -111,7 +111,7 @@ def test_emit_sync():
 
 @pytest.mark.asyncio
 async def test_async_emit():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     await app.async_dispatch("box.astart")
     await app.async_emit("adone")

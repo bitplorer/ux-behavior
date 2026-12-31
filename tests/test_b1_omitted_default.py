@@ -34,31 +34,31 @@ def test_explicit_none_for_box_default_is_rejected():
     The call is rejected and the action does not run. Omitting ``b`` is a
     different case and stays accepted.
     """
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Demo)
     with pytest.raises(ValidationError):
         app.dispatch("demo.go", b=None)
     assert app.get("demo").seen == "unset"
 
-    omitted = Behavior.boot()
+    omitted = Behavior()
     omitted.add(Demo)
     omitted.dispatch("demo.go")
     assert omitted.get("demo").seen is None
 
 
 def test_omitted_default_is_not_type_checked():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Demo)
     app.dispatch("demo.go")
     assert app.get("demo").seen is None
 
-    refused = Behavior.boot()
+    refused = Behavior()
     refused.add(Demo)
     with pytest.raises(ValidationError):
         refused.dispatch("demo.go", b=None)
     assert refused.get("demo").seen == "unset"
 
-    accepted = Behavior.boot()
+    accepted = Behavior()
     accepted.add(Demo)
     box = Box()
     accepted.dispatch("demo.go", b=box)

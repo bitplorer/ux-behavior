@@ -35,7 +35,7 @@ class ProductTabs(Component):
         self.tab = tab
         return None
 
-app = Behavior.boot()
+app = Behavior()
 app.add(ProductTabs)
 app.dispatch("product.tabs.select", tab="specs")
 assert app.get("product.tabs").tab == "specs"

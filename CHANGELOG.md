@@ -27,6 +27,7 @@
 
 ### Changed
 
+- **Breaking:** `Behavior("Shop", ...)` makes a Behavior; `Behavior.boot(...)` is gone. The arguments are the same.
 - What the visitor reads when values do not fit an action is a sentence (`Write a whole number.`), not a text for the
   author such as `expected int, got str`. That text is in the log and in `ValidationError.detail`.
 - An action as text, such as `onclick=self.go` or `f"{self.go}"`, is a `TypeError` that says `**bind(self.go)`. Until

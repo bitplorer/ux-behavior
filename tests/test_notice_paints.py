@@ -31,7 +31,7 @@ class Box(Component):
 
 
 def _box(answer):
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box).answer = answer
     return app
 

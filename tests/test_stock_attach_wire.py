@@ -52,7 +52,7 @@ def _attach(
     module.Channel.control = control
     module.Channel.on = record_on
     monkeypatch.setitem(sys.modules, "ux_channel", module)
-    app = Behavior.boot(strict_attach=strict_attach)
+    app = Behavior(strict_attach=strict_attach)
     shelf = app.add(Shelf)
     assert app.attach(object(), channel_planes=False, region=shelf.render) is not None
     return app, seen

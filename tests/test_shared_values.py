@@ -37,7 +37,7 @@ class CountingStore(MemoryStateStore):
 
 def _worker(store, cls=Room):
     """One process of an app: its own Behavior, the store that all of them have."""
-    app = Behavior.boot()
+    app = Behavior()
     app.add(cls)
     try_install_channel_planes(app, Channel.boot(secret=SECRET, state=store))
     return app.get(cls.id)
@@ -92,7 +92,7 @@ def test_what_the_store_cannot_keep_raises_at_the_write():
 
 
 def test_a_value_from_before_attach_is_the_start_value():
-    app = Behavior.boot()
+    app = Behavior()
     room = app.add(Room)
     room.guests = 7
     try_install_channel_planes(app, Channel.boot(secret=SECRET, state=MemoryStateStore()))
@@ -139,7 +139,7 @@ def test_what_fits(kind, start, stored, read):
         id = "form"
         value = MorphState(start, type=kind)
 
-    form = Behavior.boot().add(Form)
+    form = Behavior().add(Form)
     form._behavior.state.backend("session").set("form.value", stored)
     assert form.value == read and type(form.value) is type(read)
 

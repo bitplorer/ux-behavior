@@ -15,7 +15,7 @@ Wire attach prefers an **async** Channel handler so async ``@action`` works unde
 ## Dumb Host
 
 ```python
-app = Behavior.boot("Shop")
+app = Behavior("Shop")
 app.add(Cart)
 app.use("effects")
 app.attach(asgi)
@@ -43,7 +43,7 @@ await app.async_emit("paid", id=42)
 ## Client risk
 
 Money-shaped client paths (``price``, ``amount``, ``qty``, …) refuse by default.
-``Behavior.boot(client_risk=False)`` to disable.
+``Behavior(client_risk=False)`` to disable.
 
 ## Validation
 

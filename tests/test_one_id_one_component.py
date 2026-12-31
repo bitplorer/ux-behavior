@@ -24,7 +24,7 @@ class Other(Box):
 
 @pytest.mark.parametrize("second", [Box, Other, Box()], ids=["class", "another class", "object"])
 def test_an_id_that_is_taken_is_refused_and_the_first_stays(second):
-    app = Behavior.boot()
+    app = Behavior()
     first = app.add(Box)
     with pytest.raises(ValueError, match="two components have the id 'box': Box and .*another id"):
         app.add(second)
@@ -32,13 +32,13 @@ def test_an_id_that_is_taken_is_refused_and_the_first_stays(second):
 
 
 def test_the_same_object_can_be_added_again():
-    app = Behavior.boot()
+    app = Behavior()
     box = app.add(Box())
     assert app.add(box) is box
 
 
 def test_two_of_a_kind_have_an_id_each_and_a_button_reaches_its_own():
-    app = Behavior.boot()
+    app = Behavior()
     one, two = Box(), Box()
     two.id = "second"
     app.add(one), app.add(two)

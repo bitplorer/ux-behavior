@@ -119,7 +119,7 @@ OBJECT = {"k": "v"}
     ],
 )
 def test_an_argument_that_does_not_fit_its_type_is_refused(name, good, bad):
-    app = Behavior.boot()
+    app = Behavior()
     box = app.add(Box)
     for value in good:
         app.dispatch(f"box.{name}", x=value)

@@ -68,7 +68,7 @@ class Workspace(Component):
         self.render_ticks = int(self.render_ticks or 0) + 1
         return None  # NO morph — only Ref changed
 
-app = Behavior.boot()
+app = Behavior()
 ws = app.add(Workspace)
 
 assert app.dispatch("ws.go", page="settings")

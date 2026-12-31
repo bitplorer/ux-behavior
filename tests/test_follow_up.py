@@ -44,7 +44,7 @@ class Orders(Component):
 
 
 def test_follow_up_emit():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     ops = app.dispatch("orders.start")
     assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
@@ -55,7 +55,7 @@ def test_follow_up_emit():
 
 
 def test_emit_unknown():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     with pytest.raises(ContinuationError):
         app.emit("missing")
@@ -67,7 +67,7 @@ def test_follow_up_outside_action():
 
 
 def test_strict_caps_offline():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     with pytest.raises(AuthorityError):
         app.dispatch("orders.secure")
@@ -76,7 +76,7 @@ def test_strict_caps_offline():
 
 
 def test_strict_caps_off():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     app.add(Orders)
     assert app.dispatch("orders.secure")
 
@@ -101,7 +101,7 @@ def test_emit_keeps_unmapped_slots_when_args_from_is_empty():
             self.last = f"{order_id}:{note}"
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
     app.dispatch("desk.arm")
     app.emit("paid", order_id=7, note="rush")
@@ -128,7 +128,7 @@ def test_args_from_drops_consumed_source_and_keeps_other_slots():
             self.last = f"{order_id}:{note}"
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
     app.dispatch("desk.arm")
     app.emit("paid", id=99, note="rush")
@@ -157,7 +157,7 @@ def test_armed_continuation_stays_in_the_context_that_armed_it():
         def finish(self, order: str = ""):
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
 
     def arm(order: str) -> None:
@@ -191,7 +191,7 @@ def test_copied_context_does_not_replace_the_parent_continuation():
         def finish(self, order: str = ""):
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
 
     def arm_and_copy(order: str) -> contextvars.Context:
@@ -219,7 +219,7 @@ def test_twenty_collected_behaviors_leave_no_armed_scopes():
     def run() -> int:
         _armed.set(None)
         for _ in range(20):
-            app = Behavior.boot()
+            app = Behavior()
             app.add(Orders)
             app.dispatch("orders.start")
             del app
@@ -247,7 +247,7 @@ def test_child_continuation_args_mutation_does_not_change_parent():
         def finish(self, order: str = ""):
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
 
     def arm_and_copy(order: str) -> contextvars.Context:
@@ -284,7 +284,7 @@ def test_child_list_append_in_args_leaves_parent_emit_unchanged():
             self.seen = ",".join(str(part) for part in (items or []))
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
 
     def arm_and_copy() -> contextvars.Context:

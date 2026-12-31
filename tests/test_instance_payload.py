@@ -29,7 +29,7 @@ class Box(Component):
 
 
 def _app() -> Behavior:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     return app
 

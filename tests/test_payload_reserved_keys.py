@@ -28,7 +28,7 @@ class Boxy(Component):
 
 
 def _app() -> Behavior:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Boxy)
     return app
 
@@ -98,7 +98,7 @@ class Plain(Component):
 
 def test_normal_method_does_not_500_on_payload_self():
     """A normal ``self`` is the instance. The payload key must not TypeError."""
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Plain)
     app.dispatch("plain.save", **{"action": "keep", "self": "me"})
     assert app.get("plain").got == ("keep", "absent")

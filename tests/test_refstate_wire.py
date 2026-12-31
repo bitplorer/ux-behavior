@@ -35,7 +35,7 @@ class Login(Component):
 
 
 def _attached():
-    app = Behavior.boot(title="Refused")
+    app = Behavior(title="Refused")
     app.add(Login)
     app.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
     return app, app.attach(FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop")

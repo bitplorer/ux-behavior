@@ -53,7 +53,7 @@ Dirty comparison uses `vars(inst)` public keys **minus** Ref field names. Values
 ## 4. Plane backends lifecycle
 
 ```text
-boot
+Behavior(...)
   → MemoryPlanes for session, client, store (unlocked)
 Host may:
   app.state.use("store", host_kv, lock=True)   # typical production

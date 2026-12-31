@@ -232,7 +232,7 @@ class Checkout(Component):
         return [close(), go("/thanks")]
 
 def build_commerce() -> Behavior:
-    app = Behavior.boot("Commerce")
+    app = Behavior("Commerce")
     for C in (Facets, Grid, ProductModal, ProductTabs, ProductGallery, MiniCart, Compare, Checkout):
         app.add(C)
     return app
@@ -407,7 +407,7 @@ class Undo(Component):
         return [notify("Restored")]  # Host restores data["ids"]
 
 def build_admin() -> Behavior:
-    app = Behavior.boot("Admin")
+    app = Behavior("Admin")
     for C in (Shell, Palette, Table, DetailDrawer, BulkConfirm, Undo):
         app.add(C)
     return app

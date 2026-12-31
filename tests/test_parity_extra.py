@@ -144,7 +144,7 @@ class Sec(Component):
 
 
 def _offline_app():
-    app = Behavior.boot(strict_caps=True)
+    app = Behavior(strict_caps=True)
     for C in (Accordion, Drawer, Filters, Typeahead, Menu, Sec):
         app.add(C)
     return app
@@ -261,7 +261,7 @@ class Pay(Component):
 
 
 def _online_app():
-    app = Behavior.boot(strict_caps=True)
+    app = Behavior(strict_caps=True)
     app.add(Pub)
     app.add(Pay)
     app.add(Sec)

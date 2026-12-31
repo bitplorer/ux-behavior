@@ -15,12 +15,12 @@ def test_probe_keys():
 
 
 def test_attach_without_asgi_returns_none():
-    app = Behavior.boot(title="Shop")
+    app = Behavior(title="Shop")
     assert attach(app, None) is None
 
 
 def test_attach_info():
-    app = Behavior.boot(title="Shop")
+    app = Behavior(title="Shop")
     info = attach_info(app)
     assert info["title"] == "Shop"
     assert info["attached"] is False
@@ -35,5 +35,5 @@ def test_attach_mounts_at_the_given_path(monkeypatch, path):
 
     monkeypatch.delenv("REDIS_URL", raising=False)
     asgi = fastapi.FastAPI()
-    assert attach(Behavior.boot(title="Shop"), asgi, secret="only-for-tests-0123456789-abcdefghijklmnop", path=path) is not None
+    assert attach(Behavior(title="Shop"), asgi, secret="only-for-tests-0123456789-abcdefghijklmnop", path=path) is not None
     assert TestClient(asgi).get(f"{path}/health").status_code == 200

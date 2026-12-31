@@ -4,7 +4,7 @@ Progressive path. Each page is a complete, copy-pasteable story.
 
 | Step | Topic |
 |------|--------|
-| [01 — First component](01-first-component.md) | boot, Component, MorphState, dispatch |
+| [01 — First component](01-first-component.md) | Behavior, Component, MorphState, dispatch |
 | [02 — States together](02-states-together.md) | Morph + Ref + session/client/store |
 | [03 — Actions & Ops](03-actions-and-ops.md) | return None vs list[Op], chrome, notify |
 | [04 — Forms & validation](04-forms-and-validation.md) | typed args, ValidationError, submit_outcome |

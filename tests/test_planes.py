@@ -52,7 +52,7 @@ class Panel(Component):
 
 
 def test_session_store_in_memory_backends():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Panel)
     inst.page = "shop"
     assert app.state.backend("session").data["panel.page"] == "shop"
@@ -62,7 +62,7 @@ def test_session_store_in_memory_backends():
 
 
 def test_client_uses_key_path():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Panel)
     inst.theme = "dark"
     assert app.state.backend("client").data["ui.theme"] == "dark"
@@ -85,7 +85,7 @@ class SubjectSession:
 
 def _subject_app(component=Panel):
     """Session plane and RefState both keyed by ``session.subject``."""
-    app = Behavior.boot()
+    app = Behavior()
     session = SubjectSession()
     app.state.use("session", session)
     app._visitor = lambda: session.subject  # what wire/channel_planes installs
@@ -147,7 +147,7 @@ def test_ref_init_seed_seen_by_new_subject_and_not_mutated():
 
 def test_ref_without_visitor_is_app_wide():
     """Plain host (no Channel subject): today's attribute, write succeeds."""
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Panel)
     assert app.dispatch("panel.bump") == []
     assert inst.tick == 1
@@ -158,7 +158,7 @@ def test_ref_without_visitor_is_app_wide():
 
 
 def test_ref_write_without_subject_after_attach_raises():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Panel)
     inst.tick = 5  # before attach: seeds the starting value
     who = {"subject": None}
@@ -171,7 +171,7 @@ def test_ref_write_without_subject_after_attach_raises():
 
 
 def test_ref_read_without_subject_after_attach_cannot_mutate_seed():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Basket)
     who = {"subject": None}
     app._visitor = lambda: who["subject"]  # what attach installs
@@ -260,7 +260,7 @@ def test_ref_shared_is_not_printed_to_stderr():
         "    id = 'kit'\n"
         "    hits = RefState(0, shared=True)\n"
         "    def render(self): return ''\n"
-        "app = Behavior.boot()\n"
+        "app = Behavior()\n"
         "app.add(Kit)\n"
         "assert 'REF_SHARED' in app.diagnostics.summary()['codes']\n"
     )
@@ -290,7 +290,7 @@ def test_underscore_and_shadowed_fields_do_not_morph():
             self._secret = int(self._secret) + 1
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Hidden)
     assert app.dispatch("hidden.poke") == []
 
@@ -323,7 +323,7 @@ class Child(Base):
 
 
 def test_inherited_morph_field_still_morphs():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Child)
     assert app.dispatch("child.switch")
 
@@ -336,7 +336,7 @@ def test_ref_unbound_keeps_instance_dict():
 
 
 def test_host_use_backend():
-    app = Behavior.boot()
+    app = Behavior()
     custom = DictBackend()
     app.state.use("store", custom)
     inst = app.add(Panel)
@@ -350,7 +350,7 @@ def test_host_use_backend():
 
 
 def test_dirty_and_ref():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Panel)
     assert app.dispatch("panel.go", page="cart")
     assert app.dispatch("panel.next_step")
@@ -369,7 +369,7 @@ def test_morph_backend_param():
         def render(self):
             return ""
 
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Box)
     inst.a = "A"
     inst.b = "B"
@@ -400,7 +400,7 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
         def render(self):
             return ""
 
-    app = Behavior.boot()
+    app = Behavior()
     app.state.use("session", Answers())
     badge = Badge()
     badge.name = "Grace"
@@ -413,7 +413,7 @@ def test_a_backend_without_a_value_gives_the_instance_seed():
 
 
 def test_previews_of_two_requests_do_not_touch_each_other():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Panel)
     one, two = contextvars.copy_context(), contextvars.copy_context()
     first, second = app.preview(), app.preview()

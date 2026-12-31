@@ -62,7 +62,7 @@ class Demo(Component):
 
 
 def _app(**kw):
-    app = Behavior.boot(**kw)
+    app = Behavior(**kw)
     app.add(Demo)
     return app
 
@@ -226,7 +226,7 @@ class _Shelf(Component):
 
 def test_resolve_action_name_keyword_and_unbound_method():
     """``behavior=`` stays a keyword. Unbound ActionMethod keeps the method name."""
-    app = Behavior.boot()
+    app = Behavior()
     app.add(_Shelf)
     bound = resolve_action_name(behavior=app, action=app.get("shelf").add)
     assert bound == "shelf.add"

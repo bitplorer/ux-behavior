@@ -52,7 +52,7 @@ class Cart(Component):
         self.count = int(self.count) + 1
         return None  # MorphState changed → auto morph
 
-app = Behavior.boot(title="Shop")
+app = Behavior(title="Shop")
 app.add(Cart)
 ops = app.dispatch("cart.add", sku="tee")
 # ops == [Op(ui.dom, morph, {target: "cart", patch: "..."})]
@@ -61,7 +61,7 @@ ops = app.dispatch("cart.add", sku="tee")
 ## Everyday Host loop
 
 ```python
-app = Behavior.boot("Shop")
+app = Behavior("Shop")
 app.add(Cart)
 app.add(Chrome)
 app.use("effects")              # optional stamp packs

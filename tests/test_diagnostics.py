@@ -22,7 +22,7 @@ class Orders(Component):
 
 
 def test_default_cap_error_has_no_bypass_recipe():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     with pytest.raises(AuthorityError) as ei:
         app.dispatch("orders.place")
@@ -38,7 +38,7 @@ def test_default_cap_error_has_no_bypass_recipe():
 
 
 def test_developer_hints_exposes_recipes():
-    app = Behavior.boot(developer_hints=True)
+    app = Behavior(developer_hints=True)
     app.add(Orders)
     with pytest.raises(AuthorityError):
         app.dispatch("orders.place")
@@ -94,7 +94,7 @@ def test_strict_attach_missing_channel(monkeypatch):
     if importlib.util.find_spec("ux_channel") is not None:
         pytest.skip("ux-channel installed")
     monkeypatch.setenv("UX_CHANNEL_SECRET", "only-for-tests-0123456789-abcdefghijklmnop")
-    app = Behavior.boot(strict_attach=True)
+    app = Behavior(strict_attach=True)
     with pytest.raises(ImportError):
         app.attach(object())
 

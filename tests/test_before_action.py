@@ -54,7 +54,7 @@ WAYS = {
 
 @pytest.mark.parametrize("way", WAYS)
 def test_it_refuses_the_action_and_lets_it_run(way, monkeypatch):
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Desk)
     app.add(Hall)
     with pytest.raises(AuthorityError, match="closed"):
@@ -85,7 +85,7 @@ def test_who_may_call_comes_before_what_they_sent(values, monkeypatch):
         @action
         async def add_later(self, count: int, form: Note): ...
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Safe)
     app.diagnostics.events.clear()  # without ux-channel the start leaves a note
     for call in (
