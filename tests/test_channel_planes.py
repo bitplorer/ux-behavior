@@ -58,7 +58,7 @@ def _install_fake_channel(monkeypatch, *, per_visitor=True, state=None):
 
 def test_refuses_a_channel_that_cannot_say_who_acts(monkeypatch):
     _install_fake_channel(monkeypatch, per_visitor=False)
-    app = Behavior.boot()
+    app = Behavior()
     with pytest.raises(ImportError, match="current_verified"):
         try_install_channel_planes(app, object())
     assert "channel" not in app.state.report.values()
@@ -70,7 +70,7 @@ def test_state_failure_raises_not_memory_fallback(monkeypatch):
 
     _install_fake_channel(monkeypatch, state=broken)
     with pytest.raises(ValueError, match="state adapter down"):
-        try_install_channel_planes(Behavior.boot(), object())
+        try_install_channel_planes(Behavior(), object())
 
 
 def test_attach_raises_when_planes_cannot_install(monkeypatch):
@@ -79,7 +79,7 @@ def test_attach_raises_when_planes_cannot_install(monkeypatch):
     monkeypatch.delenv("DEBUG", raising=False)
     # this fake Channel has no state(): the import of the plane API fails
     monkeypatch.setitem(sys.modules, "ux_channel", _channel_that_rejects_async())
-    app = Behavior.boot()
+    app = Behavior()
     with pytest.raises(ImportError):
         app.attach(object())
     assert "PLANES_INSTALL_FAILED" in app.diagnostics.summary()["codes"]
@@ -87,7 +87,7 @@ def test_attach_raises_when_planes_cannot_install(monkeypatch):
 
 def test_client_mirror_is_per_subject(monkeypatch):
     as_subject = _install_fake_channel(monkeypatch)
-    app = Behavior.boot()
+    app = Behavior()
     try_install_channel_planes(app, SimpleNamespace(state=None))
     inst = app.add(Prefs)
 
@@ -103,7 +103,7 @@ def test_client_mirror_is_per_subject(monkeypatch):
 
 def test_install_makes_refstate_per_channel_visitor(monkeypatch):
     as_subject = _install_fake_channel(monkeypatch)
-    app = Behavior.boot()
+    app = Behavior()
     try_install_channel_planes(app, SimpleNamespace(state=None))
     inst = app.add(Panel)
 

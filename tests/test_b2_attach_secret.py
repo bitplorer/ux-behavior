@@ -84,7 +84,7 @@ def _stub_channel_when_absent(monkeypatch: pytest.MonkeyPatch):
 
 def test_control_offline_door_stays_open():
     """Part 2 of the live script: strict_control does not mint a Cap offline."""
-    app = Behavior.boot(title="offline", strict_control=True)
+    app = Behavior(title="offline", strict_control=True)
     app.add(Vault)
     attrs = app.control("vault.wipe")
     assert attrs["data_action"] == "vault.wipe"
@@ -93,7 +93,7 @@ def test_control_offline_door_stays_open():
 
 
 def test_attach_without_asgi_still_returns_none(clean_env: pytest.MonkeyPatch):
-    assert Behavior.boot().attach(None) is None
+    assert Behavior().attach(None) is None
 
 
 def test_missing_channel_without_secret_returns_none(clean_env: pytest.MonkeyPatch):
@@ -111,12 +111,12 @@ def test_missing_channel_without_secret_returns_none(clean_env: pytest.MonkeyPat
 
     clean_env.setattr(builtins, "__import__", _block_channel)
     clean_env.delitem(sys.modules, "ux_channel", raising=False)
-    assert Behavior.boot().attach(object()) is None
+    assert Behavior().attach(object()) is None
 
 
 def test_explicit_real_secret_is_not_refused(clean_env: pytest.MonkeyPatch):
     """A caller-supplied secret is not the public constant and is not rejected."""
-    wire = Behavior.boot().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
+    wire = Behavior().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     if wire is not None:
         assert wire.config.secret == "only-for-tests-0123456789-abcdefghijklmnop"
         assert wire.config.secret != PUBLIC_DEV_SECRET
@@ -124,39 +124,39 @@ def test_explicit_real_secret_is_not_refused(clean_env: pytest.MonkeyPatch):
 
 def test_attach_without_secret_outside_dev_raises(clean_env: pytest.MonkeyPatch):
     with pytest.raises(RuntimeError, match="UX_CHANNEL_SECRET"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
 
 
 @pytest.mark.parametrize("raw", ["0", "false", "no", "off", "2", "maybe", " "])
 def test_debug_falsey_requires_secret(clean_env: pytest.MonkeyPatch, raw: str):
     clean_env.setenv("DEBUG", raw)
     with pytest.raises(RuntimeError, match="UX_CHANNEL_SECRET"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
 
 
 @pytest.mark.parametrize("raw", ["1", "true", "yes", "on", " TRUE ", "Yes", "ON"])
 def test_debug_truthy_allows_missing_secret(clean_env: pytest.MonkeyPatch, raw: str):
     """Dev signal is DEBUG in {1, true, yes, on} after strip + lower."""
     clean_env.setenv("DEBUG", raw)
-    Behavior.boot().attach(object())
+    Behavior().attach(object())
 
 
 def test_explicit_public_constant_rejected_in_dev(clean_env: pytest.MonkeyPatch):
     clean_env.setenv("DEBUG", "1")
     with pytest.raises(RuntimeError, match="public dev secret"):
-        Behavior.boot().attach(object(), secret=PUBLIC_DEV_SECRET)
+        Behavior().attach(object(), secret=PUBLIC_DEV_SECRET)
 
 
 def test_env_public_constant_rejected_outside_dev(clean_env: pytest.MonkeyPatch):
     clean_env.setenv("UX_CHANNEL_SECRET", PUBLIC_DEV_SECRET)
     with pytest.raises(RuntimeError, match="public dev secret"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
 
 
 def test_behavior_secret_env_public_constant_rejected(clean_env: pytest.MonkeyPatch):
     clean_env.setenv("UX_BEHAVIOR_SECRET", PUBLIC_DEV_SECRET)
     with pytest.raises(RuntimeError, match="public dev secret"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
 
 
 def test_redis_url_with_explicit_secret_is_accepted(clean_env: pytest.MonkeyPatch):
@@ -164,7 +164,7 @@ def test_redis_url_with_explicit_secret_is_accepted(clean_env: pytest.MonkeyPatc
     clean_env.setenv("DEBUG", "1")
     clean_env.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
     try:
-        Behavior.boot().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
+        Behavior().attach(object(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     except RuntimeError as exc:
         assert "REDIS_URL" not in str(exc)
         assert "public dev secret" not in str(exc)
@@ -175,7 +175,7 @@ def test_redis_url_in_dev_without_secret_raises(clean_env: pytest.MonkeyPatch):
     clean_env.setenv("DEBUG", "1")
     clean_env.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
     with pytest.raises(RuntimeError, match="UX_CHANNEL_SECRET") as caught:
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
     assert "REDIS_URL" in str(caught.value)
 
 
@@ -183,11 +183,11 @@ def test_redis_url_without_secret_outside_dev_raises(clean_env: pytest.MonkeyPat
     """REDIS_URL must not fall through to ChannelConfig.production(<constant>)."""
     clean_env.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
     with pytest.raises(RuntimeError, match="UX_CHANNEL_SECRET"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())
 
 
 def test_redis_url_with_public_constant_raises(clean_env: pytest.MonkeyPatch):
     clean_env.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
     clean_env.setenv("UX_CHANNEL_SECRET", PUBLIC_DEV_SECRET)
     with pytest.raises(RuntimeError, match="public dev secret"):
-        Behavior.boot().attach(object())
+        Behavior().attach(object())

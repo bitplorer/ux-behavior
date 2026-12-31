@@ -474,7 +474,7 @@ class Toasts(Component):
 
 
 def build() -> Behavior:
-    app = Behavior.boot("CommerceShell")
+    app = Behavior("CommerceShell")
     app.state.use("store", DictBackend(), lock=True, source="host")
     for C in (
         Chrome, AccountMenu, FiltersDrawer, Catalog,

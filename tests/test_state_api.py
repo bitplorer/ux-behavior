@@ -22,7 +22,7 @@ class Box(Component):
 
 
 def test_default_memory_report():
-    app = Behavior.boot()
+    app = Behavior()
     assert app.state.report == {
         "session": "memory",
         "client": "memory",
@@ -32,7 +32,7 @@ def test_default_memory_report():
 
 
 def test_use_locks_and_stores():
-    app = Behavior.boot()
+    app = Behavior()
     bag = DictBackend()
     app.state.use("store", bag)
     assert "store" in app.state.locked
@@ -43,7 +43,7 @@ def test_use_locks_and_stores():
 
 
 def test_reset():
-    app = Behavior.boot()
+    app = Behavior()
     bag = DictBackend()
     app.state.use("session", bag)
     app.state.reset("session")
@@ -57,13 +57,13 @@ def test_reset():
 
 
 def test_use_bad_plane():
-    app = Behavior.boot()
+    app = Behavior()
     with pytest.raises(ValueError):
         app.state.use("nope", DictBackend())
 
 
 def test_morph_still_dirties():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     ops = app.dispatch("box.go", page="cart")
     assert ops and ops[0].pair == ("ui.dom", "morph")

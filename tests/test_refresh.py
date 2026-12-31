@@ -21,7 +21,7 @@ class Badge(Component):
 
 
 def test_refresh_produces_update_op():
-    app = Behavior.boot(title="Shop")
+    app = Behavior(title="Shop")
     app.add(Badge)
     ops = app.refresh("cart.badge")
     assert len(ops) == 1
@@ -31,7 +31,7 @@ def test_refresh_produces_update_op():
 
 
 def test_refresh_unknown_id():
-    app = Behavior.boot()
+    app = Behavior()
     with pytest.raises(KeyError, match="unknown component"):
         app.refresh("missing")
 

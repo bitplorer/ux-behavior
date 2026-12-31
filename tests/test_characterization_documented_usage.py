@@ -97,7 +97,7 @@ def test_start_here_cart_badge_dispatch_and_registry():
             self.count = int(self.count) + 1
             return [notify("Added")]
 
-    app = Behavior.boot(title="Cart")
+    app = Behavior(title="Cart")
     app.add(CartBadge)
     ops = app.dispatch("cart.badge.add", sku="tee")
     assert [op.pair for op in ops] == [("ui.dom", "morph"), ("log", "append")]
@@ -123,7 +123,7 @@ def test_readme_public_add_returns_notify_and_bumps_count():
             self.count = int(self.count) + 1
             return [notify("Added")]
 
-    app = Behavior.boot("Shop", strict_caps=True)
+    app = Behavior("Shop", strict_caps=True)
     app.add(Cart)
     ops = app.dispatch("cart.add", sku="tee")
     assert [op.fq for op in ops] == ["ui.dom.morph", "log.append"]
@@ -144,7 +144,7 @@ def test_tutorial_01_return_none_morphs_dirty_counter():
             self.n = int(self.n) + 1
             return None
 
-    app = Behavior.boot(title="Demo")
+    app = Behavior(title="Demo")
     app.add(Counter)
     ops = app.dispatch("counter.inc")
     assert len(ops) == 1
@@ -196,7 +196,7 @@ def test_tutorial_02_planes_ref_silence_and_host_store():
             self.render_ticks = int(self.render_ticks or 0) + 1
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     ws = app.add(Workspace)
     ops = app.dispatch("ws.go", page="settings")
     assert ops and ops[0].pair == ("ui.dom", "morph")
@@ -233,7 +233,7 @@ def test_client_plane_refuses_money_shaped_write():
             self.price = price
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Cart)
     with pytest.raises(AuthorityError, match="client plane"):
         app.dispatch("cart.set_price", price=10)
@@ -271,7 +271,7 @@ def test_tutorial_03_explicit_ops_chrome_and_stamp():
         def toast(self):
             return [Op("ui.notice", "push", {"message": "hi"})]
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Panel)
 
     ops = app.dispatch("panel.explicit")
@@ -322,7 +322,7 @@ def test_chrome_close_select_and_confirm_are_stamped_ops():
         def ask(self):
             return list(confirm("Delete?", body="Cannot undo."))
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Hud)
     _assert_stamped_chrome(app.dispatch("hud.shut"))
     _assert_stamped_chrome(app.dispatch("hud.tab"))
@@ -348,7 +348,7 @@ def test_tutorial_04_typed_args_submit_and_exact_field_type():
             self.age = age
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Profile)
     saved = app.dispatch("profile.save", name="Ada")
     assert inst.name == "Ada"
@@ -384,7 +384,7 @@ def test_tutorial_05_protected_action_needs_trust_door():
         def place(self, sku: str = ""):
             return [notify("placed")]
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     app.dispatch("orders.open_menu")
     assert app.get("orders").menu_open is True
@@ -422,7 +422,7 @@ def test_tutorial_06_follow_up_emit_with_fixed_args():
             self.status = f"paid:{order_id}"
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     app.dispatch("orders.start_checkout", order_id=1)
     assert "paid" in app.continuations
@@ -464,7 +464,7 @@ def test_tutorial_06_args_from_emit_maps_id_to_order_id():
             self.status = f"paid:{order_id}"
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Orders)
     app.dispatch("orders.start_checkout", order_id=1)
     app.emit("paid", id=99)
@@ -484,7 +484,7 @@ def test_tutorial_07_async_action_uses_async_dispatch():
             self.ok = True
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Saver)
     with pytest.raises(TypeError, match="async_dispatch"):
         app.dispatch("saver.save")
@@ -508,7 +508,7 @@ def test_bind_and_ui_match_and_reject_unknown_kwargs():
             self.count = int(self.count) + 1
             return [notify(f"Added {sku}")]
 
-    app = Behavior.boot("Shop")
+    app = Behavior("Shop")
     cart = app.add(Cart)
     attrs = bind(cart.add, sku="tee")
     assert attrs == cart.add.ui(sku="tee")
@@ -531,7 +531,7 @@ def test_control_offline_names_the_action_without_a_cap():
         def add(self, sku: str = ""):
             return []
 
-    app = Behavior.boot("Shop")
+    app = Behavior("Shop")
     app.add(Cart)
     attrs = app.control("cart.add", sku="tee")
     assert attrs["data_action"] == "cart.add"
@@ -559,7 +559,7 @@ def test_preview_blocks_session_and_store_writes():
             self.note = text
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Draft)
     with app.preview():
         with pytest.raises(AuthorityError, match="preview cannot write"):
@@ -588,7 +588,7 @@ def test_refresh_and_unknown_component():
         def render(self):
             return f"<div id='box'>{self.n}</div>"
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     ops = app.refresh("box")
     assert len(ops) == 1
@@ -607,7 +607,7 @@ def test_harbor_cart_pilot_matches_its_author_flow():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    app = Behavior.boot(title="Harbor pilot")
+    app = Behavior(title="Harbor pilot")
     app.add(module.Cart)
     runtime = LocalRuntime.bind(app)
 
@@ -700,7 +700,7 @@ def test_single_op_return_is_normalized_to_a_list():
         def ping(self):
             return notify("hi")
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     paint, *ops = app.dispatch("box.ping")
     assert paint.pair == ("ui.dom", "morph") and ops == [notify("hi")]
@@ -789,7 +789,7 @@ def _pages_with_actions():
 @pytest.mark.parametrize("blocks", _pages_with_actions())
 def test_the_actions_of_the_examples_run(blocks):
     """Twice: a component can break itself in the first run."""
-    app = Behavior.boot("Docs")
+    app = Behavior("Docs")
     # HOST_SEARCH and the components "results" and "preview" are the reader's own.
     ns: dict = {**vars(ux_behavior), "__name__": "example", "HOST_SEARCH": lambda q: [q]}
     shown = {}  # two examples of a page may show the same component: the last one runs
@@ -850,7 +850,7 @@ def test_the_examples_keep_a_value_whole_in_a_url(body, cls, method):
     exec(compile(ast.Module(body, []), "example", "exec"), ns)
     if "render" not in vars(ns[cls]):
         ns[cls].render = lambda self: ""
-    app = Behavior.boot("Docs")
+    app = Behavior("Docs")
     app.add(Results)
     app.add(ns[cls])
     params = inspect.signature(getattr(app.get(ns[cls].id), method).__func__).parameters

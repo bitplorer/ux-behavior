@@ -8,7 +8,7 @@ Import from `ux_behavior` unless noted. Surface is frozen by doctor (`isolation.
 ## Behavior
 
 ```python
-Behavior.boot(
+Behavior(
     title="",
     *,
     strict_caps=True,      # protected actions need Cap/trust offline

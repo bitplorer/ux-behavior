@@ -33,7 +33,7 @@ class CartBadge(Component):
 
 
 def test_dispatch_dirty_projects_refresh():
-    app = Behavior.boot(title="Shop")
+    app = Behavior(title="Shop")
     app.add(CartBadge)
     ops = app.dispatch("cart.badge.add", n=3)
     assert len(ops) == 1
@@ -43,7 +43,7 @@ def test_dispatch_dirty_projects_refresh():
 
 
 def test_dispatch_explicit_ops():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(CartBadge)
     ops = app.dispatch("cart.badge.set_explicit", n=9)
     assert len(ops) == 1
@@ -51,20 +51,20 @@ def test_dispatch_explicit_ops():
 
 
 def test_an_action_that_changes_no_state_is_painted():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(CartBadge)
     assert [op.pair for op in app.dispatch("cart.badge.noop")] == [("ui.dom", "morph")]
 
 
 def test_dispatch_requires_qualified_name():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(CartBadge)
     with pytest.raises(ValueError, match="component.method"):
         app.dispatch("add")
 
 
 def test_actions_list():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(CartBadge)
     names = app.actions()
     assert "cart.badge.add" in names
@@ -72,5 +72,5 @@ def test_actions_list():
 
 
 def test_cores_available_keys():
-    app = Behavior.boot()
+    app = Behavior()
     assert set(app.cores_available) == {"ux_dom", "ux_channel"}

@@ -36,7 +36,7 @@ def test_the_rule_is_on_the_action_as_it_was_given():
 
 
 def test_the_files_are_one_checked_argument():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Album)
     app.dispatch("album.add", files=[File(), File()])
     assert app.get("album").got == ("File", "File")

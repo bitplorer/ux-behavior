@@ -40,7 +40,7 @@ def env(request, monkeypatch: pytest.MonkeyPatch):
 
 def _live(**settings):
     """The Channel, and a call that posts one action with a Cap minted now."""
-    asgi, app = fastapi.FastAPI(), Behavior.boot(strict_attach=True)
+    asgi, app = fastapi.FastAPI(), Behavior(strict_attach=True)
     app.add(Shelf)
     channel = app.attach(asgi, **settings)
     intent = {"v": "1", "action": DISPATCH, "args": ARGS, "cap": channel.mint(DISPATCH, ARGS)}
@@ -100,7 +100,7 @@ def test_two_stores_in_the_environment_are_refused(env, monkeypatch, tmp_path):
     ids=lambda value: next(iter(value)) if isinstance(value, dict) else "",
 )
 def test_a_wrong_setting_raises(env, setting, error):
-    app = Behavior.boot()
+    app = Behavior()
     name = next(iter(setting))
     with pytest.raises(error, match=None if name == "rate_limit_per_minute" else name):
         app.attach(fastapi.FastAPI(), **setting)
@@ -108,7 +108,7 @@ def test_a_wrong_setting_raises(env, setting, error):
 
 
 def test_a_setting_only_production_refuses_raises_there(env):
-    app, setting = Behavior.boot(), {"push_open": True}
+    app, setting = Behavior(), {"push_open": True}
     if env == "dev":
         assert app.attach(fastapi.FastAPI(), **setting).config.push_open
     else:
@@ -117,7 +117,7 @@ def test_a_setting_only_production_refuses_raises_there(env):
 
 
 def test_a_second_attach_cannot_change_a_setting(env):
-    app, asgi = Behavior.boot(), fastapi.FastAPI()
+    app, asgi = Behavior(), fastapi.FastAPI()
     channel = app.attach(asgi, max_cap_age=1800)
     assert app.attach(asgi) is app.attach(asgi, max_cap_age=1800) is channel
     with pytest.raises(ValueError, match="max_cap_age"):

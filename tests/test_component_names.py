@@ -168,7 +168,7 @@ def test_overrides_on_purpose_keep_working():
 
         note = MorphState("")
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Again)
     assert "again.reset" in app.actions("again")
     child = app.add(Child)
@@ -207,7 +207,7 @@ def test_an_action_cannot_be_assigned_on_the_shared_instance():
         def open(self):
             self.open = True
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Menu)
     for _ in range(2):
         with pytest.raises(AttributeError, match="Menu.open is an action and cannot be assigned"):

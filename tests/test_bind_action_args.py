@@ -30,14 +30,14 @@ class Cart(Component):
 
 
 def test_bind_empty_does_not_inject_args():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     inst = app.add(Cart)
     assert bind_action_args(inst.tick, {}) == {}
     assert "args" not in bind_action_args(inst.tick, {"args": {}})
 
 
 def test_bind_unpacks_intent_args_dict():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     inst = app.add(Cart)
     assert bind_action_args(inst.add, {"args": {"sku": "tee", "n": 2}}) == {
         "sku": "tee",
@@ -47,14 +47,14 @@ def test_bind_unpacks_intent_args_dict():
 
 
 def test_bind_keeps_declared_args_parameter():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     inst = app.add(Cart)
     payload = {"x": 1}
     assert bind_action_args(inst.pack, {"args": payload}) == {"args": payload}
 
 
 def test_dispatch_tick_without_kwargs():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     app.add(Cart)
     ops = app.dispatch("cart.tick")
     assert isinstance(ops, list)
@@ -62,7 +62,7 @@ def test_dispatch_tick_without_kwargs():
 
 
 def test_dispatch_intent_args_dict():
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     app.add(Cart)
     ops = app.dispatch("cart.add", args={"sku": "tee", "n": 3})
     assert isinstance(ops, list)

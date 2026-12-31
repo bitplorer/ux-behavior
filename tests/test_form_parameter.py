@@ -44,7 +44,7 @@ class Letter(Component):
 @pytest.fixture
 def app():
     got.clear()
-    app = Behavior.boot(strict_caps=False)
+    app = Behavior(strict_caps=False)
     app.add(Letter)
     return app
 

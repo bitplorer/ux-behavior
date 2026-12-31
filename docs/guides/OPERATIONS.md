@@ -8,7 +8,7 @@
 ### Production
 
 ```python
-app = Behavior.boot(
+app = Behavior(
     "prod",
     strict_caps=True,
     client_risk=True,
@@ -22,7 +22,7 @@ app.attach(asgi)  # must succeed
 ### CI / unit tests
 
 ```python
-app = Behavior.boot("test")
+app = Behavior("test")
 # public actions only, or:
 with app.trust():
     app.dispatch("secure.act")
@@ -31,7 +31,7 @@ with app.trust():
 ### Local offline UI experiments
 
 ```python
-app = Behavior.boot("dev", strict_control=False)
+app = Behavior("dev", strict_control=False)
 # control() may emit offline attrs; watch diagnostics
 ```
 

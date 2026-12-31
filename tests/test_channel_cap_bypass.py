@@ -25,7 +25,7 @@ class Vault(Component):
 
 
 def _attached(asgi=None):
-    app = Behavior.boot(title="Bypass")
+    app = Behavior(title="Bypass")
     app.add(Vault)
     app.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
     assert app.attach(asgi or FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop") is not None

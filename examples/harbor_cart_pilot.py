@@ -83,7 +83,7 @@ class Cart(Component):
 
 
 def main() -> None:
-    app = Behavior.boot(title="Harbor pilot")
+    app = Behavior(title="Harbor pilot")
     # sheet chrome pairs are Host/overlay session keys — stamp ui/nav is enough for morph/notify/go
     app.add(Cart)
     rt = LocalRuntime.bind(app)

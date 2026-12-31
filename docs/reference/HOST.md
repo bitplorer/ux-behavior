@@ -3,12 +3,12 @@
 > **Diátaxis:** reference · **Canonical:** `docs/reference/HOST.md` · **Layer:** ux-behavior  
 > Map: [INDEX.md](../INDEX.md).
 
-## Recommended boot
+## Recommended settings
 
 ```python
 from ux_behavior import Behavior
 
-app = Behavior.boot(
+app = Behavior(
     "Shop",
     strict_caps=True,
     client_risk=True,
@@ -47,7 +47,7 @@ if app.diagnostics.has_errors():
 ## Tests
 
 ```python
-app = Behavior.boot(strict_caps=True)
+app = Behavior(strict_caps=True)
 app.add(Cart)
 with app.trust():
     app.submit("orders.place", payload)  # protected offline

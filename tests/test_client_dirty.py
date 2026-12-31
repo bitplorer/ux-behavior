@@ -25,7 +25,7 @@ class Theme(Component):
 
 
 def test_client_morph_dirties():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Theme)
     ops = app.dispatch("theme.set_mode", mode="dark")
     assert app.get("theme").mode == "dark"
@@ -34,6 +34,6 @@ def test_client_morph_dirties():
 
 
 def test_ref_skips_dirty():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Theme)
     assert app.dispatch("theme.bump") == []

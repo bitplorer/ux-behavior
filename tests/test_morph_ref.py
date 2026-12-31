@@ -40,7 +40,7 @@ class Box(Component):
 
 
 def test_morph_dirties_ref_does_not():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     ops = app.dispatch("box.go", page="shop")
     assert ops and ops[0].pair == ("ui.dom", "morph")
@@ -48,7 +48,7 @@ def test_morph_dirties_ref_does_not():
 
 
 def test_backends_via_state():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Box)
     inst.page = "a"
     inst.step = 9
@@ -59,7 +59,7 @@ def test_backends_via_state():
 
 
 def test_type_no_coerce():
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(Box)
     with pytest.raises(TypeError, match="no coerce"):
         inst.n = "1"  # type: ignore[assignment]
@@ -85,7 +85,7 @@ def test_validate():
             self.label = v
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(C)
     app.dispatch("c.set", v="hi")
     assert inst.label == "HI"
@@ -102,7 +102,7 @@ def test_sugar():
         def render(self):
             return ""
 
-    app = Behavior.boot()
+    app = Behavior()
     inst = app.add(C)
     inst.a = "z"
     assert app.state.backend("session").data["c.a"] == "z"
@@ -123,7 +123,7 @@ def test_field_custom_backend():
             self.x = v
             return None
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(C)
     app.dispatch("c.set", v=5)
     assert bag.data["c.x"] == 5

@@ -5,12 +5,10 @@
 
 Top-level exports are exactly `ux_behavior.__all__` (doctor-frozen).
 
-## Behavior.boot
+## Behavior(...)
 
 ```python
-@classmethod
-def boot(
-    cls,
+Behavior(
     title: str = "",
     *,
     strict_caps: bool = True,
@@ -18,7 +16,7 @@ def boot(
     strict_control: bool = False,
     strict_attach: bool = False,
     developer_hints: bool = False,
-) -> Behavior
+)
 ```
 
 ## Behavior instance methods

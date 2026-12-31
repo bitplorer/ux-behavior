@@ -287,7 +287,7 @@ class Tree(Component):
 
 
 def build():
-    app = Behavior.boot(strict_caps=True)
+    app = Behavior(strict_caps=True)
     for C in (
         Tabs,
         Toasts,

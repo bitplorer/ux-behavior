@@ -22,7 +22,7 @@ class Counter(Component):
         self.n = int(self.n) + 1
         return None  # MorphState changed → Behavior issues ui.dom.morph
 
-app = Behavior.boot(title="Demo")
+app = Behavior(title="Demo")
 app.add(Counter)
 
 ops = app.dispatch("counter.inc")
@@ -37,7 +37,7 @@ assert "2" in str(ops2[0].payload["patch"])
 
 ## What just happened
 
-1. `Behavior.boot` creates the root (memory planes, diagnostics).
+1. `Behavior(...)` creates the root (memory planes, diagnostics).
 2. `add(Counter)` instantiates and binds `_behavior`.
 3. `dispatch("counter.inc")` runs the method.
 4. `return None` + `n` changed → `refresh("counter")` → `update("counter", html)`.

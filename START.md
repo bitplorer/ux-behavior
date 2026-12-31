@@ -26,7 +26,7 @@ class CartBadge(Component):
         self.count = int(self.count) + 1
         return [notify("Added")]
 
-app = Behavior.boot(title="Cart")
+app = Behavior(title="Cart")
 app.add(CartBadge)
 print(app.dispatch("cart.badge.add", sku="tee"))
 print(list(app.components().keys()))  # ['cart.badge']

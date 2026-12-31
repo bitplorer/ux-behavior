@@ -27,7 +27,7 @@ class Orders(Component):
         self.status = f"paid:{order_id}"
         return None
 
-app = Behavior.boot()
+app = Behavior()
 app.add(Orders)
 
 app.dispatch("orders.start_checkout", order_id=1)

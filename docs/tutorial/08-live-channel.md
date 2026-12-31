@@ -16,7 +16,7 @@ class Cart(Component):
         return None
 
 def create_app(asgi):
-    app = Behavior.boot(
+    app = Behavior(
         "Shop",
         strict_caps=True,
         strict_control=True,
