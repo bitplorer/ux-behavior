@@ -114,6 +114,7 @@
     "ux_behavior.wire.control"
    ],
    "module_level": [
+    "ux_behavior.action",
     "ux_behavior.client_risk",
     "ux_behavior.diagnostics",
     "ux_behavior.domains",

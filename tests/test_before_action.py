@@ -1,11 +1,11 @@
 """``_before_action`` runs before every action of a component, however it starts."""
-from __future__ import annotations
-
 import asyncio
+from dataclasses import dataclass
 
 import pytest
 
-from ux_behavior import AuthorityError, Behavior, Component, RefState, action, follow_up
+from ux_behavior import AuthorityError, Behavior, Component, RefState, ValidationError, action, follow_up
+from ux_valio import StringValidator
 
 
 class Desk(Component):
@@ -63,3 +63,41 @@ def test_it_refuses_the_action_and_lets_it_run(way, monkeypatch):
     monkeypatch.setattr(Desk, "open", True)
     WAYS[way](app)
     assert app.get("desk").ran == 1
+
+
+@pytest.mark.parametrize("values", [{"count": "many"}, {"count": 1, "mail": "x"}, {}, {"count": 1, "note": "too long"}])
+def test_who_may_call_comes_before_what_they_sent(values, monkeypatch):
+    read = []
+
+    @dataclass
+    class Note:
+        note: str = StringValidator(max_length=3)
+
+        @note.pre_validate
+        def seen(self, value):
+            read.append(value)
+            return value
+
+    class Safe(Desk):
+        @action
+        def add(self, count: int, form: Note): ...
+
+        @action
+        async def add_later(self, count: int, form: Note): ...
+
+    app = Behavior.boot()
+    app.add(Safe)
+    for call in (
+        lambda: app.dispatch("safe.add", **values),
+        lambda: asyncio.run(app.async_dispatch("safe.add_later", **values)),
+    ):
+        with pytest.raises(AuthorityError, match="closed"):
+            call()
+        assert read == [] and not app.diagnostics.events
+        monkeypatch.setattr(Desk, "open", True)
+        with pytest.raises(ValidationError):
+            call()
+        assert bool(read) is ("note" in values)
+        monkeypatch.undo()
+        read.clear()
+        app.diagnostics.events.clear()

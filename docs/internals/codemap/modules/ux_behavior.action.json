@@ -93,6 +93,7 @@
    "module_level": [
     "ux_behavior",
     "ux_behavior.component",
+    "ux_behavior.root",
     "ux_behavior.wire.control"
    ],
    "type_checking": []
@@ -128,6 +129,7 @@
    "BoundAction",
    "action",
    "action_ui_attrs",
+   "ask_first",
    "bind"
   ],
   "symbols": {
@@ -242,12 +244,6 @@
     "public": false,
     "signature": "(result: Any, qualname: str) -> list[Op] | None"
    },
-   "_nothing": {
-    "doc": "A class that is no Component can have actions too.",
-    "kind": "function",
-    "public": false,
-    "signature": "() -> None"
-   },
    "_require_ui_arg_names": {
     "doc": "Reject argument names that cannot safely be attribute-name suffixes.",
     "kind": "function",
@@ -277,6 +273,12 @@
     "kind": "function",
     "public": true,
     "signature": "(action_obj: Any, *, _instance: Any | None=None, **kwargs: Any) -> dict[str, str]"
+   },
+   "ask_first": {
+    "doc": "The host's check. A class that is no Component can have actions too, and has none.",
+    "kind": "function",
+    "public": true,
+    "signature": "(instance: Any) -> None"
    },
    "bind": {
     "doc": "Generic helper: ``**bind(self.add, sku=\"tee\")``.",

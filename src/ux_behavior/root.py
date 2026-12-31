@@ -17,6 +17,7 @@ from contextlib import contextmanager
 from typing import Any, Callable, Iterable, Iterator, Type
 
 from ux_behavior.client_risk import check_client_write
+from ux_behavior.action import ask_first
 from ux_behavior.diagnostics import Diagnostics
 from ux_behavior.domains import DomainTable, default_table
 from ux_behavior.errors import AuthorityError, ContinuationError, ValidationError
@@ -552,6 +553,7 @@ class Behavior:
                 f"{action!r} is async; use await app.async_dispatch(...)"
             )
         self._require_caps(fn, action, trusted=trusted)
+        ask_first(inst)  # who may call comes before what they sent
         with self._noting_refusal(action):
             clean = bind_action_args(fn, kwargs)
             token = _begin_follow_ups()
@@ -566,6 +568,7 @@ class Behavior:
         trusted = self._take_trust(kwargs)
         component_id, inst, fn = self._resolve(action)
         self._require_caps(fn, action, trusted=trusted)
+        ask_first(inst)  # who may call comes before what they sent
         with self._noting_refusal(action):
             clean = bind_action_args(fn, kwargs)
             token = _begin_follow_ups()
