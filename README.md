@@ -39,7 +39,7 @@ class Cart(Component):
         self.count = int(self.count) + 1
         return [notify("Added")]
 
-app = Behavior.boot("Shop", strict_caps=True)
+app = Behavior("Shop", strict_caps=True)
 app.add(Cart)
 ops = app.dispatch("cart.add", sku="tee")   # public
 # app.dispatch("orders.place", ...)          # Cap-protected → AuthorityError offline
@@ -64,7 +64,7 @@ MorphState = must repaint · RefState = silent · Ops = result instructions
 
 | Concept | Role |
 |---------|------|
-| **Behavior** | Composition root: boot, add, dispatch, attach, control, emit |
+| **Behavior** | Composition root: add, dispatch, attach, control, emit |
 | **Component** | Named unit with fields + actions |
 | **MorphState / RefState** | Dirty projection vs silent |
 | **@action(caps=...)** | Verb; empty caps = public |

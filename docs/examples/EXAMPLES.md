@@ -20,7 +20,7 @@ class Counter(Component):
         self.n = int(self.n) + 1
         return None
 
-app = Behavior.boot()
+app = Behavior()
 app.add(Counter)
 assert app.dispatch("c.inc")[0].pair == ("ui.dom", "morph")
 ```
@@ -40,7 +40,7 @@ class T(Component):
         self.tick = int(self.tick) + 1
         return None
 
-app = Behavior.boot(); app.add(T)
+app = Behavior(); app.add(T)
 assert app.dispatch("t.bump") == []
 ```
 

@@ -86,7 +86,7 @@ def _attach(monkeypatch: pytest.MonkeyPatch, *, reject_async: bool) -> Behavior:
     monkeypatch.delenv("REDIS_URL", raising=False)
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.setitem(sys.modules, "ux_channel", _channel(reject_async=reject_async))
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Gate)
     assert app.attach(object(), channel_planes=False) is not None
     return app

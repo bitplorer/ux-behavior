@@ -15,7 +15,7 @@ Clearer name, progressive disclosure, frozen public surface, Result builder, doc
 | ux-app | ux-behavior |
 |--------|-------------|
 | `from ux_app import App` | `from ux_behavior import Behavior` |
-| `App.boot(...)` | `Behavior.boot(...)` |
+| `App.boot(...)` | `Behavior(...)` |
 | `from ux_app import Component, action` | same names from `ux_behavior` |
 | `update` / `notify` / `go` | same |
 | form outcome helpers | `submit_outcome(target, html, message=...)` |

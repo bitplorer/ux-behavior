@@ -118,7 +118,7 @@ Same Cap rows for **`async_submit`** / **`async_emit`**.
 ### S1 — Sync entry + sync public (offline)
 
 ```python
-app = Behavior.boot(strict_caps=True)
+app = Behavior(strict_caps=True)
 app.add(Demo)
 ops = app.dispatch("demo.public_inc")
 assert app.get("demo").n == 1

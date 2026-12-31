@@ -76,7 +76,7 @@ class Cart(Component):
     def checkout(self):
         return [notify("Checkout")]
 
-app = Behavior.boot("Shop", strict_caps=True)
+app = Behavior("Shop", strict_caps=True)
 app.add(Cart)
 ops = app.dispatch("cart.add", sku="tee")   # public
 print(ops)
@@ -121,7 +121,7 @@ class Cart(Component):
     def add(self, sku: str = ""):
         return []
 
-app = Behavior.boot("Shop", strict_caps=False)
+app = Behavior("Shop", strict_caps=False)
 cart = app.add(Cart)
 print(app.control("cart.add", sku="tee"))
 # preferred author path when you have the method:
@@ -174,7 +174,7 @@ class Cart(Component):
         self.count = int(self.count) + 1
         return [notify(f"Added {sku}")]
 
-app = Behavior.boot("Shop", strict_caps=False)
+app = Behavior("Shop", strict_caps=False)
 cart = app.add(Cart)
 print(bind(cart.add, sku="tee"))
 print(cart.add.ui(sku="tee"))     # same attrs
@@ -207,7 +207,7 @@ Host owns storage policy. Channel attach calls use(..., lock=False) for still-un
 ```python
 from ux_behavior import Behavior, DictBackend
 
-app = Behavior.boot("Shop", strict_caps=False)
+app = Behavior("Shop", strict_caps=False)
 app.state.use("session", DictBackend(), lock=True, source="host")
 app.state.use("store", DictBackend({"seed": 1}), lock=True)
 print(app.state.report())
@@ -240,7 +240,7 @@ class Cart(Component):
     def refresh(self):
         return []
 
-app = Behavior.boot("Shop", strict_caps=False)
+app = Behavior("Shop", strict_caps=False)
 app.add(Cart)
 print(app.actions("cart"))                 # ['cart.add', 'cart.refresh']
 print(app.submit("cart.add", {"sku": "tee"}))
@@ -262,7 +262,7 @@ dispatch() refuses async handlers (no nested event loop). trust() is a test door
 import asyncio
 from ux_behavior import AuthorityError
 
-app = Behavior.boot("Shop", strict_caps=True)
+app = Behavior("Shop", strict_caps=True)
 app.add(Cart)
 
 try:
@@ -293,7 +293,7 @@ class Cart(Component):
     def add(self, sku: str):
         return []
 
-app = Behavior.boot("Shop", strict_caps=False)
+app = Behavior("Shop", strict_caps=False)
 app.add(Cart)
 # a missing sku: the action does not run
 try:

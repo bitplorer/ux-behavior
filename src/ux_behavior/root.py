@@ -81,7 +81,7 @@ _PREVIEW_SCOPE: ContextVar[frozenset] = ContextVar("ux_behavior_preview_scope", 
 
 
 class Behavior:
-    """Composition root. Dumb Hosts: boot → add → attach → control / dispatch."""
+    """Composition root: ``Behavior("Shop")`` → add → attach → control / dispatch."""
 
     def __init__(
         self,
@@ -111,43 +111,18 @@ class Behavior:
         self._shared: SharedValues | None = None  # the wire door installs it
         self._misfits: set[tuple[str, str]] = set()
         self._cores_available: dict[str, bool] = {
-            "ux_dom": False,
-            "ux_channel": False,
+            "ux_dom": importlib.util.find_spec("ux_dom") is not None,
+            "ux_channel": importlib.util.find_spec("ux_channel") is not None,
         }
+        if not self._cores_available["ux_channel"]:
+            self.diagnostics.info(
+                "CORE_CHANNEL_ABSENT",
+                "ux_channel not installed; live Caps unavailable until install+attach",
+            )
         self._wire: Any = None
         self._scope_key = object()
         self._region_render: Callable[[], Any] | None = None
         self._region_uid: str | None = None
-
-    @classmethod
-    def boot(
-        cls,
-        title: str = "",
-        *,
-        strict_caps: bool = True,
-        client_risk: bool = True,
-        strict_control: bool = False,
-        strict_attach: bool = False,
-        developer_hints: bool = False,
-    ) -> "Behavior":
-        root = cls(
-            title=title,
-            strict_caps=strict_caps,
-            client_risk=client_risk,
-            strict_control=strict_control,
-            strict_attach=strict_attach,
-            developer_hints=developer_hints,
-        )
-        root._cores_available = {
-            "ux_dom": importlib.util.find_spec("ux_dom") is not None,
-            "ux_channel": importlib.util.find_spec("ux_channel") is not None,
-        }
-        if not root._cores_available["ux_channel"]:
-            root.diagnostics.info(
-                "CORE_CHANNEL_ABSENT",
-                "ux_channel not installed; live Caps unavailable until install+attach",
-            )
-        return root
 
     def _backend_for(self, plane: str, fld: Field | None = None) -> Any:
         if fld is not None and getattr(fld, "custom_backend", None) is not None:

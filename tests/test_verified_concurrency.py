@@ -47,7 +47,7 @@ class Vault(Component):
 
 
 def _app() -> tuple[Behavior, Vault]:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Vault)
     inst = app.get("vault")
     inst.entered = asyncio.Event()

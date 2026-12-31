@@ -10,6 +10,6 @@
 | Map | [docs/INDEX.md](docs/INDEX.md) |
 | Vulnerability | [SECURITY.md](SECURITY.md) only |
 
-Say whether you were **offline** (`Behavior.boot`) or **online** (`[channel]` extra). Paste `app.dispatch(...)`. Root files such as `docs/API.md` are Moved stubs — use `docs/reference/`.
+Say whether you were **offline** (`Behavior(...)`) or **online** (`[channel]` extra). Paste `app.dispatch(...)`. Root files such as `docs/API.md` are Moved stubs — use `docs/reference/`.
 
 Wrong-layer reports (HTML, Caps crypto, motion IR, product CLI) will be redirected.

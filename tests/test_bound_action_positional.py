@@ -28,7 +28,7 @@ class Box(Component):
 
 
 def _box():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Box)
     return app.get("box")
 

@@ -22,7 +22,7 @@
 
 Every event has `level`, `code`, `message`, **`hint`**, `context`, `at`.
 
-`hint` and `context` are empty unless `Behavior.boot(developer_hints=True)` (tests / local Hosts only).
+`hint` and `context` are empty unless `Behavior(developer_hints=True)` (tests / local Hosts only).
 
 Primary codes (non-exhaustive; see `ux_behavior.diagnostics.HINTS`):
 

@@ -112,7 +112,7 @@ class Checkout(Component):
 
 
 def build_behavior(*, production: bool = False) -> Behavior:
-    app = Behavior.boot(
+    app = Behavior(
         "Shop",
         strict_caps=True,
         client_risk=True,

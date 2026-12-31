@@ -47,7 +47,7 @@ def test_the_mark_is_on_the_action():
 @pytest.fixture
 def app(monkeypatch):
     monkeypatch.setattr(Order, "placed", 0)
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Order)
     app.region(lambda: "<div></div>", uid="app.root")
     app.attach(FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop")
@@ -89,7 +89,7 @@ def test_other_caps_stay_reusable(app):
 
 def test_a_cap_minted_before_the_component_is_added_works_one_time(monkeypatch):
     monkeypatch.setattr(Order, "placed", 0)
-    app = Behavior.boot()
+    app = Behavior()
     app.region(lambda: "<div></div>", uid="app.root")
     app.attach(FastAPI(), secret="only-for-tests-0123456789-abcdefghijklmnop")
     attrs = app.control("order.place")

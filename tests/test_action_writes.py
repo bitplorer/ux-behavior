@@ -50,7 +50,7 @@ class Cart(Component):
 
 
 def _run(do, *, also=()):
-    app = Behavior.boot()
+    app = Behavior()
     cart = Cart()
     cart.do = do  # code at the start of the app may assign
     app.add(cart)
@@ -73,7 +73,7 @@ def test_an_action_cannot_delete_it_either_nor_write_a_slot():
 
     with pytest.raises(AttributeError, match="Cart.label is not a state field"):
         _run(lambda self: delattr(self, "label"))
-    app = Behavior.boot()
+    app = Behavior()
     cart = Slotted()
     cart.do = lambda self: setattr(self, "last", "ann")
     app.add(cart)
@@ -125,7 +125,7 @@ def test_an_async_action_and_a_task_that_it_starts_are_held_to_it():
         await asyncio.create_task(later(self))
         self.last = "ann"
 
-    app = Behavior.boot()
+    app = Behavior()
     cart = Cart()
     cart.do = do
     app.add(cart)
@@ -142,7 +142,7 @@ def test_an_action_does_not_hold_up_code_outside_of_it():
         inside.set()
         assert go_on.wait(30)
 
-    app = Behavior.boot()
+    app = Behavior()
     cart = Cart()
     cart.do = do
     app.add(cart)
@@ -241,7 +241,7 @@ def test_a_list_that_a_thread_of_the_action_assigns_is_an_ordinary_one():
         lines = self.lines
         await asyncio.get_running_loop().run_in_executor(None, setattr, self, "typed", lines)
 
-    app = Behavior.boot()
+    app = Behavior()
     cart = Cart()
     cart.do = do
     app.add(cart)

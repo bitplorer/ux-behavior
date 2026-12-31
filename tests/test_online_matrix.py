@@ -317,7 +317,7 @@ class Menu(Component):
 
 
 def _build():
-    app = Behavior.boot("online-matrix", strict_caps=True)
+    app = Behavior("online-matrix", strict_caps=True)
     for C in (
         Tabs,
         Toasts,

@@ -24,7 +24,7 @@ class Login(Component):
 
 
 def _app() -> Behavior:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Login)
     return app
 
@@ -62,7 +62,7 @@ def test_the_visitor_reads_a_sentence_and_the_log_says_what_was_wrong():
         def place(self, count: int, price: float = 1.0, note: str = ""):
             return []
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Order)
 
     def refused(**sent):

@@ -19,7 +19,7 @@ class Profile(Component):
         self.name = name
         return None
 
-app = Behavior.boot()
+app = Behavior()
 app.add(Profile)
 
 # OK

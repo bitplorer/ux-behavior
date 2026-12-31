@@ -27,7 +27,7 @@ class Shop(Component):
 
 
 def _app():
-    app = Behavior.boot(strict_caps=True)
+    app = Behavior(strict_caps=True)
     app.add(Shop)
     return app
 

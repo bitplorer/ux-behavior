@@ -8,13 +8,13 @@
 ### Offline test / SSR
 
 ```text
-boot → add → dispatch(public action) → list[Op]
+Behavior(...) → add → dispatch(public action) → list[Op]
 ```
 
 ### Live
 
 ```text
-boot → add → region → attach(asgi)
+Behavior(...) → add → region → attach(asgi)
   → Channel boot
   → optional channel planes + drivers
 button: control(action) → Cap attrs (if mint OK)

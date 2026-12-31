@@ -57,7 +57,7 @@ def test_live_probe_present():
 
 
 def test_live_dispatch_dirty_and_explicit():
-    app = Behavior.boot(title="Live")
+    app = Behavior(title="Live")
     app.add(Counter)
     ops = app.dispatch("counter.inc", by=3)
     assert app.get("counter").n == 3
@@ -72,14 +72,14 @@ def test_live_dispatch_dirty_and_explicit():
 
 
 def test_live_stamp_rejects_unstamped():
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Counter)
     with pytest.raises(PermissionError, match="stamp"):
         app.dispatch("counter.leak")
 
 
 def test_live_attach_asgi():
-    app = Behavior.boot(title="LiveAttach")
+    app = Behavior(title="LiveAttach")
     app.add(Counter)
     app.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
     asgi = FastAPI()
@@ -93,12 +93,12 @@ def test_live_attach_asgi():
 
 
 def test_live_attach_none_soft():
-    app = Behavior.boot()
+    app = Behavior()
     assert attach(app, None) is None
 
 
 def test_live_chrome_open_close():
-    app = Behavior.boot()
+    app = Behavior()
 
     class C(Component):
         id = "c"
@@ -152,7 +152,7 @@ def test_live_result_happy():
 
 
 def test_live_channel_dispatch_handler_registered():
-    app = Behavior.boot(title="Dispatch")
+    app = Behavior(title="Dispatch")
     app.add(Counter)
     app.region(lambda: app.get("counter").render())
     asgi = FastAPI()

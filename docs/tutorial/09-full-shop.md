@@ -65,7 +65,7 @@ class Checkout(Component):
         return [close(), go("/thanks"), notify("Paid")]
 
 def build():
-    app = Behavior.boot("Shop")
+    app = Behavior("Shop")
     app.add(Chrome)
     app.add(Cart)
     app.add(Checkout)

@@ -139,7 +139,7 @@
   "symbols": {
    "Behavior": {
     "bases": [],
-    "doc": "Composition root. Dumb Hosts: boot → add → attach → control / dispatch.",
+    "doc": "Composition root: ``Behavior(\"Shop\")`` → add → attach → control / dispatch.",
     "kind": "class",
     "methods": {
      "__init__": {
@@ -244,14 +244,6 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, asgi: Any, **kwargs: Any) -> Any"
-     },
-     "boot": {
-      "decorators": [
-       "classmethod"
-      ],
-      "doc": "",
-      "kind": "function",
-      "signature": "(cls, title: str='', *, strict_caps: bool=True, client_risk: bool=True, strict_control: bool=False, strict_attach: bool=False, developer_hints: bool=False) -> 'Behavior'"
      },
      "components": {
       "doc": "",

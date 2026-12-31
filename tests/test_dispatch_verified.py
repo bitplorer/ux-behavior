@@ -62,7 +62,7 @@ class Vault(Component):
 
 
 def _app() -> Behavior:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Vault)
     return app
 

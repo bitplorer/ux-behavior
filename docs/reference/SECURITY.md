@@ -115,7 +115,7 @@ amount|price|qty|quantity|balance|money|cent|wallet|pay|cost|total|sku
 
 Raise: `AuthorityError` with hint to use `store`/`session` or Host domain data.
 
-Disable only for specialized Hosts: `Behavior.boot(client_risk=False)`.
+Disable only for specialized Hosts: `Behavior(client_risk=False)`.
 
 ## 5. Preview mode
 
@@ -143,7 +143,7 @@ A secret that ux-channel's `ChannelConfig` or `CapService` refuses (shorter than
 ## 7. Recommended production boot flags
 
 ```python
-Behavior.boot(
+Behavior(
     title="…",
     strict_caps=True,
     client_risk=True,

@@ -148,7 +148,7 @@ def test_attach_refuses_exactly_when_problem(
     problem = attach_secret_problem()
     assert (problem is not None) is refused
 
-    app = Behavior.boot(strict_attach=True)
+    app = Behavior(strict_attach=True)
     if refused:
         with pytest.raises(RuntimeError) as info:
             app.attach(fastapi.FastAPI())
@@ -178,7 +178,7 @@ def test_debug_decides_which_settings_channel_boots_with(
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
-    config = Behavior.boot(strict_attach=True).attach(fastapi.FastAPI()).config
+    config = Behavior(strict_attach=True).attach(fastapi.FastAPI()).config
     assert config.environment == environment
     assert config.trace_http is (environment == "development")
 
@@ -195,7 +195,7 @@ def test_the_memory_store_warning_appears_once(production):
     fastapi = pytest.importorskip("fastapi")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        Behavior.boot(strict_attach=True).attach(fastapi.FastAPI())
+        Behavior(strict_attach=True).attach(fastapi.FastAPI())
     assert len([w for w in caught if "allow_memory_stores" in str(w.message)]) == 1
 
 
@@ -230,7 +230,7 @@ def test_two_visitors_do_not_take_each_others_budget(production, monkeypatch: py
     # The budget refills with time, so the limiter's clock stands still.
     stopped = types.SimpleNamespace(**{**vars(time), "monotonic": lambda: 1000.0})
     monkeypatch.setattr("ux_channel.security.ratelimit.time", stopped)
-    asgi, app = fastapi.FastAPI(), Behavior.boot(strict_attach=True)
+    asgi, app = fastapi.FastAPI(), Behavior(strict_attach=True)
     app.add(Shelf)
     channel = app.attach(asgi)
     args = {"ux_action": "shelf.add"}

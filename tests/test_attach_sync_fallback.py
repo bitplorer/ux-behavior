@@ -86,7 +86,7 @@ def test_sync_fallback_dispatches_with_framework_trust(
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.setitem(sys.modules, "ux_channel", _channel_that_rejects_async())
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Vault)
     wire = app.attach(object(), channel_planes=False)
     assert wire is not None

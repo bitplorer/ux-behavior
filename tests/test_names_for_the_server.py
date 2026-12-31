@@ -40,7 +40,7 @@ class Card(Component):
 @pytest.fixture
 def app():
     got.clear()
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Card)
     app.region(lambda: "<div></div>", uid="app.root")
     app.asgi = FastAPI()

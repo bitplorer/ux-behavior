@@ -36,7 +36,7 @@ class Vault(Component):
 
 
 def _app() -> Behavior:
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Vault)
     return app
 
@@ -184,7 +184,7 @@ async def test_async_plain_emit_logs_nothing(caplog: pytest.LogCaptureFixture):
             self.n = 1
             return []
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Quiet)
     app.dispatch("quiet.arm")
     with caplog.at_level(logging.DEBUG, logger="ux_behavior"):
@@ -213,7 +213,7 @@ def test_plain_emit_logs_nothing(caplog: pytest.LogCaptureFixture):
             self.n = 1
             return []
 
-    app = Behavior.boot()
+    app = Behavior()
     app.add(Quiet)
     app.dispatch("quiet.arm")
     with caplog.at_level(logging.DEBUG, logger="ux_behavior"):

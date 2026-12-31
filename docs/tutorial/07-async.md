@@ -16,7 +16,7 @@ class Saver(Component):
         self.ok = True
         return None
 
-app = Behavior.boot()
+app = Behavior()
 app.add(Saver)
 
 # app.dispatch("saver.save")  # TypeError → use async_dispatch

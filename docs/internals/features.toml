@@ -9,7 +9,7 @@ id = "composition-root"
 purpose = "Behavior boots, registers Components and dispatches `component.method` to verified list[Op], sync and async."
 modules = ["ux_behavior.root", "ux_behavior.local"]
 symbols = [
-  "ux_behavior.root:Behavior.boot",
+  "ux_behavior.root:Behavior",
   "ux_behavior.root:Behavior.add",
   "ux_behavior.root:Behavior.dispatch",
   "ux_behavior.root:Behavior.async_dispatch",

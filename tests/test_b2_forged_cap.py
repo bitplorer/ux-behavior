@@ -92,7 +92,7 @@ def test_dev_forged_cap_signed_with_public_constant_is_401(
     monkeypatch.setenv("DEBUG", "1")
 
     asgi = FastAPI()
-    behavior = Behavior.boot(title="Victim")
+    behavior = Behavior(title="Victim")
     behavior.add(Vault)
     behavior.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
     wire = behavior.attach(asgi)
@@ -132,7 +132,7 @@ def test_dev_secret_is_per_process_and_not_the_public_constant(
     monkeypatch.setenv("DEBUG", "1")
 
     def _boot():
-        app = Behavior.boot()
+        app = Behavior()
         app.region(lambda: "<div id='app.root'></div>", uid="app.root")
         return app.attach(FastAPI())
 
@@ -152,7 +152,7 @@ def test_redis_url_in_dev_without_secret_raises(
     _clear(monkeypatch)
     monkeypatch.setenv("DEBUG", "1")
     monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:9/0")
-    app = Behavior.boot()
+    app = Behavior()
     app.region(lambda: "<div id='app.root'></div>", uid="app.root")
     with pytest.raises(RuntimeError, match="UX_CHANNEL_SECRET") as caught:
         app.attach(FastAPI())
@@ -168,7 +168,7 @@ def test_explicit_secret_rejects_forged_public_constant(
     real = "only-for-tests-0123456789-abcdefghijklmnop"
 
     asgi = FastAPI()
-    behavior = Behavior.boot(title="Victim")
+    behavior = Behavior(title="Victim")
     behavior.add(Vault)
     behavior.region(lambda: "<div id='app.root'>ok</div>", uid="app.root")
     wire = behavior.attach(asgi, secret=real)
