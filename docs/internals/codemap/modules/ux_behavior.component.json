@@ -28,6 +28,7 @@
    "examples/harbor_cart_pilot.py",
    "tests/test_action_once.py",
    "tests/test_action_ui.py",
+   "tests/test_action_uploads.py",
    "tests/test_action_writes.py",
    "tests/test_async_validate.py",
    "tests/test_attach_secret_problem.py",

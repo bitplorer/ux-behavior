@@ -4,6 +4,8 @@
 
 ### Added
 
+- `@action(uploads=...)` says which files the action takes. ux-behavior keeps it, and the host that registers the
+  action applies it (ux-compose will). With `attach()` alone a file is refused, as before.
 - A form as a parameter: `def join(self, form: Joining)`, where `Joining` is a dataclass with
   ux-valio fields. The caller sends its fields. A refusal names every field with a sentence for
   the visitor. The types of an action are read one time, not at every call. A field called `ctx`, `principal` or
