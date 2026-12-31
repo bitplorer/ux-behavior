@@ -28,7 +28,7 @@ Day-1 never sees the wire door. Progressive: `from ux_behavior.wire import Resul
 ## 2. Five minutes
 
 ```bash
-pip install ux-behavior
+pip install "ux-behavior @ git+https://github.com/bitplorer/ux-behavior.git"   # not on PyPI yet
 # or from this tree:
 pip install -e ".[dev]"
 ```

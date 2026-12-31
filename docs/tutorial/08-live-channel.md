@@ -1,6 +1,6 @@
 # 08 — Live Channel attach
 
-Requires `pip install ux-channel` (or `ux-behavior[channel]` when published).
+Requires ux-channel: `pip install "ux-channel[asgi] @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"`.
 
 ```python
 from ux_behavior import Behavior, Component, MorphState, action

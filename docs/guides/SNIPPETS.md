@@ -39,8 +39,8 @@ Every block is meant to run (or to be the exact fragment you drop into a running
 Python ≥ 3.14. Isolation Law: cold import does not load Channel.
 
 ```bash
-pip install ux-behavior
-pip install "ux-behavior[channel]"   # optional live Caps
+pip install "ux-behavior @ git+https://github.com/bitplorer/ux-behavior.git"
+pip install "ux-channel[asgi] @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"   # optional live Caps
 uxbehavior doctor --fail
 ```
 

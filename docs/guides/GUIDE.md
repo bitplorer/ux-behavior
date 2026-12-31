@@ -28,9 +28,8 @@ Business data → your Host store (not this library)
 ## Install
 
 ```bash
-pip install ux-behavior           # offline author + tests
-pip install ux-behavior[channel]  # when you need live Caps (optional extra)
-# or: pip install ux-channel
+pip install "ux-behavior @ git+https://github.com/bitplorer/ux-behavior.git"   # offline author + tests
+pip install "ux-channel[asgi] @ git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"   # when you need live Caps
 ```
 
 Hard dependency on Channel is **not** required. Missing Channel + protected Caps → fail closed.
