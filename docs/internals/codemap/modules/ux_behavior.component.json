@@ -163,6 +163,11 @@
       "kind": "function",
       "signature": "(self, behavior: Any) -> None"
      },
+     "paints_after_action": {
+      "doc": "False for one that an action cannot paint. Then an action that changed no state sends nothing.",
+      "kind": "function",
+      "signature": "(self) -> bool"
+     },
      "render": {
       "doc": "Return markup for this unit. Subclasses must implement.",
       "kind": "function",

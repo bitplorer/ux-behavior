@@ -119,6 +119,7 @@
     "ux_behavior.errors",
     "ux_behavior.events",
     "ux_behavior.fields",
+    "ux_behavior.guard",
     "ux_behavior.ops",
     "ux_behavior.planes",
     "ux_behavior.state_api",
@@ -167,7 +168,7 @@
      "_finish": {
       "doc": "",
       "kind": "function",
-      "signature": "(self, action: str, component_id: str, inst: Any, before: dict[str, Any], result: Any, pending: list[Continuation], *, trusted: bool=False) -> list[Op]"
+      "signature": "(self, action: str, component_id: str, inst: Any, before: dict[str, Any], result: Any, pending: list[Continuation], noted: set[str], *, trusted: bool=False) -> list[Op]"
      },
      "_is_trusted": {
       "doc": "",

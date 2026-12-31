@@ -50,10 +50,10 @@ def test_dispatch_explicit_ops():
     assert app.get("cart.badge").count == 9
 
 
-def test_dispatch_noop_empty():
+def test_an_action_that_changes_no_state_is_painted():
     app = Behavior.boot()
     app.add(CartBadge)
-    assert app.dispatch("cart.badge.noop") == []
+    assert [op.pair for op in app.dispatch("cart.badge.noop")] == [("ui.dom", "morph")]
 
 
 def test_dispatch_requires_qualified_name():

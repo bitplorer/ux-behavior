@@ -28,6 +28,10 @@
 - **Breaking:** `attach()` drops `ctx`, `principal` and names that start with `_` from what a visitor sends, as
   ux-channel does for its own handlers. The same names in `dispatch(name, args={...})` are dropped too. What the app
   itself puts into `app.control(...)` still arrives.
+- **Breaking:** an action that returns `None` or a notice paints its component also if no state changed. Before, an
+  action that only wrote to the app's database left the old list on the page, without an error. Not painted: after
+  `return []`, after an action that assigned a `RefState` and changed no `MorphState`, and a component whose
+  `paints_after_action()` is `False`.
 - **Breaking:** an action that changed its state and returned only a notice, `return notify("Saved")`, paints the
   component as well. Before, the visitor saw the notice and the old page until a reload, as in the first example of
   the README. Any other list of ops is sent as it is, and `return []` still paints nothing.

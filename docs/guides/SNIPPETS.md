@@ -324,7 +324,7 @@ assert doctor() == []   # cold import must not load Channel
 
 <a id="beh-pattern-morph-ref"></a>
 
-If the user cannot see it, it is not MorphState. Auto-morph on MorphState+None return is a convenience, not a second state system.
+If the user cannot see it, it is not MorphState. An action that returns `None` paints its component, unless it assigned a `RefState` and changed no `MorphState`.
 
 ```python
 from ux_behavior import Component, MorphState, RefState, action, notify

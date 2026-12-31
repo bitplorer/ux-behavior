@@ -155,6 +155,10 @@ class Component(metaclass=_ComponentMeta):
     def bind_behavior(self, behavior: Any) -> None:
         self._behavior = behavior
 
+    def paints_after_action(self) -> bool:
+        """False for one that an action cannot paint. Then an action that changed no state sends nothing."""
+        return type(self).render is not Component.render
+
     def render(self) -> Any:
         """Return markup for this unit. Subclasses must implement."""
         raise NotImplementedError(f"{type(self).__name__}.render() is required")
