@@ -58,7 +58,7 @@ A setting can also switch a protection off. That is your app's decision:
    `Mapping[str, str]` and defaults to `os.environ`. attach() calls the same
    check, so the two cannot disagree. Without ux-channel it returns a
    message, because the secret cannot be checked.
-5. Channel.boot → on failure: error; raise if strict_attach or with settings. The settings are
+5. Channel(...) → on failure: error; raise if strict_attach or with settings. The settings are
    ChannelConfig.production outside dev and with REDIS_URL, else
    ChannelConfig.development. Production needs a secret of 32 characters.
    Without REDIS_URL the stores are in this process: run one worker.

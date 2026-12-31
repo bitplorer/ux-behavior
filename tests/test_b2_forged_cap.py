@@ -99,14 +99,14 @@ def test_dev_forged_cap_signed_with_public_constant_is_401(
     assert wire is not None
     assert wire.config.secret != PUBLIC_DEV_SECRET
 
-    attacker = Channel.boot(
+    attacker = Channel(
         FastAPI(),
         config=ChannelConfig.development(
             secret=PUBLIC_DEV_SECRET, allow_memory_stores=True
         ),
     )
     forged = attacker.mint("ux_behavior.dispatch", {"ux_action": "vault.wipe"})
-    wrong = Channel.boot(
+    wrong = Channel(
         FastAPI(),
         config=ChannelConfig.development(secret="only-for-tests-0123456789-abcdefghijklmnop", allow_memory_stores=True),
     ).mint("ux_behavior.dispatch", {"ux_action": "vault.wipe"})
@@ -174,7 +174,7 @@ def test_explicit_secret_rejects_forged_public_constant(
     wire = behavior.attach(asgi, secret=real)
     assert wire.config.secret == real
 
-    forged = Channel.boot(
+    forged = Channel(
         FastAPI(),
         config=ChannelConfig.development(
             secret=PUBLIC_DEV_SECRET, allow_memory_stores=True

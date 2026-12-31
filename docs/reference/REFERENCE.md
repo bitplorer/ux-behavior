@@ -14,7 +14,7 @@ Behavior(
     strict_caps=True,      # protected actions need Cap/trust offline
     client_risk=True,      # refuse money-shaped client paths
     strict_control=False,  # raise if Cap mint fails
-    strict_attach=False,   # raise if Channel.boot fails
+    strict_attach=False,   # raise if Channel(...) fails
 ) -> Behavior
 ```
 

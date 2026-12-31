@@ -27,6 +27,8 @@
 
 ### Changed
 
+- **Breaking:** needs an ux-channel where a Channel is made with `Channel(app, config=...)`. `REDIS_URL` and
+  `UX_CHANNEL_STATE_FILE` together make `attach()` fail with ux-channel's message; before, the file was ignored.
 - **Breaking:** `Behavior("Shop", ...)` makes a Behavior; `Behavior.boot(...)` is gone. The arguments are the same.
 - What the visitor reads when values do not fit an action is a sentence (`Write a whole number.`), not a text for the
   author such as `expected int, got str`. That text is in the log and in `ValidationError.detail`.

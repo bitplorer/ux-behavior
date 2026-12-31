@@ -138,11 +138,11 @@ def _channel_config(
     """The ChannelConfig attach() boots with. Its names and validators are ux-channel's."""
     from ux_channel import ChannelConfig
 
-    # Channel.boot validates the config again: its warnings come from there, once.
+    # Channel(...) validates the config again: its warnings come from there, once.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        if redis_url := env.get("REDIS_URL"):
-            return ChannelConfig.production(secret, path=path, **settings).with_redis(redis_url)
+        if env.get("REDIS_URL"):  # ux-channel opens it
+            return ChannelConfig.production(secret, path=path, **settings)
         if debug_requests_dev(env):
             return ChannelConfig.development(
                 secret=secret, path=path, allow_memory_stores=True, **settings
@@ -153,7 +153,7 @@ def _channel_config(
 def _attach_secret(
     explicit: str | None, env: Mapping[str, str] | None, *, store_dev: bool
 ) -> tuple[str, str | None, bool]:
-    """(secret, problem, dev) for Channel.boot. ``problem`` is None when accepted.
+    """(secret, problem, dev) for Channel(...). ``problem`` is None when accepted.
 
     Only attach() passes ``store_dev=True``. A check reads the per-process dev
     secret if attach() already made one, else checks a fresh value of the same
@@ -295,12 +295,12 @@ def attach(
 
     cfg = _channel_config(secret, os.environ, path, **settings)
     try:
-        ch = Channel.boot(asgi, config=cfg)
+        ch = Channel(asgi, config=cfg)
     except Exception as exc:
         if diag is not None:
             diag.error(
                 "ATTACH_BOOT_FAILED",
-                f"Channel.boot failed: {exc}",
+                f"Channel(...) failed: {exc}",
                 error=type(exc).__name__,
             )
         if settings or getattr(behavior, "strict_attach", False):
