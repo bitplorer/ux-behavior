@@ -78,6 +78,9 @@ If Morph fields changed → `refresh(component.id)` → `ui.dom.morph`.
 | `store` | Durable draft / Host kv: one value per app (every visitor), keyed `{component.id}.{field}` | memory (per `Behavior`) |
 | `ref` | Internal only (RefState) | process memory: per visitor (verified Cap subject) once bound; instance `__dict__` with no visitor. `shared=True`: the Channel's state store once attached |
 
+A field with nothing stored gives a deep copy of its start value, in every plane, so a change in place by one
+visitor stays theirs. A start value that cannot be copied raises a `RuntimeError` that names the field.
+
 RefState without `shared=True` is a plain in-process attribute, never written to a
 store. With a
 visitor (Channel attached and an action whose verified Cap has a subject)

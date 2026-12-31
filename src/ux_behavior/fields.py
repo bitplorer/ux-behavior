@@ -14,6 +14,7 @@ Sugar: UiState, PrefState, KeepState (fixed backend names).
 from __future__ import annotations
 
 import builtins
+import copy
 from typing import Any, Callable
 
 from ux_behavior.guard import is_guarded, read_only, remembered, to_store
@@ -89,7 +90,26 @@ class Field:
                 val = behavior.plane_get(self.plane, obj, self)
             if val is not MISSING:
                 return self._for_action(self._fit_read(val, obj, behavior), obj)
-        return self._for_action(obj.__dict__.get(self.name, self.default), obj)
+            if self.shared or self.plane != "ref":
+                return self._for_action(self.start_value(obj), obj)
+        # no visitor yet: the instance keeps what is changed in place, never the class
+        own = vars(obj)
+        if self.name not in own:
+            own.setdefault(self.name, self.start_value(obj))
+        return own[self.name]
+
+    def start_value(self, obj: Any) -> Any:
+        """A copy: an in-place change by one visitor must not reach the others."""
+        seed = vars(obj).get(self.name, self.default)
+        try:
+            return copy.deepcopy(seed)
+        except Exception as exc:
+            # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
+            raise RuntimeError(
+                f"State field {self.name!r}: its seed ({builtins.type(seed).__name__}) cannot be "
+                "deep-copied per visitor. Seeds must be deep-copyable; keep locks "
+                "and clients in a module variable."
+            ) from exc
 
     def _for_action(self, value: Any, obj: Any) -> Any:
         # a visitor's RefState is an object of this process, so a change in place is kept
@@ -103,7 +123,7 @@ class Field:
             return value
         if guard is tuple and kind is list:  # the store keeps a tuple as a list
             return tuple(value)
-        start = behavior._start_value(obj, self)
+        start = self.start_value(obj)
         # a start value may be None, and a store may keep a subclass as its base class
         if value == start or (issubclass(guard, kind) and guard is not bool):
             return value

@@ -66,6 +66,7 @@
    "tests/test_refresh.py",
    "tests/test_refstate_wire.py",
    "tests/test_shared_values.py",
+   "tests/test_start_value_copy.py",
    "tests/test_state_api.py",
    "tests/test_stock_attach_wire.py",
    "tests/test_submit_positional.py",
@@ -194,11 +195,6 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, action: str) -> tuple[str, Any, Any]"
-     },
-     "_start_value": {
-      "doc": "A copy: an in-place change by one visitor must not reach the others.",
-      "kind": "function",
-      "signature": "(self, inst: Any, fld: Field) -> Any"
      },
      "_take_trust": {
       "doc": "Trust only when ``_trusted`` is the private sentinel.",
