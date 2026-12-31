@@ -87,6 +87,7 @@ def test_who_may_call_comes_before_what_they_sent(values, monkeypatch):
 
     app = Behavior.boot()
     app.add(Safe)
+    app.diagnostics.events.clear()  # without ux-channel the start leaves a note
     for call in (
         lambda: app.dispatch("safe.add", **values),
         lambda: asyncio.run(app.async_dispatch("safe.add_later", **values)),
