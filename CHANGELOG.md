@@ -107,6 +107,9 @@
   value on every backend. With Channel's session plane it was ignored and the
   class default showed; `RefState` and the memory plane already used it. The
   backend gets a copy, as `RefState` does, so it must be deep-copyable.
+- **Security:** a state with nothing stored gives a copy of its start value for every kind of state. For the client
+  and the store backend it was the start value itself, so what one visitor changed in place, the next one saw. Such a
+  start value must be deep-copyable now. Without an app or a Channel the instance keeps its own copy, not the class.
 - `app.control(..., sub=visitor_id)` mints the Cap with that visitor
   subject, like `ch.control(..., sub=)`. Before, stock `control()` Caps had
   no subject, so per-visitor writes through them were refused (401).

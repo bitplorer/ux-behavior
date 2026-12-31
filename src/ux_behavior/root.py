@@ -139,23 +139,10 @@ class Behavior:
             if key not in data:
                 return MISSING
             return data[key]
-        val = backend.get(key, self._start_value(inst, fld))
+        val = backend.get(key, fld.start_value(inst))
         if val is MISSING:
             return MISSING
         return val
-
-    def _start_value(self, inst: Any, fld: Field) -> Any:
-        """A copy: an in-place change by one visitor must not reach the others."""
-        seed = inst.__dict__.get(fld.name, fld.default)
-        try:
-            return copy.deepcopy(seed)
-        except Exception as exc:
-            # RuntimeError, not TypeError: Channel reports TypeError as bad arguments
-            raise RuntimeError(
-                f"State field {fld.name!r}: its seed ({type(seed).__name__}) cannot be "
-                "deep-copied per visitor. Seeds must be deep-copyable; keep locks "
-                "and clients in a module variable."
-            ) from exc
 
     def ref_get(self, inst: Any, fld: Field) -> Any:
         """This visitor's RefState value; MISSING before attach (app-wide).
@@ -169,7 +156,7 @@ class Behavior:
         key = plane_storage_key("session", inst, fld)
         bag = self._refs.bag(subject) if subject else {}
         if key not in bag:
-            bag[key] = self._start_value(inst, fld)
+            bag[key] = fld.start_value(inst)
         return bag[key]
 
     def ref_set(self, inst: Any, fld: Field, value: Any) -> bool:
@@ -201,7 +188,7 @@ class Behavior:
             row = self._shared.read(cid)
             if reads is not None:
                 reads[cid] = row
-        return row[fld.name] if fld.name in row else self._start_value(inst, fld)
+        return row[fld.name] if fld.name in row else fld.start_value(inst)
 
     def shared_set(self, inst: Any, fld: Field, value: Any) -> bool:
         """Store for every visitor; False with no store (caller writes on the instance)."""

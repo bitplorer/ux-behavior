@@ -10,6 +10,7 @@
    "tests/test_characterization_documented_usage.py",
    "tests/test_morph_ref.py",
    "tests/test_planes.py",
+   "tests/test_start_value_copy.py",
    "tests/test_state_api.py"
   ],
   "doc": "Plane-aware storage backends.",
