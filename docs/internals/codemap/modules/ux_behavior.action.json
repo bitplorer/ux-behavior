@@ -40,6 +40,7 @@
    "tests/test_b2_attach_secret.py",
    "tests/test_b2_forged_cap.py",
    "tests/test_b3_trusted_payload.py",
+   "tests/test_before_action.py",
    "tests/test_bind_action_args.py",
    "tests/test_bound_action_positional.py",
    "tests/test_bound_instance_payload.py",
@@ -92,6 +93,7 @@
    "module_level": [
     "ux_behavior",
     "ux_behavior.component",
+    "ux_behavior.root",
     "ux_behavior.wire.control"
    ],
    "type_checking": []
@@ -127,6 +129,7 @@
    "BoundAction",
    "action",
    "action_ui_attrs",
+   "ask_first",
    "bind"
   ],
   "symbols": {
@@ -275,6 +278,12 @@
     "kind": "function",
     "public": true,
     "signature": "(action_obj: Any, *, _instance: Any | None=None, **kwargs: Any) -> dict[str, str]"
+   },
+   "ask_first": {
+    "doc": "The host's check. A class that is no Component can have actions too, and has none.",
+    "kind": "function",
+    "public": true,
+    "signature": "(instance: Any) -> None"
    },
    "bind": {
     "doc": "Generic helper: ``**bind(self.add, sku=\"tee\")``.",

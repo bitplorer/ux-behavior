@@ -14,6 +14,7 @@
    "docs/tutorial/09-full-shop.md",
    "tests/test_async_validate.py",
    "tests/test_b3_trusted_payload.py",
+   "tests/test_before_action.py",
    "tests/test_characterization_documented_usage.py",
    "tests/test_every_mode.py",
    "tests/test_examples_matrix.py",

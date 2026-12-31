@@ -4,6 +4,8 @@
 
 ### Added
 
+- A host can refuse an action before its values are read, however it starts (`Component._before_action`). ux-compose
+  uses it for `signed_in=`.
 - `@action(uploads=...)` says which files the action takes. ux-behavior keeps it, and the host that registers the
   action applies it (ux-compose will). With `attach()` alone a file is refused, as before.
 - A form as a parameter: `def join(self, form: Joining)`, where `Joining` is a dataclass with

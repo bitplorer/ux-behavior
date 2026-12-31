@@ -142,6 +142,12 @@ class Component(metaclass=_ComponentMeta):
     def __init__(self) -> None:
         self._behavior: Any = None
 
+    def _before_action(self) -> None:
+        """For a host such as ux-compose: runs before every action, however it starts. What it raises refuses the action.
+
+        One call can run it two times, so it changes nothing.
+        """
+
     def __setattr__(self, name: str, value: Any) -> None:
         if is_guarded(self) and not may_write(self, name):
             refuse_assignment(self, name)

@@ -39,6 +39,7 @@
    "tests/test_b2_attach_secret.py",
    "tests/test_b2_forged_cap.py",
    "tests/test_b3_trusted_payload.py",
+   "tests/test_before_action.py",
    "tests/test_bind_action_args.py",
    "tests/test_bound_action_positional.py",
    "tests/test_bound_instance_payload.py",
@@ -157,6 +158,11 @@
       "doc": "",
       "kind": "function",
       "signature": "(self, name: str, value: Any) -> None"
+     },
+     "_before_action": {
+      "doc": "For a host such as ux-compose: runs before every action, however it starts. What it raises refuses the action.",
+      "kind": "function",
+      "signature": "(self) -> None"
      },
      "bind_behavior": {
       "doc": "",
