@@ -41,5 +41,6 @@ jobs:
           pip install -e ".[dev]"
           pip install fastapi httpx uvicorn python-multipart
           pip install "git+https://github.com/bitplorer/ux-channel.git#subdirectory=python"
-      - name: Attach path, forged Cap, attached Cap gate, secret preflight, RefState wire, settings, once actions
-        run: pytest -q tests/test_attach.py tests/test_names_for_the_server.py tests/test_b2_forged_cap.py tests/test_channel_cap_bypass.py tests/test_attach_secret_problem.py tests/test_refstate_wire.py tests/test_attach_settings.py tests/test_action_once.py
+          pip install "ux-valio @ git+https://github.com/bitplorer/ux-valio.git@6f9b7d4bd1f7b72208450d4dfa5e25cdf58a4286"
+      - name: Every test, now with ux-channel
+        run: pytest -q -rs
